@@ -1,2 +1,33 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources />
+<resources>
+    <string name="board_theme_brown">Brown</string>
+    <string name="board_theme_green">Green</string>
+    <string name="board_theme_blue">Blue</string>
+    <string name="board_theme_slate">Slate</string>
+    <string name="board_theme_olive">Olive</string>
+    <string name="board_theme_coral">Coral</string>
+    <string name="board_theme_ice">Ice</string>
+    <string name="board_theme_sand">Sand</string>
+    <string name="board_theme_night">Night</string>
+    <string name="board_theme_tournament">Tournament</string>
+    <string name="board_theme_wood">Wood</string>
+    <string name="board_theme_marble">Marble</string>
+    <string name="board_theme_custom">Custom</string>
+    <string name="board_piece_white_pawn">white pawn</string>
+    <string name="board_piece_white_knight">white knight</string>
+    <string name="board_piece_white_bishop">white bishop</string>
+    <string name="board_piece_white_rook">white rook</string>
+    <string name="board_piece_white_queen">white queen</string>
+    <string name="board_piece_white_king">white king</string>
+    <string name="board_piece_black_pawn">black pawn</string>
+    <string name="board_piece_black_knight">black knight</string>
+    <string name="board_piece_black_bishop">black bishop</string>
+    <string name="board_piece_black_rook">black rook</string>
+    <string name="board_piece_black_queen">black queen</string>
+    <string name="board_piece_black_king">black king</string>
+    <string name="board_square_piece">%1$s, %2$s</string>
+    <string name="board_square_empty">%1$s, empty</string>
+    <string name="board_promote_to">Promote to %1$s</string>
+    <string name="board_eval_bar">Evaluation %1$s</string>
+    <string name="board_eval_graph">Evaluation graph</string>
+</resources>

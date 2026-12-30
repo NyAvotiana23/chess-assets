@@ -1,2 +1,33 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources />
+<resources>
+    <string name="board_theme_brown">Marron</string>
+    <string name="board_theme_green">Vert</string>
+    <string name="board_theme_blue">Bleu</string>
+    <string name="board_theme_slate">Ardoise</string>
+    <string name="board_theme_olive">Olive</string>
+    <string name="board_theme_coral">Corail</string>
+    <string name="board_theme_ice">Glace</string>
+    <string name="board_theme_sand">Sable</string>
+    <string name="board_theme_night">Nuit</string>
+    <string name="board_theme_tournament">Tournoi</string>
+    <string name="board_theme_wood">Bois</string>
+    <string name="board_theme_marble">Marbre</string>
+    <string name="board_theme_custom">Personnalisé</string>
+    <string name="board_piece_white_pawn">pion blanc</string>
+    <string name="board_piece_white_knight">cavalier blanc</string>
+    <string name="board_piece_white_bishop">fou blanc</string>
+    <string name="board_piece_white_rook">tour blanche</string>
+    <string name="board_piece_white_queen">dame blanche</string>
+    <string name="board_piece_white_king">roi blanc</string>
+    <string name="board_piece_black_pawn">pion noir</string>
+    <string name="board_piece_black_knight">cavalier noir</string>
+    <string name="board_piece_black_bishop">fou noir</string>
+    <string name="board_piece_black_rook">tour noire</string>
+    <string name="board_piece_black_queen">dame noire</string>
+    <string name="board_piece_black_king">roi noir</string>
+    <string name="board_square_piece">%1$s, %2$s</string>
+    <string name="board_square_empty">%1$s, vide</string>
+    <string name="board_promote_to">Promouvoir en %1$s</string>
+    <string name="board_eval_bar">Évaluation %1$s</string>
+    <string name="board_eval_graph">Graphique d\'évaluation</string>
+</resources>

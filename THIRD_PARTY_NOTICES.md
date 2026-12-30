@@ -17,7 +17,45 @@ Chess Assets is licensed under GPL-3.0-or-later (see `LICENSE`). It includes or 
 
 ## Piece sets
 
-To be completed when the piece sets are added (license and attribution per set, PRD §9).
+Taken from [lichess-org/lila](https://github.com/lichess-org/lila/tree/master/public/piece) and converted
+from SVG to Android VectorDrawable (licenses as listed in lila's `COPYING.md`).
+
+| Set | Author | License |
+|---|---|---|
+| cburnett (default) | [Colin M.L. Burnett](https://en.wikipedia.org/wiki/User:Cburnett) | GPL-2.0-or-later |
+| merida | Armando Hernandez Marroquin | GPL-2.0-or-later |
+| chessnut | [Alexis Luengas](https://github.com/LexLuengas/chessnut-pieces) | Apache-2.0 |
+| fantasy, spatial, celtic | [Maurizio Monge](https://github.com/maurimo/chess-art) | MIT (text below) |
+| rhosgfx | [RhosGFX](https://rhosgfx.itch.io/) | CC0-1.0 |
+| kiwen-suwi | [neverRare](https://github.com/neverRare) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), format converted |
+| firi | [James Faure](https://github.com/jfaure/Firi-pieceset) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), format converted |
+| mpchess | [Maxime Chupin](https://github.com/chupinmaxime) | GPL-3.0-or-later |
+
+Board textures and sounds were generated for this project (`tools/assets/generate_assets.py`) and are CC0-1.0.
+
+```
+MIT License
+
+Copyright (c) Maurizio Monge
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
 
 ## Inter font
 
