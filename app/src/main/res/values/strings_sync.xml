@@ -1,2 +1,62 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources />
+<resources>
+    <string name="sync_title">Sync</string>
+    <string name="sync_intro">Phone to phone, without internet. Scan the code shown on the other phone, or send games from your library.</string>
+    <string name="sync_share_title">Share</string>
+    <string name="sync_share_action">Share tournament</string>
+    <string name="sync_not_sharing">This tournament is not being shared.</string>
+    <string name="sync_join_title">Join</string>
+    <string name="sync_join_action">Scan a code</string>
+    <string name="sync_send_games">Send games</string>
+    <string name="sync_games_session">Games</string>
+    <string name="sync_no_games">No games in the library yet.</string>
+    <string name="sync_game_players">%1$s – %2$s</string>
+    <string name="sync_scan_hint">Point the camera at the code on the other phone.</string>
+    <string name="sync_scan_foreign">This is not a Chess Assets code.</string>
+    <string name="sync_scanner_description">Camera view for scanning a code</string>
+    <string name="sync_qr_description">QR code to scan with the other phone</string>
+    <string name="sync_status_hosting">Sharing. Keep this phone close to the others.</string>
+    <string name="sync_status_searching">Looking for %1$s. Check that Bluetooth is on.</string>
+    <string name="sync_status_waiting">Waiting for the host to accept this phone.</string>
+    <string name="sync_status_viewer">Connected as viewer.</string>
+    <string name="sync_status_deputy">Connected as deputy arbiter. Results are sent to the host for approval.</string>
+    <string name="sync_status_reconnecting">Connection lost. Reconnecting.</string>
+    <string name="sync_status_host_changed">The host changed. Scan the code of the new host.</string>
+    <string name="sync_status_rejected">The host refused the connection, or the code has expired.</string>
+    <string name="sync_error_play_services">Sync needs Google Play services, which this phone does not have or must update.</string>
+    <string name="sync_error">The connection could not start. Check that Bluetooth, Wi-Fi and, on older Android versions, location are on. %1$s</string>
+    <string name="sync_open_tournament">Open tournament</string>
+    <string name="sync_take_over">Take over as host</string>
+    <string name="sync_scan_again">Scan again</string>
+    <string name="sync_leave">Leave</string>
+    <string name="sync_stop">Stop sharing</string>
+    <string name="sync_guests">Connected phones</string>
+    <string name="sync_no_guests">No phone has joined yet.</string>
+    <string name="sync_choose_role">Choose a role to accept this phone.</string>
+    <string name="sync_viewer">Viewer</string>
+    <string name="sync_deputy">Deputy</string>
+    <string name="sync_role_of">%1$s role for %2$s</string>
+    <string name="sync_auto_accept">Accept results automatically</string>
+    <string name="sync_resend">Send snapshot again</string>
+    <string name="sync_handover">Hand over host</string>
+    <string name="sync_handover_confirm">%1$s will become the host. This phone stops sharing and the others scan the new code.</string>
+    <string name="sync_proposals">Results to approve</string>
+    <string name="sync_proposal">Round %1$d, board %2$d: %3$s, from %4$s</string>
+    <string name="sync_accept">Accept</string>
+    <string name="sync_reject">Reject</string>
+    <string name="sync_remove">Remove</string>
+    <string name="sync_permission_title">Permissions needed</string>
+    <string name="sync_permission_nearby">To find the other phone, Android asks for access to nearby devices (Bluetooth and Wi-Fi), or to your location on older versions. Your location is not read and nothing leaves the local radio link.</string>
+    <string name="sync_permission_camera">The camera is used only to read the code on the other phone.</string>
+    <string name="sync_permission_continue">Continue</string>
+    <string name="sync_permission_denied">Without these permissions the phones cannot connect. You can grant them in the system settings.</string>
+    <string name="sync_permission_settings">Open settings</string>
+    <plurals name="sync_send_count">
+        <item quantity="one">Send %d game</item>
+        <item quantity="other">Send %d games</item>
+    </plurals>
+    <plurals name="sync_games_received">
+        <item quantity="one">%d game added to your library.</item>
+        <item quantity="other">%d games added to your library.</item>
+    </plurals>
+</resources>

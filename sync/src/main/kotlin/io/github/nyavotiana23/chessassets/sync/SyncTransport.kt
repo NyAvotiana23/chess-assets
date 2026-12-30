@@ -17,6 +17,11 @@ sealed interface TransportEvent {
     data class Disconnected(val peer: PeerId) : TransportEvent
 
     data class Failed(val reason: String) : TransportEvent
+
+    companion object {
+        /** [Failed.reason] on a phone without Google Play services; other reasons are system messages. */
+        const val NO_PLAY_SERVICES = "no_play_services"
+    }
 }
 
 /** The radio link (ARCHITECTURE §6.8). Cancelling a flow stops advertising or discovery and disconnects. */

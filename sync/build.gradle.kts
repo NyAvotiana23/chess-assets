@@ -37,6 +37,7 @@ kotlin {
 dependencies {
     api(project(":core:model"))
     api(project(":core:tournament"))
+    api(project(":core:chess"))
     implementation(libs.play.services.nearby)
     implementation(libs.kotlinx.coroutines.playServices)
     implementation(libs.kotlinx.coroutines.android)
