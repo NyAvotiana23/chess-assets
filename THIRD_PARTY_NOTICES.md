@@ -4,7 +4,7 @@ Chess Assets is licensed under GPL-3.0-or-later (see `LICENSE`). It includes or 
 
 | Component | License | Source |
 |---|---|---|
-| Stockfish 19 | GPL-3.0 | https://github.com/official-stockfish/Stockfish (tag `sf_19`) |
+| Stockfish 19 | GPL-3.0 | https://github.com/official-stockfish/Stockfish (tag `sf_19`, commit `edb0d9db6731067ec50ce619ff372b463bc4dd5d`; NNUE network `nn-1a298aa575a0.nnue` embedded, from https://tests.stockfishchess.org/nns) |
 | bbpPairings | Apache-2.0 | https://github.com/BieremaBoyzProgramming/bbpPairings |
 | chesslib | Apache-2.0 | https://github.com/bhlangonijr/chesslib |
 | lichess-org/chess-openings | CC0-1.0 | https://github.com/lichess-org/chess-openings |
