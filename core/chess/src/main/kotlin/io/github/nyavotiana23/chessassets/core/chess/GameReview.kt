@@ -1,11 +1,12 @@
-@file:Suppress("UnusedParameter", "UnusedPrivateProperty")
-
 package io.github.nyavotiana23.chessassets.core.chess
 
 import io.github.nyavotiana23.chessassets.core.model.ReviewThresholds
 import io.github.nyavotiana23.chessassets.core.model.Side
 import kotlin.math.exp
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.lastOrNull
 import kotlinx.serialization.Serializable
 
 @Serializable
@@ -55,6 +56,52 @@ object WinChances {
 
 /** Evaluates every position of a game's main line and classifies the moves (PRD F6.4, F6.5). */
 class GameReviewService(private val engine: ChessEngine) {
-    /** Cancelling the collection cancels the review. */
-    fun review(game: PgnGame, timePerMoveMs: Long, thresholds: ReviewThresholds): Flow<ReviewProgress> = TODO("wave 2")
+    private data class Evaluation(val score: EngineScore, val bestMove: String?)
+
+    /** Cancelling the collection cancels the review. Fails with [EngineError]. */
+    fun review(game: PgnGame, timePerMoveMs: Long, thresholds: ReviewThresholds): Flow<ReviewProgress> = flow {
+        val line = game.tree.mainLine()
+        val start = line.first().position
+        val moves = line.drop(1).map { requireNotNull(it.move).uci }
+        val plies = mutableListOf<ReviewedPly>()
+        emit(ReviewProgress.Running(0, moves.size))
+        var before = evaluate(line, 0, moves, timePerMoveMs)
+        for (ply in 1 until line.size) {
+            val after = evaluate(line, ply, moves, timePerMoveMs)
+            val mover = line[ply - 1].position.sideToMove
+            val sign = if (mover == Side.WHITE) 1 else -1
+            val drop = sign * (WinChances.of(before.score) - WinChances.of(after.score))
+            val classification = when {
+                moves[ply - 1] == before.bestMove -> MoveClassification.BEST
+                drop >= thresholds.blunder -> MoveClassification.BLUNDER
+                drop >= thresholds.mistake -> MoveClassification.MISTAKE
+                drop >= thresholds.inaccuracy -> MoveClassification.INACCURACY
+                else -> MoveClassification.NONE
+            }
+            val reviewed = ReviewedPly(ply, after.score, before.bestMove, classification)
+            plies += reviewed
+            emit(ReviewProgress.Running(ply, moves.size, reviewed))
+            before = after
+        }
+        emit(ReviewProgress.Completed(GameReview(plies, start.sideToMove)))
+    }
+
+    /** Evaluation of position [index] of [line], from White's point of view. Finished positions skip the engine. */
+    private suspend fun evaluate(line: List<GameNode>, index: Int, moves: List<String>, timeMs: Long): Evaluation {
+        val position = line[index].position
+        val sign = if (position.sideToMove == Side.WHITE) 1 else -1
+        if (Rules.legalMoves(position).isEmpty()) {
+            // ponytail: a delivered mate is stored as Mate(±1), since Mate(0) has no sign.
+            val score = if (Rules.isCheck(position)) EngineScore.Mate(-sign) else EngineScore.Cp(0)
+            return Evaluation(score, null)
+        }
+        val request = AnalysisRequest(line.first().position.fen, moves.take(index), limit = SearchLimit.MoveTime(timeMs))
+        val best = engine.analyse(request).filter { it.lines.isNotEmpty() }.lastOrNull()?.lines?.first()
+            ?: throw EngineError.Crashed("the engine returned no evaluation")
+        val score = when (val s = best.score) {
+            is EngineScore.Cp -> EngineScore.Cp(s.value * sign)
+            is EngineScore.Mate -> EngineScore.Mate(s.moves * sign)
+        }
+        return Evaluation(score, best.moves.firstOrNull())
+    }
 }

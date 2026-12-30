@@ -1,0 +1,19 @@
+[Event "Casual \"blitz\""]
+[Site "?"]
+[Date "2026.01.01"]
+[Round "1"]
+[White "Alpha"]
+[Black "Beta"]
+[Result "1-0"]
+
+{ Start } 1. e4 {[%eval 0.35] [%clk 0:03:00] best by test} e5
+(1... c5 $14 2. Nf3 (2. c3) 2... d6) 2. Qh5?! Nc6 3. Bc4 Nf6?? { [%eval #1] } 4. Qxf7# 1-0
+
+[Event "From a position"]
+[White "Gamma"]
+[Black "Delta"]
+[Result "*"]
+[SetUp "1"]
+[FEN "4k3/8/8/8/8/8/4P3/4K3 b - - 0 40"]
+
+40... Kd7 41. e4 ({ or } 41. e3 Ke6) 41... Ke6 *
