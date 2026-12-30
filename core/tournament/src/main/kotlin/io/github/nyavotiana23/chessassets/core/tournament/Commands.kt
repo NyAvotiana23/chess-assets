@@ -34,7 +34,8 @@ sealed interface TournamentCommand {
 
     data class RequestBye(val id: PlayerId, val round: Int) : TournamentCommand
 
-    data class AddLateEntry(val player: Player, val missedRoundPoints: Score = Score.ZERO) : TournamentCommand
+    data class AddLateEntry(val player: Player, val missedRoundPoints: Score = Score.ZERO, val allowDuplicate: Boolean = false) :
+        TournamentCommand
 
     data class RecordKnockoutGame(val matchId: String, val gameIndex: Int, val result: GameResult) : TournamentCommand
 
@@ -75,7 +76,8 @@ sealed interface DomainError {
 }
 
 sealed interface CommandResult {
-    data class Success(val state: TournamentState) : CommandResult
+    /** [suggestWithdrawal]: players who just lost by forfeit; ask to withdraw them (PRD F2.21). */
+    data class Success(val state: TournamentState, val suggestWithdrawal: List<PlayerId> = emptyList()) : CommandResult
 
     data class Failure(val error: DomainError) : CommandResult
 }

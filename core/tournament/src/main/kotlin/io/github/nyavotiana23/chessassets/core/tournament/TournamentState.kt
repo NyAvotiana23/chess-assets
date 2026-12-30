@@ -1,5 +1,3 @@
-@file:Suppress("UnusedParameter")
-
 package io.github.nyavotiana23.chessassets.core.tournament
 
 import io.github.nyavotiana23.chessassets.core.model.Player
@@ -37,8 +35,5 @@ data class TournamentState(
 ) {
     val lastSeq: Long get() = auditLog.lastOrNull()?.seq ?: 0
 }
-
-/** Pure: applies one event. */
-fun reduce(state: TournamentState, event: TournamentEvent): TournamentState = TODO("wave 2")
 
 fun replay(id: TournamentId, events: List<TournamentEvent>): TournamentState = events.fold(TournamentState(id), ::reduce)

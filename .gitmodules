@@ -1,0 +1,3 @@
+[submodule "native/bbpPairings"]
+	path = native/bbpPairings
+	url = https://github.com/BieremaBoyzProgramming/bbpPairings
