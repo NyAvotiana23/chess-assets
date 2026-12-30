@@ -5,13 +5,17 @@ import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
 import kotlinx.serialization.Serializable
 
-/** [timeControlJson] is a serialized TimeControl; the last three come from a pairing (PRD F2.30). */
+/**
+ * [timeControlJson] is a serialized TimeControl; the others come from a pairing (PRD F2.30). For a knockout
+ * game [matchId] is set and [board] is the index of the game in the match.
+ */
 @Serializable
 data class ClockRoute(
     val timeControlJson: String? = null,
     val tournamentId: String? = null,
     val round: Int? = null,
     val board: Int? = null,
+    val matchId: String? = null,
 )
 
 fun NavGraphBuilder.clockGraph(navController: NavController) {
@@ -20,5 +24,10 @@ fun NavGraphBuilder.clockGraph(navController: NavController) {
     }
 }
 
-fun NavController.navigateToClock(timeControlJson: String? = null, tournamentId: String? = null, round: Int? = null, board: Int? = null) =
-    navigate(ClockRoute(timeControlJson, tournamentId, round, board))
+fun NavController.navigateToClock(
+    timeControlJson: String? = null,
+    tournamentId: String? = null,
+    round: Int? = null,
+    board: Int? = null,
+    matchId: String? = null,
+) = navigate(ClockRoute(timeControlJson, tournamentId, round, board, matchId))

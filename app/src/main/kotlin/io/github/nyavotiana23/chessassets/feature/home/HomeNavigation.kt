@@ -12,7 +12,9 @@ import io.github.nyavotiana23.chessassets.feature.manual.navigateToManual
 import io.github.nyavotiana23.chessassets.feature.openings.navigateToOpenings
 import io.github.nyavotiana23.chessassets.feature.play.navigateToPlay
 import io.github.nyavotiana23.chessassets.feature.settings.navigateToSettings
+import io.github.nyavotiana23.chessassets.feature.tournament.ContinueTournamentRow
 import io.github.nyavotiana23.chessassets.feature.tournament.navigateToTournament
+import io.github.nyavotiana23.chessassets.feature.tournament.navigateToTournamentDetail
 import kotlinx.serialization.Serializable
 
 @Serializable
@@ -21,6 +23,7 @@ data object HomeRoute
 fun NavGraphBuilder.homeGraph(navController: NavController) {
     composable<HomeRoute> {
         HomeScreen(
+            continueRow = { ContinueTournamentRow(onOpen = { navController.navigateToTournamentDetail(it) }) },
             onOpen = { destination ->
                 when (destination) {
                     HomeDestination.CLOCK -> navController.navigateToClock()

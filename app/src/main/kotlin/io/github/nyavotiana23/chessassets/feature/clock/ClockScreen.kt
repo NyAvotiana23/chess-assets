@@ -289,6 +289,15 @@ private fun ClockDialogs(state: ClockUiState, clock: ClockState, onAction: (Cloc
             dismissButton = { TextButton(stringResource(R.string.action_cancel), dismiss) },
         )
     }
+    if (state.absent.isNotEmpty()) {
+        AlertDialog(
+            onDismissRequest = { onAction(ClockAction.Withdraw(false)) },
+            title = { Text(stringResource(R.string.t_forfeit_title)) },
+            text = { Text(stringResource(R.string.t_forfeit_next, state.absent.joinToString { it.fullName })) },
+            confirmButton = { TextButton(stringResource(R.string.t_withdraw), { onAction(ClockAction.Withdraw(true)) }) },
+            dismissButton = { TextButton(stringResource(R.string.t_keep_playing), { onAction(ClockAction.Withdraw(false)) }) },
+        )
+    }
     state.editing?.let { side -> EditDialog(side, clock, onAction) }
 }
 
