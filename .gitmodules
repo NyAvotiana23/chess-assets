@@ -1,3 +1,6 @@
 [submodule "native/stockfish"]
 	path = native/stockfish
 	url = https://github.com/official-stockfish/Stockfish
+[submodule "native/bbpPairings"]
+	path = native/bbpPairings
+	url = https://github.com/BieremaBoyzProgramming/bbpPairings
