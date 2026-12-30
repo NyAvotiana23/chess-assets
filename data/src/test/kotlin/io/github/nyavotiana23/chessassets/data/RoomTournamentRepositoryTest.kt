@@ -10,7 +10,6 @@ import kotlin.test.assertNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.After
-import org.junit.Ignore
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -67,7 +66,6 @@ class RoomTournamentRepositoryTest {
         assertEquals(emptyList(), repository.events(id))
     }
 
-    @Ignore("needs wave 2B reducer")
     @Test
     fun loadedStateEqualsDomainReplay() = runBlocking {
         val real = RoomTournamentRepository(db, TestDispatchers, ::reduce)
