@@ -1,2 +1,51 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources />
+<resources>
+    <string name="clock_category_bullet">Bullet</string>
+    <string name="clock_category_blitz">Blitz</string>
+    <string name="clock_category_rapid">Rapid</string>
+    <string name="clock_category_classical">Classical</string>
+    <string name="clock_saved">My time controls</string>
+    <string name="clock_saved_empty">No saved time control yet</string>
+    <string name="clock_custom">Custom time control</string>
+    <string name="clock_time_control">Time control</string>
+    <string name="clock_move_up">Move up</string>
+    <string name="clock_move_down">Move down</string>
+    <string name="clock_edit">Edit</string>
+    <string name="clock_delete_title">Delete “%1$s”</string>
+    <string name="clock_name">Name</string>
+    <string name="clock_asymmetric">Different time for each side</string>
+    <string name="clock_white">White</string>
+    <string name="clock_black">Black</string>
+    <string name="clock_error_no_time">The first period needs some time.</string>
+    <string name="clock_error_rest_not_last">Only the last period can cover the rest of the game.</string>
+    <string name="clock_use">Start with this time control</string>
+    <string name="clock_rest_of_game">Rest</string>
+    <string name="clock_period">Period %1$d</string>
+    <string name="clock_moves">Moves</string>
+    <string name="clock_hours">Hours</string>
+    <string name="clock_minutes">Minutes</string>
+    <string name="clock_seconds">Seconds</string>
+    <string name="clock_bonus_seconds">Increment or delay (seconds)</string>
+    <string name="clock_remove_period">Remove this period</string>
+    <string name="clock_add_period">Add a period</string>
+    <string name="clock_mode_none">No increment</string>
+    <string name="clock_mode_fischer">Fischer</string>
+    <string name="clock_mode_bronstein">Bronstein</string>
+    <string name="clock_mode_delay">Delay</string>
+    <string name="clock_mode_hourglass">Hourglass</string>
+    <string name="clock_half">%1$s, %2$s remaining</string>
+    <string name="clock_half_flag">%1$s, flag fallen, %2$s</string>
+    <string name="clock_pause">Pause</string>
+    <string name="clock_resume">Resume</string>
+    <string name="clock_reset">Reset</string>
+    <string name="clock_stop">Stop and record the result</string>
+    <string name="clock_swap">Swap sides</string>
+    <string name="clock_sound_off">Turn clock sounds off</string>
+    <string name="clock_sound_on">Turn clock sounds on</string>
+    <string name="clock_move_count">Moves: %1$d</string>
+    <string name="clock_reset_title">Reset the clock</string>
+    <string name="clock_result_title">Result of the game</string>
+    <string name="clock_edit_white">Correct White</string>
+    <string name="clock_edit_black">Correct Black</string>
+    <string name="clock_record_failed">The result could not be recorded. Enter it from the tournament.</string>
+</resources>
