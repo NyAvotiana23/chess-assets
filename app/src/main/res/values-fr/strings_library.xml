@@ -1,2 +1,26 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources />
+<resources>
+    <string name="library_empty">Aucune partie pour le moment. Les parties jouées et les PGN importés apparaissent ici.</string>
+    <string name="library_import">Importer une partie</string>
+    <string name="library_no_match">Aucune partie ne correspond à ces filtres</string>
+    <string name="library_export_all">Exporter la liste affichée</string>
+    <string name="library_search">Rechercher un joueur</string>
+    <string name="library_source">Origine</string>
+    <string name="library_result">Résultat</string>
+    <string name="library_opening">Ouverture</string>
+    <string name="library_all">Tout</string>
+    <string name="library_unfinished">En cours</string>
+    <string name="library_source_local">Partie à deux</string>
+    <string name="library_source_bot">Contre le bot</string>
+    <string name="library_source_import">Importée</string>
+    <string name="library_source_sync">Synchronisée</string>
+    <string name="library_source_tournament">Tournoi</string>
+    <string name="library_rename">Renommer les joueurs</string>
+    <string name="library_export">Exporter en PGN</string>
+    <string name="library_share">Partager</string>
+    <string name="library_white">Blancs</string>
+    <string name="library_black">Noirs</string>
+    <string name="library_delete_question">Supprimer cette partie ?</string>
+    <string name="library_exported">Fichier enregistré</string>
+    <string name="library_export_failed">Impossible d\'écrire le fichier</string>
+</resources>

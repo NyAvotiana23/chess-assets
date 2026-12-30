@@ -1,2 +1,26 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources />
+<resources>
+    <string name="library_empty">No games yet. Finished games and imported PGN appear here.</string>
+    <string name="library_import">Import a game</string>
+    <string name="library_no_match">No game matches these filters</string>
+    <string name="library_export_all">Export all shown</string>
+    <string name="library_search">Search by player</string>
+    <string name="library_source">Source</string>
+    <string name="library_result">Result</string>
+    <string name="library_opening">Opening</string>
+    <string name="library_all">All</string>
+    <string name="library_unfinished">Unfinished</string>
+    <string name="library_source_local">Local game</string>
+    <string name="library_source_bot">Bot game</string>
+    <string name="library_source_import">Imported</string>
+    <string name="library_source_sync">Synced</string>
+    <string name="library_source_tournament">Tournament</string>
+    <string name="library_rename">Rename players</string>
+    <string name="library_export">Export PGN</string>
+    <string name="library_share">Share</string>
+    <string name="library_white">White</string>
+    <string name="library_black">Black</string>
+    <string name="library_delete_question">Delete this game?</string>
+    <string name="library_exported">File saved</string>
+    <string name="library_export_failed">The file could not be written</string>
+</resources>
