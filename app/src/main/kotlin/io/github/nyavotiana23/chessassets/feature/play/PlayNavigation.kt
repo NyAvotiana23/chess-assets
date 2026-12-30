@@ -1,11 +1,10 @@
 package io.github.nyavotiana23.chessassets.feature.play
 
-import androidx.compose.ui.res.stringResource
 import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
-import io.github.nyavotiana23.chessassets.R
-import io.github.nyavotiana23.chessassets.ui.designsystem.PlaceholderScreen
+import io.github.nyavotiana23.chessassets.feature.analysis.navigateToAnalysis
+import io.github.nyavotiana23.chessassets.feature.settings.navigateToSettings
 import kotlinx.serialization.Serializable
 
 /** [fen] null starts from the initial position. */
@@ -14,7 +13,11 @@ data class PlayRoute(val fen: String? = null)
 
 fun NavGraphBuilder.playGraph(navController: NavController) {
     composable<PlayRoute> {
-        PlaceholderScreen(stringResource(R.string.home_play), onBack = { navController.popBackStack() })
+        PlayScreenRoute(
+            onBack = { navController.popBackStack() },
+            onAnalyse = { navController.navigateToAnalysis(gameId = it) },
+            onSettings = { navController.navigateToSettings() },
+        )
     }
 }
 

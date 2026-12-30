@@ -1,11 +1,8 @@
 package io.github.nyavotiana23.chessassets.feature.clock
 
-import androidx.compose.ui.res.stringResource
 import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
-import io.github.nyavotiana23.chessassets.R
-import io.github.nyavotiana23.chessassets.ui.designsystem.PlaceholderScreen
 import kotlinx.serialization.Serializable
 
 /** [timeControlJson] is a serialized TimeControl; the last three come from a pairing (PRD F2.30). */
@@ -19,7 +16,7 @@ data class ClockRoute(
 
 fun NavGraphBuilder.clockGraph(navController: NavController) {
     composable<ClockRoute> {
-        PlaceholderScreen(stringResource(R.string.home_clock), onBack = { navController.popBackStack() })
+        ClockScreenRoute(onClose = { navController.popBackStack() })
     }
 }
 

@@ -1,2 +1,43 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources />
+<resources>
+    <string name="play_white">Blancs</string>
+    <string name="play_black">Noirs</string>
+    <string name="play_white_name">Joueur blanc (facultatif)</string>
+    <string name="play_black_name">Joueur noir (facultatif)</string>
+    <string name="play_orientation">Orientation de l’échiquier</string>
+    <string name="play_orientation_white">Blancs en bas</string>
+    <string name="play_orientation_black">Noirs en bas</string>
+    <string name="play_orientation_auto">Retourner à chaque coup</string>
+    <string name="play_orientation_table">Mode table</string>
+    <string name="play_clock">Pendule</string>
+    <string name="play_no_clock">Sans pendule</string>
+    <string name="play_selected_clock">Cadence : %1$s</string>
+    <string name="play_start">Commencer la partie</string>
+    <string name="play_invalid_fen">Cette position n’est pas valide. La partie commence à la position initiale.</string>
+    <string name="play_confirm_move">Jouer le coup</string>
+    <string name="play_takeback">Reprendre le coup</string>
+    <string name="play_offer_draw">Proposer nulle</string>
+    <string name="play_resign">Abandonner</string>
+    <string name="play_claim_draw">Réclamer nulle</string>
+    <string name="play_accept">Accepter</string>
+    <string name="play_resign_title">%1$s : abandonner la partie</string>
+    <string name="play_draw_title">%1$s : accepter la nulle</string>
+    <string name="play_takeback_title">%1$s : autoriser la reprise du coup</string>
+    <string name="play_white_wins">1-0 · Les Blancs gagnent</string>
+    <string name="play_black_wins">0-1 · Les Noirs gagnent</string>
+    <string name="play_draw">½-½ · Partie nulle</string>
+    <string name="play_reason_checkmate">Échec et mat</string>
+    <string name="play_reason_resignation">Abandon</string>
+    <string name="play_reason_timeout">Chute du drapeau</string>
+    <string name="play_reason_forfeit">Forfait</string>
+    <string name="play_reason_stalemate">Pat</string>
+    <string name="play_reason_material">Matériel insuffisant</string>
+    <string name="play_reason_threefold">Triple répétition</string>
+    <string name="play_reason_fivefold">Quintuple répétition</string>
+    <string name="play_reason_fifty">Règle des cinquante coups</string>
+    <string name="play_reason_seventy_five">Règle des 75 coups</string>
+    <string name="play_reason_agreement">Accord mutuel</string>
+    <string name="play_analyse">Analyser</string>
+    <string name="play_rematch">Revanche</string>
+    <string name="play_share">Partager le PGN</string>
+</resources>

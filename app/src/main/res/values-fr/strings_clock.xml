@@ -1,2 +1,51 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources />
+<resources>
+    <string name="clock_category_bullet">Bullet</string>
+    <string name="clock_category_blitz">Blitz</string>
+    <string name="clock_category_rapid">Rapide</string>
+    <string name="clock_category_classical">Cadence lente</string>
+    <string name="clock_saved">Mes cadences</string>
+    <string name="clock_saved_empty">Aucune cadence enregistrée</string>
+    <string name="clock_custom">Cadence personnalisée</string>
+    <string name="clock_time_control">Cadence</string>
+    <string name="clock_move_up">Monter</string>
+    <string name="clock_move_down">Descendre</string>
+    <string name="clock_edit">Modifier</string>
+    <string name="clock_delete_title">Supprimer « %1$s »</string>
+    <string name="clock_name">Nom</string>
+    <string name="clock_asymmetric">Temps différent pour chaque camp</string>
+    <string name="clock_white">Blancs</string>
+    <string name="clock_black">Noirs</string>
+    <string name="clock_error_no_time">La première période doit avoir du temps.</string>
+    <string name="clock_error_rest_not_last">Seule la dernière période peut couvrir le reste de la partie.</string>
+    <string name="clock_use">Utiliser cette cadence</string>
+    <string name="clock_rest_of_game">Reste</string>
+    <string name="clock_period">Période %1$d</string>
+    <string name="clock_moves">Coups</string>
+    <string name="clock_hours">Heures</string>
+    <string name="clock_minutes">Minutes</string>
+    <string name="clock_seconds">Secondes</string>
+    <string name="clock_bonus_seconds">Incrément ou délai (secondes)</string>
+    <string name="clock_remove_period">Retirer cette période</string>
+    <string name="clock_add_period">Ajouter une période</string>
+    <string name="clock_mode_none">Sans incrément</string>
+    <string name="clock_mode_fischer">Fischer</string>
+    <string name="clock_mode_bronstein">Bronstein</string>
+    <string name="clock_mode_delay">Délai</string>
+    <string name="clock_mode_hourglass">Sablier</string>
+    <string name="clock_half">%1$s, %2$s restant</string>
+    <string name="clock_half_flag">%1$s, drapeau tombé, %2$s</string>
+    <string name="clock_pause">Pause</string>
+    <string name="clock_resume">Reprendre</string>
+    <string name="clock_reset">Réinitialiser</string>
+    <string name="clock_stop">Arrêter et saisir le résultat</string>
+    <string name="clock_swap">Échanger les camps</string>
+    <string name="clock_sound_off">Couper les sons de la pendule</string>
+    <string name="clock_sound_on">Activer les sons de la pendule</string>
+    <string name="clock_move_count">Coups : %1$d</string>
+    <string name="clock_reset_title">Réinitialiser la pendule</string>
+    <string name="clock_result_title">Résultat de la partie</string>
+    <string name="clock_edit_white">Corriger les Blancs</string>
+    <string name="clock_edit_black">Corriger les Noirs</string>
+    <string name="clock_record_failed">Le résultat n’a pas pu être enregistré. Saisissez-le depuis le tournoi.</string>
+</resources>
