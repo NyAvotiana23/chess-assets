@@ -1,0 +1,33 @@
+name: Build Stockfish
+description: Builds (or restores from cache) Stockfish for the given targets.
+inputs:
+  targets:
+    description: Space separated list of arm64-v8a, x86_64, host
+    required: true
+runs:
+  using: composite
+  steps:
+    - id: key
+      shell: bash
+      run: echo "commit=$(git rev-parse HEAD:native/stockfish)" >> "$GITHUB_OUTPUT"
+    - id: cache
+      uses: actions/cache@v4
+      with:
+        path: |
+          engine/src/main/jniLibs
+          native/out/host
+        key: stockfish-${{ runner.os }}-${{ inputs.targets }}-${{ steps.key.outputs.commit }}-${{ hashFiles('scripts/build-native-stockfish.sh') }}
+    - id: ndk
+      if: steps.cache.outputs.cache-hit != 'true'
+      uses: nttld/setup-ndk@v1
+      with:
+        ndk-version: r27c
+        add-to-path: false
+    - name: Build Stockfish (NDK)
+      if: steps.cache.outputs.cache-hit != 'true'
+      shell: bash
+      env:
+        ANDROID_NDK_HOME: ${{ steps.ndk.outputs.ndk-path }}
+        TARGETS: ${{ inputs.targets }}
+      run: |
+        for target in $TARGETS; do scripts/build-native-stockfish.sh "$target"; done

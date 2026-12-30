@@ -49,3 +49,6 @@ Thumbs.db
 **/jniLibs/**/*.so
 
 .claude/worktrees/
+
+# Native build outputs
+native/out/
