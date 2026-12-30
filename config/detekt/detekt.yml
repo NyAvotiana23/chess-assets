@@ -1,0 +1,34 @@
+# Relaxations for rules that fight Compose; everything else is the detekt default.
+naming:
+  FunctionNaming:
+    ignoreAnnotated: ['Composable']
+  # Route files declare one route but are named after the graph.
+  MatchingDeclarationName:
+    active: false
+  TopLevelPropertyNaming:
+    constantPattern: '[A-Z][A-Za-z0-9_]*'
+
+complexity:
+  LongParameterList:
+    active: false
+  LongMethod:
+    threshold: 120
+    ignoreAnnotated: ['Composable']
+  CyclomaticComplexMethod:
+    threshold: 25
+    ignoreSimpleWhenEntries: true
+  TooManyFunctions:
+    active: false
+
+style:
+  MaxLineLength:
+    maxLineLength: 140
+  MagicNumber:
+    active: false
+  ReturnCount:
+    max: 8
+    excludeGuardClauses: true
+  WildcardImport:
+    active: false
+  UnusedPrivateMember:
+    ignoreAnnotated: ['Preview']

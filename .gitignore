@@ -44,3 +44,8 @@ keystore.properties
 .DS_Store
 Thumbs.db
 .idea/
+
+# Native binaries are built by scripts, not committed
+**/jniLibs/**/*.so
+
+.claude/worktrees/

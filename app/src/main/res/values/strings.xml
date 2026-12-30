@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">Chess Assets</string>
+    <string name="action_back">Back</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_ok">OK</string>
+    <string name="action_save">Save</string>
+    <string name="action_delete">Delete</string>
+    <string name="action_close">Close</string>
+    <string name="action_more">More</string>
+    <string name="action_increase">Increase</string>
+    <string name="action_decrease">Decrease</string>
+    <string name="info_about">About %1$s</string>
+    <string name="coming_soon">Not available yet</string>
+    <string name="home_clock">Clock</string>
+    <string name="home_clock_hint">Time controls</string>
+    <string name="home_tournament">Tournament</string>
+    <string name="home_tournament_hint">Pairings and standings</string>
+    <string name="home_play">Play</string>
+    <string name="home_play_hint">Two players</string>
+    <string name="home_bot">Bot</string>
+    <string name="home_bot_hint">Play the engine</string>
+    <string name="home_analysis">Analysis</string>
+    <string name="home_analysis_hint">Engine and review</string>
+    <string name="home_openings">Openings</string>
+    <string name="home_openings_hint">Explorer</string>
+    <string name="home_manual">Manual</string>
+    <string name="home_manual_hint">Rules and tactics</string>
+    <string name="home_library">Games</string>
+    <string name="home_library_hint">Your library</string>
+    <string name="home_editor">Editor</string>
+    <string name="home_editor_hint">Set up a position</string>
+    <string name="home_settings">Settings</string>
+    <string name="home_continue">Continue</string>
+</resources>
