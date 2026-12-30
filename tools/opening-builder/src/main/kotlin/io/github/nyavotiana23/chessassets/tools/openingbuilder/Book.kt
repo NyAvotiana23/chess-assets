@@ -2,6 +2,8 @@ package io.github.nyavotiana23.chessassets.tools.openingbuilder
 
 import com.github.bhlangonijr.chesslib.Board
 import com.github.bhlangonijr.chesslib.move.MoveList
+import io.github.nyavotiana23.chessassets.core.chess.Position
+import io.github.nyavotiana23.chessassets.core.chess.PositionKey
 
 /** One row of the TSV files. */
 data class Line(val eco: String, val name: String, val pgn: String)
@@ -17,15 +19,8 @@ data class Book(val positions: Map<Long, Line?>, val moves: Map<Edge, EdgeInfo>,
 
 private val MOVE_NUMBER = Regex("\\d+\\.+")
 
-/**
- * The position key of a FEN: the only place this tool computes one. It must stay the scheme of
- * `core.chess.PositionKey`: chesslib's Zobrist key of the FEN with the move clocks set to "0 0".
- */
-fun positionKey(fen: String): Long {
-    val board = Board()
-    board.loadFromFen(fen.split(' ').take(4).joinToString(" ") + " 0 0")
-    return board.zobristKey
-}
+/** The position key of a FEN: delegates to `core.chess.PositionKey`, the scheme the app uses. */
+fun positionKey(fen: String): Long = PositionKey.of(requireNotNull(Position.parse(fen)) { "bad FEN $fen" })
 
 /** Columns: eco, name, pgn; the first line is the header. */
 fun parseTsv(text: String): List<Line> = text.lineSequence().drop(1).filter { it.isNotBlank() }.map { row ->

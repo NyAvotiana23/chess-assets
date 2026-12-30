@@ -1,20 +1,18 @@
 package io.github.nyavotiana23.chessassets.data
 
 import androidx.test.core.app.ApplicationProvider
-import com.github.bhlangonijr.chesslib.Board
 import io.github.nyavotiana23.chessassets.core.chess.Position
 import io.github.nyavotiana23.chessassets.core.chess.PositionKey
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlinx.coroutines.runBlocking
-import org.junit.Ignore
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 
 /** The key scheme shared with `tools/opening-builder`: Zobrist key of the FEN with clocks "0 0". */
-private fun key(fen: String) = Board().apply { loadFromFen("$fen 0 0") }.zobristKey
+private fun key(fen: String) = PositionKey.of(requireNotNull(Position.parse("$fen 0 1")))
 
 private val START = key("rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq -")
 
@@ -53,7 +51,6 @@ class SqliteOpeningBookTest {
         assertTrue(book.family('b').size > 100)
     }
 
-    @Ignore("needs wave 2 PositionKey.of")
     @Test
     fun appKeysMatchTheDatabase() {
         assertEquals(START, PositionKey.of(Position.START))
