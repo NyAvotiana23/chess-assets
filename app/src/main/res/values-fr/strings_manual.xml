@@ -1,2 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources />
+<resources>
+    <string name="manual_search">Rechercher dans les leçons</string>
+    <string name="manual_no_result">Aucune leçon trouvée. Essayez un autre mot.</string>
+    <string name="manual_status_new">Non lue</string>
+    <string name="manual_status_read">Lue, exercices à faire</string>
+    <string name="manual_status_done">Terminée</string>
+    <string name="manual_previous_move">Coup précédent</string>
+    <string name="manual_next_move">Coup suivant</string>
+    <string name="manual_start">Début</string>
+    <string name="manual_exercise">Trouvez le coup</string>
+    <string name="manual_exercise_solved">Trouvez le coup (déjà résolu)</string>
+    <string name="manual_white_to_move">Trait aux Blancs</string>
+    <string name="manual_black_to_move">Trait aux Noirs</string>
+    <string name="manual_correct">Correct</string>
+    <string name="manual_wrong">Ce n’est pas le bon coup. Réessayez.</string>
+    <string name="manual_solution_shown">Voici la solution.</string>
+    <string name="manual_try_again">Réessayer</string>
+    <string name="manual_show_solution">Voir la solution</string>
+    <string name="manual_open_analysis">Ouvrir dans l’analyse</string>
+    <string name="manual_open_editor">Ouvrir dans l’éditeur</string>
+</resources>

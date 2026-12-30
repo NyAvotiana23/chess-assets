@@ -1,0 +1,418 @@
+{
+ "id": "tactics",
+ "title": "Les tactiques",
+ "lessons": [
+  {
+   "id": "fork",
+   "title": "La fourchette",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "La **fourchette** est l’attaque simultanée de deux cibles ou plus par une seule pièce. L’adversaire ne peut en général en sauver qu’une. Le cavalier et le pion sont les spécialistes, mais toutes les pièces peuvent en faire."
+    },
+    {
+     "type": "diagram",
+     "fen": "r3k3/8/8/3N4/8/8/8/4K3 w - - 0 1",
+     "caption": "Le cavalier attaque le roi et la tour, puis prend la tour.",
+     "steps": [
+      "d5c7",
+      "e8d7",
+      "c7a8"
+     ]
+    },
+    {
+     "type": "exercise",
+     "fen": "6k1/3q4/8/8/6N1/8/8/4K3 w - - 0 1",
+     "prompt": "Prenez le roi et la dame en fourchette.",
+     "solutions": [
+      "g4f6"
+     ],
+     "id": "fork-1"
+    },
+    {
+     "type": "exercise",
+     "fen": "6k1/8/8/2n1b3/8/2P5/3P4/6K1 w - - 0 1",
+     "prompt": "Prenez deux pièces en fourchette avec un pion.",
+     "solutions": [
+      "d2d4"
+     ],
+     "id": "fork-2"
+    }
+   ]
+  },
+  {
+   "id": "pin",
+   "title": "Le clouage",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Le **clouage** retient une pièce sur une ligne : si elle bouge, une pièce plus précieuse placée derrière est exposée. Le **clouage absolu** vise le roi : la pièce clouée ne peut pas légalement quitter la ligne. Le **clouage relatif** vise une autre pièce : bouger est permis mais coûteux.\n\nAttaquez à nouveau la pièce clouée, idéalement avec un pion."
+    },
+    {
+     "type": "diagram",
+     "fen": "4k3/8/2n5/1B6/8/8/8/4K3 b - - 0 1",
+     "caption": "Clouage absolu : le cavalier ne peut pas bouger.",
+     "arrows": [
+      "b5e8"
+     ]
+    },
+    {
+     "type": "diagram",
+     "fen": "3qk3/8/5n2/6B1/8/8/8/4K3 b - - 0 1",
+     "caption": "Clouage relatif : jouer le cavalier perd la dame.",
+     "arrows": [
+      "g5d8"
+     ]
+    },
+    {
+     "type": "exercise",
+     "fen": "4k3/8/8/4q3/8/8/5K2/R7 w - - 0 1",
+     "prompt": "Clouez la dame sur le roi.",
+     "solutions": [
+      "a1e1"
+     ],
+     "id": "pin-1"
+    },
+    {
+     "type": "exercise",
+     "fen": "4k3/8/2n5/1B6/3P4/8/8/4K3 w - - 0 1",
+     "prompt": "Gagnez le cavalier cloué.",
+     "solutions": [
+      "d4d5"
+     ],
+     "id": "pin-2"
+    }
+   ]
+  },
+  {
+   "id": "skewer",
+   "title": "L’enfilade",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "L’**enfilade** est l’inverse du clouage : la pièce la plus précieuse est **devant**. Attaquée, elle doit se déplacer, et la pièce située derrière est prise. Un roi et une dame alignés sont les victimes typiques."
+    },
+    {
+     "type": "diagram",
+     "fen": "8/8/8/q3k3/8/8/8/6KR w - - 0 1",
+     "caption": "La tour donne échec et gagne la dame placée derrière.",
+     "steps": [
+      "h1h5",
+      "e5d6",
+      "h5a5"
+     ]
+    },
+    {
+     "type": "exercise",
+     "fen": "6q1/8/8/3k4/8/8/8/1B2K3 w - - 0 1",
+     "prompt": "Enfilez le roi et la dame.",
+     "solutions": [
+      "b1a2"
+     ],
+     "id": "skewer-1"
+    }
+   ]
+  },
+  {
+   "id": "discovered-attack",
+   "title": "L’attaque à la découverte",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Une **attaque à la découverte** se produit lorsqu’une pièce s’écarte et dévoile l’attaque d’une pièce placée derrière elle. La pièce qui bouge peut créer sa propre menace : deux menaces apparaissent d’un coup."
+    },
+    {
+     "type": "diagram",
+     "fen": "3q4/6k1/8/8/3N4/8/8/3R2K1 w - - 0 1",
+     "caption": "Le cavalier part avec échec et la tour attaque la dame.",
+     "steps": [
+      "d4f5",
+      "g7f6",
+      "d1d8"
+     ]
+    },
+    {
+     "type": "exercise",
+     "fen": "4q1k1/5ppp/8/8/4B3/8/8/4R1K1 w - - 0 1",
+     "prompt": "Découvrez la tour avec un échec pour gagner la dame.",
+     "solutions": [
+      "e4h7"
+     ],
+     "id": "discovered-attack-1"
+    }
+   ]
+  },
+  {
+   "id": "discovered-check",
+   "title": "L’échec à la découverte",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Dans un **échec à la découverte**, la pièce qui bouge dévoile un échec de la pièce placée derrière. L’adversaire devant parer l’échec, la pièce déplacée peut aller presque partout et gagner du matériel."
+    },
+    {
+     "type": "diagram",
+     "fen": "q3k3/8/8/8/4B3/8/8/4R1K1 w - - 0 1",
+     "caption": "Le fou prend la dame et la tour donne échec.",
+     "steps": [
+      "e4a8"
+     ]
+    },
+    {
+     "type": "exercise",
+     "fen": "4k3/8/q7/8/4N3/8/8/4R1K1 w - - 0 1",
+     "prompt": "Donnez un échec à la découverte qui attaque aussi la dame.",
+     "solutions": [
+      "e4c5"
+     ],
+     "id": "discovered-check-1"
+    }
+   ]
+  },
+  {
+   "id": "double-check",
+   "title": "L’échec double",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "L’**échec double** est un échec à la découverte dans lequel la pièce déplacée donne aussi échec. Ni prise ni interposition ne peuvent parer deux échecs : **le roi doit bouger**. C’est l’une des armes les plus puissantes."
+    },
+    {
+     "type": "diagram",
+     "fen": "4k3/8/8/7q/4B3/8/8/4R1K1 w - - 0 1",
+     "caption": "La dame pourrait prendre le fou, mais la tour donne aussi échec.",
+     "steps": [
+      "e4g6",
+      "e8f8",
+      "g6h5"
+     ]
+    },
+    {
+     "type": "exercise",
+     "fen": "rnbk1b1r/pp3ppp/2p5/4q3/4n3/8/PPPB1PPP/2KR1BNR w - - 0 1",
+     "prompt": "Donnez l’échec double qui mate au coup suivant.",
+     "solutions": [
+      "d2g5"
+     ],
+     "id": "double-check-1"
+    }
+   ]
+  },
+  {
+   "id": "deflection",
+   "title": "La déviation",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "La **déviation** force un défenseur à quitter la case ou la pièce qu’il gardait, souvent par un sacrifice. Une fois le gardien parti, la vraie cible tombe."
+    },
+    {
+     "type": "diagram",
+     "fen": "2r3k1/5ppp/8/8/8/8/3Q1PPP/3R2K1 w - - 0 1",
+     "caption": "Le sacrifice de dame détourne la tour, puis vient le mat.",
+     "steps": [
+      "d2d8",
+      "c8d8",
+      "d1d8"
+     ]
+    },
+    {
+     "type": "exercise",
+     "fen": "1r4k1/1P3ppp/8/8/8/8/5PPP/2R3K1 w - - 0 1",
+     "prompt": "Déviez la tour qui bloque votre pion.",
+     "solutions": [
+      "c1c8"
+     ],
+     "id": "deflection-1"
+    }
+   ]
+  },
+  {
+   "id": "decoy",
+   "title": "L’attraction",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "L’**attraction** amène une pièce adverse, souvent le roi, **sur** une case où elle pourra subir une fourchette, une enfilade ou un mat. La déviation chasse une pièce ; l’attraction l’attire."
+    },
+    {
+     "type": "diagram",
+     "fen": "3q2k1/5p2/5P2/6N1/8/8/8/6KR w - - 0 1",
+     "caption": "La tour attire le roi en h8, où le cavalier le prend en fourchette.",
+     "steps": [
+      "h1h8",
+      "g8h8",
+      "g5f7",
+      "h8g8",
+      "f7d8"
+     ]
+    },
+    {
+     "type": "exercise",
+     "fen": "3q2k1/5p2/5P2/6N1/8/8/8/6KR w - - 0 1",
+     "prompt": "Lancez l’attraction qui gagne la dame.",
+     "solutions": [
+      "h1h8"
+     ],
+     "id": "decoy-1"
+    }
+   ]
+  },
+  {
+   "id": "overloading",
+   "title": "La surcharge",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Une pièce est **surchargée** lorsqu’elle a deux tâches et ne peut pas assurer les deux. Obligez-la à en remplir une, et l’autre s’effondre."
+    },
+    {
+     "type": "diagram",
+     "fen": "3r2k1/5ppp/5p2/3b4/8/8/5PPP/3RR1K1 w - - 0 1",
+     "caption": "La tour d8 doit protéger à la fois le fou et la dernière rangée.",
+     "steps": [
+      "d1d5",
+      "d8d5",
+      "e1e8"
+     ]
+    },
+    {
+     "type": "exercise",
+     "fen": "3r2k1/5ppp/5p2/3b4/8/8/5PPP/3RR1K1 w - - 0 1",
+     "prompt": "Exploitez la tour surchargée et gagnez une pièce.",
+     "solutions": [
+      "d1d5"
+     ],
+     "id": "overloading-1"
+    }
+   ]
+  },
+  {
+   "id": "remove-defender",
+   "title": "La suppression du défenseur",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "La **suppression du défenseur** consiste à prendre ou échanger la pièce qui protège la cible, puis à prendre la cible. Comptez avec soin : l’opération est bonne si le bilan est positif."
+    },
+    {
+     "type": "diagram",
+     "fen": "4k3/6p1/5n2/3b2B1/8/8/8/3RK3 w - - 0 1",
+     "caption": "Le cavalier garde le fou en d5. Échangez-le d’abord.",
+     "steps": [
+      "g5f6",
+      "g7f6",
+      "d1d5"
+     ]
+    },
+    {
+     "type": "exercise",
+     "fen": "4k3/6p1/5n2/3b2B1/8/8/8/3RK3 w - - 0 1",
+     "prompt": "Supprimez le défenseur du fou.",
+     "solutions": [
+      "g5f6"
+     ],
+     "id": "remove-defender-1"
+    }
+   ]
+  },
+  {
+   "id": "back-rank",
+   "title": "Le mat du couloir",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Un roi enfermé derrière ses propres pions peut être maté par une tour ou une dame sur la dernière rangée. Offrez-lui une case de fuite (par exemple h3 ou h6) quand la dernière rangée est faible."
+    },
+    {
+     "type": "diagram",
+     "fen": "6k1/5ppp/8/8/8/8/8/3R2K1 w - - 0 1",
+     "caption": "La tour mate en d8.",
+     "steps": [
+      "d1d8"
+     ]
+    },
+    {
+     "type": "exercise",
+     "fen": "3r2k1/5ppp/8/8/8/8/5PPP/3RR1K1 w - - 0 1",
+     "prompt": "Faites échec et mat en un coup.",
+     "solutions": [
+      "d1d8"
+     ],
+     "mate": true,
+     "id": "back-rank-1"
+    },
+    {
+     "type": "exercise",
+     "fen": "2r3k1/5ppp/8/8/8/8/3Q1PPP/3R2K1 w - - 0 1",
+     "prompt": "Matez en deux coups sur la dernière rangée.",
+     "solutions": [
+      "d2d8"
+     ],
+     "id": "back-rank-2"
+    }
+   ]
+  },
+  {
+   "id": "zwischenzug",
+   "title": "Le coup intermédiaire",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Le **coup intermédiaire** (zwischenzug) se joue avant un coup attendu, par exemple une reprise automatique. Souvent un échec ou une menace plus forte, il change le bilan de l’échange."
+    },
+    {
+     "type": "diagram",
+     "fen": "4r1k1/5pp1/7p/8/8/5b2/5PPP/4R1K1 w - - 0 1",
+     "caption": "Avant de prendre le fou, les Blancs prennent la tour avec échec.",
+     "steps": [
+      "e1e8",
+      "g8h7",
+      "g2f3"
+     ]
+    },
+    {
+     "type": "exercise",
+     "fen": "4r1k1/5pp1/7p/8/8/5b2/5PPP/4R1K1 w - - 0 1",
+     "prompt": "Les Noirs viennent de prendre un cavalier en f3. Ne reprenez pas encore.",
+     "solutions": [
+      "e1e8"
+     ],
+     "id": "zwischenzug-1"
+    }
+   ]
+  },
+  {
+   "id": "x-ray",
+   "title": "Le rayon X",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Le **rayon X** est l’action d’une tour, d’un fou ou d’une dame **à travers** une autre pièce de la même ligne : elle soutient ou attaque la case située au-delà dès que la pièce intermédiaire disparaît."
+    },
+    {
+     "type": "diagram",
+     "fen": "4r1k1/5ppp/8/8/4q3/8/4QPPP/4R1K1 w - - 0 1",
+     "caption": "La tour e1 soutient la prise de dame à travers e2.",
+     "arrows": [
+      "e1e4"
+     ],
+     "steps": [
+      "e2e4",
+      "e8e4",
+      "e1e4"
+     ]
+    },
+    {
+     "type": "exercise",
+     "fen": "4r1k1/5ppp/8/8/4q3/8/4QPPP/4R1K1 w - - 0 1",
+     "prompt": "Utilisez le rayon X de votre tour pour gagner du matériel.",
+     "solutions": [
+      "e2e4"
+     ],
+     "id": "x-ray-1"
+    }
+   ]
+  }
+ ]
+}

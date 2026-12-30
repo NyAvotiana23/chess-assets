@@ -1,0 +1,76 @@
+{
+ "id": "tournaments",
+ "title": "Tournament systems",
+ "lessons": [
+  {
+   "id": "swiss",
+   "title": "The Swiss system",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "**How it works.** Players are never eliminated. Each round, players with the same score are grouped; inside a group the top half plays the bottom half by starting rank (1st of the top half against 1st of the bottom half, and so on). Two players never meet twice. Colours are balanced and alternated.\n\n**Rounds.** Fixed by the organiser, much fewer than the number of players. Rule of thumb: at least log₂(players) + 1 (16 players: 5 rounds; 64: 7)."
+    },
+    {
+     "type": "text",
+     "text": "**Best for** many players and few rounds: opens, club evenings, school events.\n\n**Weak points.** Early rounds give one-sided games (strong against weak). The winner is less certain than in a round robin."
+    }
+   ]
+  },
+  {
+   "id": "swiss-accelerated",
+   "title": "The accelerated Swiss (Baku)",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "**How it works.** Same as the Swiss system, but during the first rounds the top half of the starting list (group A) receives **virtual points**: typically +1 in the first half of the accelerated rounds and +½ in the second half. Strong players meet each other sooner. Virtual points are used only for pairing, never in the standings."
+    },
+    {
+     "type": "text",
+     "text": "**Rounds.** As for the Swiss system. The number of accelerated rounds is configurable (default: the first 2).\n\n**Best for** large fields (about 50 players or more) with few rounds. **Weak point:** slightly harder to explain to players."
+    }
+   ]
+  },
+  {
+   "id": "round-robin",
+   "title": "Round robin and double round robin",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "**Round robin (Berger).** Everyone plays everyone once. All pairings are fixed in advance by the FIDE Berger tables, which also balance colours. With N players there are N − 1 rounds (N rounds if N is odd, one player resting each round).\n\n**Best for** small groups (4 to 14 players), championships, closed events. **Weak point:** too many rounds for large groups."
+    },
+    {
+     "type": "text",
+     "text": "**Double round robin.** Everyone plays everyone twice, once with each colour; the second cycle repeats the first with colours reversed. There are 2 × (N − 1) rounds.\n\n**Best for** very small groups (4 to 8), team selection and training groups. **Weak point:** long."
+    }
+   ]
+  },
+  {
+   "id": "knockout",
+   "title": "Knockout",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "**How it works.** Players are paired in a bracket; the loser of each match is eliminated. A match has 1, 2 or 4 games, with tiebreak games if the score is level. The number of rounds is log₂(N) rounded up (16 players: 4 rounds).\n\n**Best for** fast events, cups and finals after a qualifying Swiss. **Weak point:** harsh, one bad game can end the event, and only the winner and finalists are clearly ranked."
+    }
+   ]
+  },
+  {
+   "id": "tiebreaks",
+   "title": "Tiebreaks",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Tiebreaks rank players who finish with the same score (FIDE C.07). Unplayed games (byes, forfeits, withdrawals) are handled as C.07 defines for each one.\n\n**DE, direct encounter:** points scored between the tied players; applies only if all of them have played each other.\n\n**BH, Buchholz:** sum of the scores of all opponents.\n\n**BH-C1, Buchholz Cut-1:** Buchholz without the lowest opponent.\n\n**BH-C2, Cut-2:** without the two lowest.\n\n**BH-M1, median Buchholz:** without the highest and the lowest."
+    },
+    {
+     "type": "text",
+     "text": "**SB, Sonneborn-Berger:** scores of the opponents beaten plus half the scores of those drawn with.\n\n**KS, Koya** (round robin): points scored against players who reached at least 50 %.\n\n**WIN:** number of wins, forfeit wins included. **WON:** games won over the board.\n\n**BPG:** games played with Black. **BWG:** games won with Black.\n\n**ARO:** average rating of opponents met over the board. **TPR:** tournament performance rating.\n\n**PS, progressive score:** sum of the running scores after each round; rewards winning early."
+    },
+    {
+     "type": "text",
+     "text": "**Default orders.** Swiss: BH-C1, BH, DE, WIN. Round robin and double round robin: DE, SB, WIN, KS. Knockout: not applicable, matches are decided by tiebreak games. The arbiter can add, remove and reorder them."
+    }
+   ]
+  }
+ ]
+}
