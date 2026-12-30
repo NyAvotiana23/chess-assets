@@ -96,7 +96,14 @@ fun moveRows(tree: GameTree): List<MoveRow> {
 }
 
 @Composable
-private fun MoveText(move: ListedMove, current: NodeId, showNumber: Boolean, onSelect: (NodeId) -> Unit, modifier: Modifier = Modifier) {
+private fun MoveText(
+    move: ListedMove,
+    current: NodeId,
+    showNumber: Boolean,
+    onSelect: (NodeId) -> Unit,
+    modifier: Modifier = Modifier,
+    marked: Set<NodeId> = emptySet(),
+) {
     val isCurrent = move.node.id == current
     val colors = ChessAssetsTheme.colors
     val nag = move.node.nags.firstOrNull { it in NAG_TEXT }
@@ -118,13 +125,20 @@ private fun MoveText(move: ListedMove, current: NodeId, showNumber: Boolean, onS
         contentAlignment = Alignment.CenterStart,
     ) {
         val number = if (showNumber) move.numberText + " " else ""
-        Text(number + move.node.san + NAG_TEXT[nag].orEmpty(), color = color, style = ChessAssetsType.monoMove)
+        val mark = if (move.node.id in marked) " ★" else ""
+        Text(number + move.node.san + NAG_TEXT[nag].orEmpty() + mark, color = color, style = ChessAssetsType.monoMove)
     }
 }
 
 /** Phones: one horizontal line through the current move (variation included), scrolled to it. */
 @Composable
-fun MoveStrip(tree: GameTree, current: NodeId, onSelect: (NodeId) -> Unit, modifier: Modifier = Modifier) {
+fun MoveStrip(
+    tree: GameTree,
+    current: NodeId,
+    onSelect: (NodeId) -> Unit,
+    modifier: Modifier = Modifier,
+    marked: Set<NodeId> = emptySet(),
+) {
     val node = tree.node(current)
     val rest = generateSequence(node) { n -> n.children.firstOrNull()?.let(tree::node) }.drop(1)
     val moves = (tree.pathTo(current).drop(1) + rest).map { tree.listed(it) }
@@ -133,7 +147,7 @@ fun MoveStrip(tree: GameTree, current: NodeId, onSelect: (NodeId) -> Unit, modif
     LaunchedEffect(current) { state.animateScrollToItem(maxOf(0, index - 2)) }
     LazyRow(modifier.fillMaxWidth().heightIn(min = 40.dp), state) {
         itemsIndexed(moves, key = { _, move -> move.node.id.value }) { i, move ->
-            MoveText(move, current, move.side == Side.WHITE || i == 0, onSelect)
+            MoveText(move, current, move.side == Side.WHITE || i == 0, onSelect, marked = marked)
         }
     }
 }
@@ -141,7 +155,13 @@ fun MoveStrip(tree: GameTree, current: NodeId, onSelect: (NodeId) -> Unit, modif
 /** Tablets and landscape: White and Black columns, variations indented. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun MoveTable(tree: GameTree, current: NodeId, onSelect: (NodeId) -> Unit, modifier: Modifier = Modifier) {
+fun MoveTable(
+    tree: GameTree,
+    current: NodeId,
+    onSelect: (NodeId) -> Unit,
+    modifier: Modifier = Modifier,
+    marked: Set<NodeId> = emptySet(),
+) {
     val rows = moveRows(tree)
     val state = rememberLazyListState()
     LaunchedEffect(current) {
@@ -159,12 +179,12 @@ fun MoveTable(tree: GameTree, current: NodeId, onSelect: (NodeId) -> Unit, modif
                 is MoveRow.Main -> Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Text("${row.number}.", Modifier.width(40.dp), ChessAssetsTheme.colors.textMuted, style = ChessAssetsType.monoMove)
                     for (move in listOf(row.white, row.black)) {
-                        Box(Modifier.weight(1f)) { if (move != null) MoveText(move, current, false, onSelect) }
+                        Box(Modifier.weight(1f)) { if (move != null) MoveText(move, current, false, onSelect, marked = marked) }
                     }
                 }
                 is MoveRow.VariationRow -> FlowRow(Modifier.fillMaxWidth().padding(start = (24 + row.depth * 16).dp)) {
                     row.moves.forEachIndexed { i, move ->
-                        MoveText(move, current, move.side == Side.WHITE || i == 0, onSelect)
+                        MoveText(move, current, move.side == Side.WHITE || i == 0, onSelect, marked = marked)
                     }
                 }
             }

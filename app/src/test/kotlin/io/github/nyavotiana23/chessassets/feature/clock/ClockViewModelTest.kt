@@ -6,10 +6,10 @@ import io.github.nyavotiana23.chessassets.core.clock.Period
 import io.github.nyavotiana23.chessassets.core.clock.TimeControl
 import io.github.nyavotiana23.chessassets.core.clock.TimeControlMode
 import io.github.nyavotiana23.chessassets.core.model.Side
-import io.github.nyavotiana23.chessassets.feature.FakeSettings
-import io.github.nyavotiana23.chessassets.feature.FakeTime
-import io.github.nyavotiana23.chessassets.feature.FakeTimeControls
-import io.github.nyavotiana23.chessassets.feature.unusedTournamentService
+import io.github.nyavotiana23.chessassets.feature.local.FakeSettings
+import io.github.nyavotiana23.chessassets.feature.local.FakeTime
+import io.github.nyavotiana23.chessassets.feature.local.FakeTimeControls
+import io.github.nyavotiana23.chessassets.feature.local.unusedTournamentService
 import io.github.nyavotiana23.chessassets.ui.board.FeedbackEvent
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse

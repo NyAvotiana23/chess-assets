@@ -41,7 +41,8 @@ internal suspend fun PointerInputScope.boardGestures(
         }
         // Moving without a movable piece is a scroll, not ours.
         draggable -> {
-            onDragStart(from)
+            // A free board has no selection: a tap there would place or erase a piece.
+            if (state().interaction != BoardInteraction.FREE) onDragStart(from)
             onDrop(from, follow(down.id, first) { onDrag(from, it) })
         }
     }

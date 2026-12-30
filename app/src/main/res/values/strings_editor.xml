@@ -1,2 +1,30 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources />
+<resources>
+    <string name="editor_title">Position editor</string>
+    <string name="editor_white">White</string>
+    <string name="editor_black">Black</string>
+    <string name="editor_eraser">Eraser</string>
+    <string name="editor_clear">Clear board</string>
+    <string name="editor_initial">Initial position</string>
+    <string name="editor_flip">Flip board</string>
+    <string name="editor_white_to_move">White to move</string>
+    <string name="editor_black_to_move">Black to move</string>
+    <string name="editor_en_passant">En passant square</string>
+    <string name="editor_fen_invalid">This is not a valid FEN</string>
+    <string name="editor_apply">Apply</string>
+    <string name="editor_copy">Copy</string>
+    <string name="editor_paste">Paste</string>
+    <string name="editor_analyse">Analyse</string>
+    <string name="editor_play_bot">Play vs bot</string>
+    <string name="editor_play_local">Play locally</string>
+    <string name="editor_favourite">Save as favourite</string>
+    <string name="editor_name">Name</string>
+    <string name="editor_saved">Saved to your repertoire</string>
+    <string name="editor_error_missing_king">%1$s has no king</string>
+    <string name="editor_error_too_many_kings">%1$s: kings on the board: %2$d</string>
+    <string name="editor_error_pawn_rank">A pawn cannot stand on %1$s</string>
+    <string name="editor_error_in_check">%1$s is in check but it is not their turn</string>
+    <string name="editor_error_castling">%1$s cannot have the %2$s right: king or rook is not on its square</string>
+    <string name="editor_error_en_passant">%1$s is not a possible en passant square</string>
+    <string name="editor_error_too_many_pieces">%1$s has too many pieces or pawns</string>
+</resources>

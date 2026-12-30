@@ -1,2 +1,30 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources />
+<resources>
+    <string name="editor_title">Éditeur de position</string>
+    <string name="editor_white">Blancs</string>
+    <string name="editor_black">Noirs</string>
+    <string name="editor_eraser">Gomme</string>
+    <string name="editor_clear">Vider l\'échiquier</string>
+    <string name="editor_initial">Position initiale</string>
+    <string name="editor_flip">Retourner l\'échiquier</string>
+    <string name="editor_white_to_move">Trait aux Blancs</string>
+    <string name="editor_black_to_move">Trait aux Noirs</string>
+    <string name="editor_en_passant">Case de prise en passant</string>
+    <string name="editor_fen_invalid">Ce FEN n\'est pas valide</string>
+    <string name="editor_apply">Appliquer</string>
+    <string name="editor_copy">Copier</string>
+    <string name="editor_paste">Coller</string>
+    <string name="editor_analyse">Analyser</string>
+    <string name="editor_play_bot">Jouer contre le bot</string>
+    <string name="editor_play_local">Jouer à deux</string>
+    <string name="editor_favourite">Ajouter aux favoris</string>
+    <string name="editor_name">Nom</string>
+    <string name="editor_saved">Ajouté à votre répertoire</string>
+    <string name="editor_error_missing_king">%1$s : aucun roi</string>
+    <string name="editor_error_too_many_kings">%1$s : nombre de rois : %2$d</string>
+    <string name="editor_error_pawn_rank">Un pion ne peut pas être en %1$s</string>
+    <string name="editor_error_in_check">%1$s : roi en échec alors que ce n\'est pas leur tour</string>
+    <string name="editor_error_castling">%1$s : roque %2$s impossible, le roi ou la tour n\'est pas sur sa case</string>
+    <string name="editor_error_en_passant">%1$s n\'est pas une case de prise en passant possible</string>
+    <string name="editor_error_too_many_pieces">%1$s : trop de pièces ou de pions</string>
+</resources>

@@ -4,7 +4,7 @@ import app.cash.turbine.test
 import io.github.nyavotiana23.chessassets.R
 import io.github.nyavotiana23.chessassets.core.model.BackupRepository
 import io.github.nyavotiana23.chessassets.core.model.ImportMode
-import io.github.nyavotiana23.chessassets.feature.FakeSettings
+import io.github.nyavotiana23.chessassets.feature.local.FakeSettings
 import java.io.File
 import java.io.InputStream
 import java.io.OutputStream

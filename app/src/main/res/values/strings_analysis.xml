@@ -1,2 +1,45 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources />
+<resources>
+    <string name="analysis_title">Analysis</string>
+    <string name="analysis_engine">Engine</string>
+    <string name="analysis_depth">Depth %1$d · %2$d kn/s</string>
+    <string name="analysis_thinking">Thinking…</string>
+    <string name="analysis_game_over">The game is over in this position</string>
+    <string name="analysis_limit_infinite">Infinite</string>
+    <string name="analysis_limit_time">10 s</string>
+    <string name="analysis_limit_depth">Depth 20</string>
+    <string name="analysis_back_to_game">Back to the game</string>
+    <string name="analysis_first">First move</string>
+    <string name="analysis_previous">Previous move</string>
+    <string name="analysis_next">Next move</string>
+    <string name="analysis_last">Last move</string>
+    <string name="analysis_flip">Flip board</string>
+    <string name="analysis_promote">Promote variation</string>
+    <string name="analysis_delete_from_here">Delete from here</string>
+    <string name="analysis_review">Review game</string>
+    <string name="analysis_reviewing">Reviewing move %1$d of %2$d</string>
+    <string name="analysis_best_move">Best move</string>
+    <string name="analysis_inaccuracy">Inaccuracy</string>
+    <string name="analysis_mistake">Mistake</string>
+    <string name="analysis_blunder">Blunder</string>
+    <string name="analysis_best_was">Best was %1$s</string>
+    <string name="analysis_white">White</string>
+    <string name="analysis_black">Black</string>
+    <string name="analysis_counts">%1$s: ★ %2$d, ?! %3$d, ? %4$d, ?? %5$d</string>
+    <string name="analysis_play_bot">Play vs bot from here</string>
+    <string name="analysis_play_local">Continue locally</string>
+    <string name="analysis_paste_pgn">Paste PGN</string>
+    <string name="analysis_open_file">Open PGN file</string>
+    <string name="analysis_paste_fen">Paste FEN</string>
+    <string name="analysis_edit_position">Edit position</string>
+    <string name="analysis_save">Save to library</string>
+    <string name="analysis_share">Share PGN</string>
+    <string name="analysis_from_clipboard">Paste from clipboard</string>
+    <string name="analysis_choose_game">Choose a game</string>
+    <string name="analysis_invalid_pgn">No game could be read from this text</string>
+    <string name="analysis_invalid_fen">This is not a valid FEN</string>
+    <string name="analysis_illegal_fen">This position is not legal</string>
+    <string name="analysis_engine_error">The engine stopped unexpectedly</string>
+    <string name="analysis_saved">Saved to the library</string>
+    <string name="analysis_file_error">The file could not be read</string>
+</resources>
