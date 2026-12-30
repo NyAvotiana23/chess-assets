@@ -21,7 +21,8 @@ data class SideClock(
 
 /**
  * Snapshot of the clock, also persisted to restore it paused (PRD F1.15).
- * [active] is the side whose turn it is, null before the first start.
+ * [active] is the side whose turn it is, null before the first start. [turnElapsed] is the time used by the
+ * current turn; [swapped] is true after [ChessClock.swapSides].
  */
 @Serializable
 data class ClockState(
@@ -31,6 +32,16 @@ data class ClockState(
     val running: Boolean = false,
     val paused: Boolean = false,
     val flagged: Side? = null,
+    @Serializable(DurationAsMillis::class) val turnElapsed: Duration = Duration.ZERO,
+    val swapped: Boolean = false,
 ) {
     operator fun get(side: Side): SideClock = if (side == Side.WHITE) white else black
+
+    fun with(side: Side, clock: SideClock): ClockState = if (side == Side.WHITE) copy(white = clock) else copy(black = clock)
+
+    /** For the low-time warning (PRD F1.8). */
+    fun isLowTime(side: Side, threshold: Duration): Boolean = this[side].remaining < threshold
+
+    /** Tenths of a second are displayed below [threshold] (PRD F1.10). */
+    fun showsTenths(side: Side, threshold: Duration): Boolean = this[side].remaining < threshold
 }
