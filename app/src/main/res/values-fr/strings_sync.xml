@@ -1,2 +1,64 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources />
+<resources>
+    <string name="sync_title">Synchronisation</string>
+    <string name="sync_intro">De téléphone à téléphone, sans internet. Scannez le code affiché sur l’autre téléphone, ou envoyez des parties de votre bibliothèque.</string>
+    <string name="sync_share_title">Partager</string>
+    <string name="sync_share_action">Partager le tournoi</string>
+    <string name="sync_not_sharing">Ce tournoi n’est pas partagé.</string>
+    <string name="sync_join_title">Rejoindre</string>
+    <string name="sync_join_action">Scanner un code</string>
+    <string name="sync_send_games">Envoyer des parties</string>
+    <string name="sync_games_session">Parties</string>
+    <string name="sync_no_games">Aucune partie dans la bibliothèque.</string>
+    <string name="sync_game_players">%1$s – %2$s</string>
+    <string name="sync_scan_hint">Visez le code affiché sur l’autre téléphone.</string>
+    <string name="sync_scan_foreign">Ce code ne vient pas de Chess Assets.</string>
+    <string name="sync_scanner_description">Vue de la caméra pour scanner un code</string>
+    <string name="sync_qr_description">Code QR à scanner avec l’autre téléphone</string>
+    <string name="sync_status_hosting">Partage en cours. Gardez ce téléphone près des autres.</string>
+    <string name="sync_status_searching">Recherche de %1$s. Vérifiez que le Bluetooth est activé.</string>
+    <string name="sync_status_waiting">En attente de l’acceptation par l’hôte.</string>
+    <string name="sync_status_viewer">Connecté en tant que spectateur.</string>
+    <string name="sync_status_deputy">Connecté en tant qu’arbitre adjoint. Les résultats sont soumis à l’hôte.</string>
+    <string name="sync_status_reconnecting">Connexion perdue. Reconnexion en cours.</string>
+    <string name="sync_status_host_changed">L’hôte a changé. Scannez le code du nouvel hôte.</string>
+    <string name="sync_status_rejected">L’hôte a refusé la connexion, ou le code a expiré.</string>
+    <string name="sync_error_play_services">La synchronisation nécessite les services Google Play, absents ou à mettre à jour sur ce téléphone.</string>
+    <string name="sync_error">La connexion n’a pas pu démarrer. Vérifiez que le Bluetooth, le Wi-Fi et, sur les anciennes versions d’Android, la localisation sont activés. %1$s</string>
+    <string name="sync_open_tournament">Ouvrir le tournoi</string>
+    <string name="sync_take_over">Devenir l’hôte</string>
+    <string name="sync_scan_again">Scanner à nouveau</string>
+    <string name="sync_leave">Quitter</string>
+    <string name="sync_stop">Arrêter le partage</string>
+    <string name="sync_guests">Téléphones connectés</string>
+    <string name="sync_no_guests">Aucun téléphone pour le moment.</string>
+    <string name="sync_choose_role">Choisissez un rôle pour accepter ce téléphone.</string>
+    <string name="sync_viewer">Spectateur</string>
+    <string name="sync_deputy">Adjoint</string>
+    <string name="sync_role_of">Rôle %1$s pour %2$s</string>
+    <string name="sync_auto_accept">Accepter les résultats automatiquement</string>
+    <string name="sync_resend">Renvoyer le tournoi</string>
+    <string name="sync_handover">Céder le rôle d’hôte</string>
+    <string name="sync_handover_confirm">%1$s deviendra l’hôte. Ce téléphone arrête le partage et les autres scannent le nouveau code.</string>
+    <string name="sync_proposals">Résultats à valider</string>
+    <string name="sync_proposal">Ronde %1$d, échiquier %2$d : %3$s, envoyé par %4$s</string>
+    <string name="sync_accept">Accepter</string>
+    <string name="sync_reject">Refuser</string>
+    <string name="sync_remove">Retirer</string>
+    <string name="sync_permission_title">Autorisations nécessaires</string>
+    <string name="sync_permission_nearby">Pour trouver l’autre téléphone, Android demande l’accès aux appareils à proximité (Bluetooth et Wi-Fi), ou à la position sur les anciennes versions. Votre position n’est pas lue et rien ne quitte la liaison radio locale.</string>
+    <string name="sync_permission_camera">La caméra sert uniquement à lire le code affiché sur l’autre téléphone.</string>
+    <string name="sync_permission_continue">Continuer</string>
+    <string name="sync_permission_denied">Sans ces autorisations, les téléphones ne peuvent pas se connecter. Vous pouvez les accorder dans les réglages du système.</string>
+    <string name="sync_permission_settings">Ouvrir les réglages</string>
+    <plurals name="sync_send_count">
+        <item quantity="one">Envoyer %d partie</item>
+        <item quantity="many">Envoyer %d parties</item>
+        <item quantity="other">Envoyer %d parties</item>
+    </plurals>
+    <plurals name="sync_games_received">
+        <item quantity="one">%d partie ajoutée à votre bibliothèque.</item>
+        <item quantity="many">%d parties ajoutées à votre bibliothèque.</item>
+        <item quantity="other">%d parties ajoutées à votre bibliothèque.</item>
+    </plurals>
+</resources>
