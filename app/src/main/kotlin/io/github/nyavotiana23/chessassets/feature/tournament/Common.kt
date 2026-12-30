@@ -1,0 +1,115 @@
+package io.github.nyavotiana23.chessassets.feature.tournament
+
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import io.github.nyavotiana23.chessassets.R
+import io.github.nyavotiana23.chessassets.ui.designsystem.ChessAssetsTheme
+import io.github.nyavotiana23.chessassets.ui.designsystem.ChessAssetsType
+import io.github.nyavotiana23.chessassets.ui.designsystem.Sizes
+import io.github.nyavotiana23.chessassets.ui.designsystem.Spacing
+import io.github.nyavotiana23.chessassets.ui.designsystem.TextButton
+
+/** A table of text, also used for the image and PDF exports. */
+data class Table(val headers: List<String>, val rows: List<List<String>>, val widths: List<Int>)
+
+/**
+ * The first [frozen] columns stay put, the others scroll horizontally (DESIGN §4). Widths are in dp
+ * at font scale 1 and grow with the font.
+ */
+@Composable
+fun DataTable(table: Table, modifier: Modifier = Modifier, frozen: Int = 2, onRowClick: ((Int) -> Unit)? = null) {
+    val scroll = rememberScrollState()
+    val scale = LocalDensity.current.fontScale.coerceAtLeast(1f)
+
+    @Composable
+    fun row(cells: List<String>, header: Boolean, rowModifier: Modifier) {
+        Row(rowModifier.fillMaxWidth().heightIn(min = Sizes.touchTarget), verticalAlignment = Alignment.CenterVertically) {
+            @Composable
+            fun cell(column: Int) = Text(
+                cells[column],
+                Modifier.width((table.widths[column] * scale).dp).padding(horizontal = Spacing.xxs),
+                style = if (header) ChessAssetsType.label else ChessAssetsType.bodyS,
+                color = if (header) ChessAssetsTheme.colors.textMuted else ChessAssetsTheme.colors.text,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Row(Modifier.padding(start = Spacing.xs)) { repeat(frozen) { cell(it) } }
+            Box(Modifier.weight(1f).horizontalScroll(scroll)) {
+                Row { for (column in frozen until cells.size) cell(column) }
+            }
+        }
+    }
+
+    Column(modifier) {
+        row(table.headers, header = true, Modifier)
+        HorizontalDivider()
+        LazyColumn {
+            items(table.rows.size) { index ->
+                val click = onRowClick?.let { Modifier.clickable { it(index) } } ?: Modifier
+                row(table.rows[index], header = false, click)
+                HorizontalDivider()
+            }
+        }
+    }
+}
+
+@Composable
+fun ConfirmDialog(
+    title: String,
+    text: String,
+    onConfirm: () -> Unit,
+    onDismiss: () -> Unit,
+    confirmLabel: String = stringResource(R.string.action_ok),
+    dismissLabel: String = stringResource(R.string.action_cancel),
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(title) },
+        text = { Text(text) },
+        confirmButton = { TextButton(confirmLabel, onConfirm) },
+        dismissButton = { TextButton(dismissLabel, onDismiss) },
+    )
+}
+
+/** A dialog listing choices, one per line. */
+@Composable
+fun <T> ChoiceDialog(title: String, options: List<T>, label: @Composable (T) -> String, onPick: (T) -> Unit, onDismiss: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(title) },
+        text = {
+            LazyColumn(verticalArrangement = Arrangement.spacedBy(Spacing.xxs)) {
+                items(options.size) { index ->
+                    val option = options[index]
+                    Text(
+                        label(option),
+                        Modifier.fillMaxWidth().clickable { onPick(option) }.heightIn(min = Sizes.touchTarget).padding(Spacing.s),
+                        style = ChessAssetsType.body,
+                    )
+                }
+            }
+        },
+        confirmButton = {},
+        dismissButton = { TextButton(stringResource(R.string.action_cancel), onDismiss) },
+    )
+}

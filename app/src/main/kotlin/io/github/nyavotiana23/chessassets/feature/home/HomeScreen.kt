@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.material.icons.Icons
@@ -56,7 +57,7 @@ enum class HomeDestination(val icon: ImageVector, @StringRes val label: Int, @St
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun HomeScreen(onOpen: (HomeDestination) -> Unit, modifier: Modifier = Modifier) {
+fun HomeScreen(onOpen: (HomeDestination) -> Unit, modifier: Modifier = Modifier, continueRow: @Composable () -> Unit = {}) {
     Scaffold(
         modifier = modifier,
         topBar = {
@@ -70,7 +71,6 @@ fun HomeScreen(onOpen: (HomeDestination) -> Unit, modifier: Modifier = Modifier)
             )
         },
     ) { padding ->
-        // The "Continue" row of DESIGN §5.1 goes below the grid once games and tournaments are stored.
         LazyVerticalGrid(
             columns = GridCells.Adaptive(Spacing.xxl * 3),
             modifier = Modifier.fillMaxSize().padding(padding),
@@ -81,6 +81,8 @@ fun HomeScreen(onOpen: (HomeDestination) -> Unit, modifier: Modifier = Modifier)
             items(HomeDestination.entries.filter { it != HomeDestination.SETTINGS }) { destination ->
                 FeatureTile(destination, onClick = { onOpen(destination) })
             }
+            // DESIGN §5.1: the last active tournament.
+            item(span = { GridItemSpan(maxLineSpan) }) { continueRow() }
         }
     }
 }
