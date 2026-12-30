@@ -1,0 +1,271 @@
+{
+ "id": "checkmates",
+ "title": "Les mats",
+ "lessons": [
+  {
+   "id": "king-queen",
+   "title": "Roi et dame",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Méthode : avec la dame, réduisez la cage autour du roi adverse, en restant à un saut de cavalier, jusqu’à ce qu’il soit sur le bord. Amenez ensuite votre roi et matez.\n\nAttention au **pat** quand le roi est dans le coin."
+    },
+    {
+     "type": "diagram",
+     "fen": "7k/8/5K2/8/8/8/6Q1/8 w - - 0 1",
+     "caption": "La dame mate en g7, protégée par le roi.",
+     "steps": [
+      "g2g7"
+     ]
+    },
+    {
+     "type": "exercise",
+     "fen": "3k4/8/3K4/8/8/8/7Q/8 w - - 0 1",
+     "prompt": "Faites échec et mat en un coup.",
+     "solutions": [
+      "h2h8"
+     ],
+     "mate": true,
+     "id": "king-queen-1"
+    }
+   ]
+  },
+  {
+   "id": "king-rook",
+   "title": "Roi et tour",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Méthode : coupez le roi adverse avec la tour, puis repoussez-le rangée après rangée avec votre roi. Quand les deux rois se font face (**opposition**), un échec de la tour le fait reculer. Sur le bord, cet échec est mat."
+    },
+    {
+     "type": "diagram",
+     "fen": "3k4/8/3K4/8/8/8/8/7R w - - 0 1",
+     "caption": "Les rois sont en opposition : la tour mate.",
+     "steps": [
+      "h1h8"
+     ]
+    },
+    {
+     "type": "exercise",
+     "fen": "7k/8/6K1/8/8/8/8/R7 w - - 0 1",
+     "prompt": "Faites échec et mat en un coup.",
+     "solutions": [
+      "a1a8"
+     ],
+     "mate": true,
+     "id": "king-rook-1"
+    }
+   ]
+  },
+  {
+   "id": "two-rooks",
+   "title": "Deux tours : l’escalier",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Avec deux tours, le roi est inutile. Une tour tient une rangée, l’autre donne échec sur la suivante, et elles montent comme un **escalier**. Si le roi s’approche d’une tour, envoyez-la de l’autre côté de l’échiquier."
+    },
+    {
+     "type": "diagram",
+     "fen": "4k3/8/8/8/8/8/R7/1R2K3 w - - 0 1",
+     "caption": "Une tour prend la 7e rangée, l’autre mate sur la 8e.",
+     "steps": [
+      "a2a7",
+      "e8f8",
+      "b1b8"
+     ]
+    },
+    {
+     "type": "exercise",
+     "fen": "6k1/R7/8/8/8/8/8/1R4K1 w - - 0 1",
+     "prompt": "Faites échec et mat en un coup.",
+     "solutions": [
+      "b1b8"
+     ],
+     "mate": true,
+     "id": "two-rooks-1"
+    }
+   ]
+  },
+  {
+   "id": "two-bishops",
+   "title": "Roi et deux fous",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Deux fous côte à côte forment une barrière que le roi ne peut franchir. Avec l’aide de votre roi, repoussez le défenseur vers le bord puis dans un **coin** (de n’importe quelle couleur), où un fou donne échec et l’autre couvre la dernière case.\n\nLe gain est forcé mais demande de la patience : surveillez la règle des cinquante coups et le pat."
+    },
+    {
+     "type": "diagram",
+     "fen": "7k/8/6K1/8/2B5/8/8/4B3 w - - 0 1",
+     "caption": "Un fou donne échec sur la grande diagonale, l’autre couvre g8.",
+     "steps": [
+      "e1c3"
+     ]
+    },
+    {
+     "type": "exercise",
+     "fen": "7k/8/6K1/8/2B5/8/8/4B3 w - - 0 1",
+     "prompt": "Faites échec et mat en un coup.",
+     "solutions": [
+      "e1c3"
+     ],
+     "mate": true,
+     "id": "two-bishops-1"
+    }
+   ]
+  },
+  {
+   "id": "smothered",
+   "title": "Le mat à l’étouffée",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Le **mat à l’étouffée** est donné par un cavalier à un roi complètement entouré de ses propres pièces. La fin classique sacrifie la dame en g8 pour qu’une tour enferme son propre roi (le legs de Philidor)."
+    },
+    {
+     "type": "diagram",
+     "fen": "5r1k/6pp/7N/8/8/1Q6/8/6K1 w - - 0 1",
+     "caption": "Sacrifice de dame en g8, puis le cavalier mate.",
+     "steps": [
+      "b3g8",
+      "f8g8",
+      "h6f7"
+     ]
+    },
+    {
+     "type": "exercise",
+     "fen": "6rk/6pp/8/6N1/8/8/8/6K1 w - - 0 1",
+     "prompt": "Faites échec et mat en un coup.",
+     "solutions": [
+      "g5f7"
+     ],
+     "mate": true,
+     "id": "smothered-1"
+    },
+    {
+     "type": "exercise",
+     "fen": "5r1k/6pp/7N/8/8/1Q6/8/6K1 w - - 0 1",
+     "prompt": "Mat en deux : sacrifiez la dame.",
+     "solutions": [
+      "b3g8"
+     ],
+     "id": "smothered-2"
+    }
+   ]
+  },
+  {
+   "id": "anastasia",
+   "title": "Le mat d’Anastasie",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Un cavalier en e7 prend les cases g6 et g8, un pion noir ferme g7, et une tour ou une dame mate sur la **colonne h**."
+    },
+    {
+     "type": "diagram",
+     "fen": "5r2/4Nppk/8/8/8/3R4/8/6K1 w - - 0 1",
+     "caption": "La tour mate en h3.",
+     "steps": [
+      "d3h3"
+     ]
+    },
+    {
+     "type": "exercise",
+     "fen": "5r2/4Nppk/8/8/8/3R4/8/6K1 w - - 0 1",
+     "prompt": "Faites échec et mat en un coup.",
+     "solutions": [
+      "d3h3"
+     ],
+     "mate": true,
+     "id": "anastasia-1"
+    }
+   ]
+  },
+  {
+   "id": "arabian",
+   "title": "Le mat des Arabes",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Une tour collée au roi adverse dans le coin, protégée par un cavalier qui couvre aussi la case de fuite. C’est l’un des plus anciens mats connus."
+    },
+    {
+     "type": "diagram",
+     "fen": "7k/1R6/5N2/8/8/8/8/6K1 w - - 0 1",
+     "caption": "La tour mate en h7.",
+     "steps": [
+      "b7h7"
+     ]
+    },
+    {
+     "type": "exercise",
+     "fen": "k7/6R1/2N5/8/8/8/8/6K1 w - - 0 1",
+     "prompt": "Faites échec et mat en un coup.",
+     "solutions": [
+      "g7a7"
+     ],
+     "mate": true,
+     "id": "arabian-1"
+    }
+   ]
+  },
+  {
+   "id": "boden",
+   "title": "Le mat de Boden",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Deux fous sur des **diagonales croisées** matent un roi, le plus souvent après le grand roque, gêné par sa propre tour et son pion."
+    },
+    {
+     "type": "diagram",
+     "fen": "2kr4/3p4/8/8/5B2/8/4B3/6K1 w - - 0 1",
+     "caption": "Le second fou arrive en a6.",
+     "steps": [
+      "e2a6"
+     ]
+    },
+    {
+     "type": "exercise",
+     "fen": "2kr4/3p4/8/8/5B2/8/4B3/6K1 w - - 0 1",
+     "prompt": "Faites échec et mat en un coup.",
+     "solutions": [
+      "e2a6"
+     ],
+     "mate": true,
+     "id": "boden-1"
+    }
+   ]
+  },
+  {
+   "id": "epaulette",
+   "title": "Le mat des épaulettes",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Le roi est encadré par ses deux tours, comme des **épaulettes**, et une dame le mate à deux cases devant lui."
+    },
+    {
+     "type": "diagram",
+     "fen": "3rkr2/8/8/8/8/8/Q7/6K1 w - - 0 1",
+     "caption": "La dame mate en e6.",
+     "steps": [
+      "a2e6"
+     ]
+    },
+    {
+     "type": "exercise",
+     "fen": "3rkr2/8/8/8/8/8/Q7/6K1 w - - 0 1",
+     "prompt": "Faites échec et mat en un coup.",
+     "solutions": [
+      "a2e6"
+     ],
+     "mate": true,
+     "id": "epaulette-1"
+    }
+   ]
+  }
+ ]
+}

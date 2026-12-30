@@ -1,0 +1,76 @@
+{
+ "id": "tournaments",
+ "title": "Les systèmes de tournoi",
+ "lessons": [
+  {
+   "id": "swiss",
+   "title": "Le système suisse",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "**Principe.** Personne n’est éliminé. À chaque ronde, les joueurs ayant le même score sont regroupés ; dans un groupe, la moitié supérieure affronte la moitié inférieure selon le classement initial (1er du haut contre 1er du bas, etc.). Deux joueurs ne se rencontrent jamais deux fois. Les couleurs sont équilibrées et alternées.\n\n**Nombre de rondes.** Fixé par l’organisateur, bien inférieur au nombre de joueurs. Repère : au moins log₂(joueurs) + 1 (16 joueurs : 5 rondes ; 64 : 7)."
+    },
+    {
+     "type": "text",
+     "text": "**Adapté** aux nombreux joueurs avec peu de rondes : opens, soirées de club, tournois scolaires.\n\n**Limites.** Les premières rondes donnent des parties déséquilibrées (forts contre faibles). Le vainqueur est moins incontestable qu’en toutes rondes."
+    }
+   ]
+  },
+  {
+   "id": "swiss-accelerated",
+   "title": "Le suisse accéléré (Bakou)",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "**Principe.** Comme le système suisse, mais pendant les premières rondes la moitié supérieure de la liste de départ (groupe A) reçoit des **points fictifs** : en général +1 pendant la première moitié des rondes accélérées, puis +½. Les forts se rencontrent plus tôt. Les points fictifs servent uniquement aux appariements, jamais au classement."
+    },
+    {
+     "type": "text",
+     "text": "**Nombre de rondes.** Comme en suisse. Le nombre de rondes accélérées est réglable (par défaut : les 2 premières).\n\n**Adapté** aux grands effectifs (environ 50 joueurs ou plus) avec peu de rondes. **Limite :** un peu plus difficile à expliquer aux joueurs."
+    }
+   ]
+  },
+  {
+   "id": "round-robin",
+   "title": "Toutes rondes, simple et aller-retour",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "**Toutes rondes (Berger).** Chacun affronte tous les autres une fois. Tous les appariements sont fixés à l’avance par les tables Berger de la FIDE, qui équilibrent aussi les couleurs. Avec N joueurs, il y a N − 1 rondes (N rondes si N est impair, un joueur étant exempt à chaque ronde).\n\n**Adapté** aux petits groupes (4 à 14 joueurs), aux championnats, aux tournois fermés. **Limite :** trop de rondes pour les grands groupes."
+    },
+    {
+     "type": "text",
+     "text": "**Aller-retour.** Chacun affronte tous les autres deux fois, une fois avec chaque couleur ; le second cycle reprend le premier avec les couleurs inversées. Il y a 2 × (N − 1) rondes.\n\n**Adapté** aux très petits groupes (4 à 8), aux sélections d’équipe et aux groupes d’entraînement. **Limite :** long."
+    }
+   ]
+  },
+  {
+   "id": "knockout",
+   "title": "L’élimination directe",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "**Principe.** Les joueurs sont placés dans un tableau ; le perdant de chaque match est éliminé. Un match compte 1, 2 ou 4 parties, avec des parties de départage en cas d’égalité. Le nombre de tours est log₂(N) arrondi au supérieur (16 joueurs : 4 tours).\n\n**Adapté** aux événements rapides, aux coupes et aux phases finales après un suisse qualificatif. **Limite :** sévère, une seule mauvaise partie peut tout arrêter, et seuls le vainqueur et le finaliste sont nettement classés."
+    }
+   ]
+  },
+  {
+   "id": "tiebreaks",
+   "title": "Les départages",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Les départages classent les joueurs à égalité de points (FIDE C.07). Les parties non jouées (exempts, forfaits, abandons du tournoi) sont traitées comme C.07 le prévoit pour chacun.\n\n**DE, rencontre directe :** points marqués entre les ex æquo ; ne s’applique que s’ils se sont tous rencontrés.\n\n**BH, Buchholz :** somme des scores de tous les adversaires.\n\n**BH-C1, Buchholz tronqué 1 :** Buchholz sans l’adversaire le plus faible.\n\n**BH-C2, tronqué 2 :** sans les deux plus faibles.\n\n**BH-M1, Buchholz médian :** sans le plus fort ni le plus faible."
+    },
+    {
+     "type": "text",
+     "text": "**SB, Sonneborn-Berger :** scores des adversaires battus, plus la moitié des scores des adversaires avec qui la partie a été nulle.\n\n**KS, Koya** (toutes rondes) : points marqués contre les joueurs ayant obtenu au moins 50 %.\n\n**WIN :** nombre de victoires, forfaits compris. **WON :** parties gagnées sur l’échiquier.\n\n**BPG :** parties jouées avec les Noirs. **BWG :** parties gagnées avec les Noirs.\n\n**ARO :** Elo moyen des adversaires rencontrés sur l’échiquier. **TPR :** performance du tournoi.\n\n**PS, score progressif :** somme des scores cumulés après chaque ronde ; favorise les victoires précoces."
+    },
+    {
+     "type": "text",
+     "text": "**Ordre par défaut.** Suisse : BH-C1, BH, DE, WIN. Toutes rondes, simple ou aller-retour : DE, SB, WIN, KS. Élimination directe : sans objet, les matchs se décident par des parties de départage. L’arbitre peut ajouter, retirer et réordonner les critères."
+    }
+   ]
+  }
+ ]
+}
