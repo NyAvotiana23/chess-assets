@@ -1,2 +1,30 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources />
+<resources>
+    <string name="openings_search">Name or ECO code</string>
+    <string name="openings_from_start">Explore from the start position</string>
+    <string name="openings_start_position">Start position</string>
+    <string name="openings_unnamed">Unnamed position</string>
+    <string name="openings_no_result">No opening matches. Try another name or ECO code.</string>
+    <string name="openings_error">The opening database cannot be read. Free some storage space and try again.</string>
+    <string name="openings_repertoire">My repertoire</string>
+    <string name="openings_repertoire_empty">Your repertoire is empty. Save a position from the explorer.</string>
+    <string name="openings_remove">Remove %1$s from the repertoire</string>
+    <string name="openings_save">Add to repertoire</string>
+    <string name="openings_unsave">Remove from repertoire</string>
+    <string name="openings_out_of_book">Out of book</string>
+    <string name="openings_analyse">Analyse this position</string>
+    <string name="openings_play_bot">Play vs bot from here</string>
+    <string name="openings_play_local">Play locally from here</string>
+    <string name="openings_engine">Engine evaluation</string>
+    <string name="openings_engine_error">The engine is not available. Turn the evaluation off and on to retry.</string>
+    <string name="openings_first">Go to start</string>
+    <string name="openings_previous">Previous move</string>
+    <string name="openings_next">Next move</string>
+    <string name="openings_last">Go to end</string>
+    <string name="openings_flip">Flip the board</string>
+    <string name="openings_results">White wins %1$d%%, draws %2$d%%, Black wins %3$d%%</string>
+    <plurals name="openings_lines">
+        <item quantity="one">%1$d line</item>
+        <item quantity="other">%1$d lines</item>
+    </plurals>
+</resources>
