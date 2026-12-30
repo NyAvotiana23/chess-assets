@@ -22,9 +22,13 @@ application {
 dependencies {
     implementation(project(":core:chess"))
     implementation(libs.kotlinx.coroutines.core)
+    implementation(libs.chesslib)
     implementation(libs.sqlite.jdbc)
     testImplementation(libs.bundles.jvm.test)
     testRuntimeOnly(libs.bundles.jvm.test.runtime)
 }
+
+// Relative paths given to `run` are relative to the repository root.
+tasks.named<JavaExec>("run") { workingDir = rootDir }
 
 tasks.test { useJUnitPlatform() }

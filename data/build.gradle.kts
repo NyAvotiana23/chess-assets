@@ -47,6 +47,7 @@ dependencies {
     implementation(libs.room.ktx)
     ksp(libs.room.compiler)
     implementation(libs.datastore.preferences)
+    testImplementation(libs.chesslib)
     testImplementation(libs.room.testing)
     androidTestImplementation(libs.room.testing)
     implementation(libs.kotlinx.coroutines.android)
