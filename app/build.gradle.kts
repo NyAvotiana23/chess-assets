@@ -91,6 +91,9 @@ kotlin {
     compilerOptions { jvmTarget.set(JvmTarget.JVM_17) }
 }
 
+// Compose UI tests need the debug-only ui-test-manifest; the debug variant covers the same code.
+tasks.matching { it.name == "testReleaseUnitTest" }.configureEach { enabled = false }
+
 dependencies {
     implementation(project(":core:model"))
     implementation(project(":core:chess"))
