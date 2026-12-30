@@ -28,6 +28,23 @@ jobs:
           echo "$SIGNING_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
           echo "SIGNING_KEYSTORE_PATH=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
       # native: built by scripts/build-native.sh (added in wave 2)
+      - name: bbpPairings source revision
+        id: bbp
+        run: echo "rev=$(git rev-parse HEAD:native/bbpPairings)" >> "$GITHUB_OUTPUT"
+      - name: Cache bbpPairings
+        id: bbp-cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            pairing-native/src/main/jniLibs/arm64-v8a/libbbppairings.so
+            pairing-native/src/main/jniLibs/x86_64/libbbppairings.so
+          key: bbp-arm64-v8a-x86_64-${{ steps.bbp.outputs.rev }}-${{ hashFiles('scripts/build-native-bbp.sh') }}
+      - name: Build bbpPairings (NDK)
+        if: steps.bbp-cache.outputs.cache-hit != 'true'
+        run: |
+          export ANDROID_NDK_HOME="$ANDROID_NDK_LATEST_HOME"
+          bash scripts/build-native-bbp.sh arm64-v8a
+          bash scripts/build-native-bbp.sh x86_64
       - name: Build
         env:
           SIGNING_STORE_PASSWORD: ${{ secrets.SIGNING_STORE_PASSWORD }}
