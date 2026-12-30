@@ -24,11 +24,15 @@ import io.github.nyavotiana23.chessassets.core.tournament.TournamentState
 import io.github.nyavotiana23.chessassets.core.tournament.TrfReader
 import io.github.nyavotiana23.chessassets.core.tournament.isPaired
 import io.github.nyavotiana23.chessassets.core.tournament.laterRoundsUseResult
+import io.github.nyavotiana23.chessassets.sync.SyncRole
+import io.github.nyavotiana23.chessassets.sync.SyncSession
+import io.github.nyavotiana23.chessassets.sync.SyncState
 import java.util.UUID
 import javax.inject.Inject
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.receiveAsFlow
@@ -59,7 +63,17 @@ data class DetailUiState(
     val standings: List<Standing> = emptyList(),
     val prompt: Prompt? = null,
     val busy: Boolean = false,
-)
+    val sync: SyncState = SyncState(),
+) {
+    /** A copy received from the host: only the host changes it (PRD F3.3). */
+    val readOnly: Boolean
+        get() = sync.role == SyncRole.GUEST && sync.tournamentId == tournament?.id
+
+    /** A deputy sends results to the host instead of recording them (PRD F3.4). */
+    val canEnterResults: Boolean get() = !readOnly || sync.isDeputy
+
+    fun awaitingHost(round: Int, board: Int): Boolean = readOnly && (round to board) in sync.awaiting
+}
 
 sealed interface DetailAction {
     data class Execute(val command: TournamentCommand) : DetailAction
@@ -92,6 +106,8 @@ sealed interface DetailEffect {
     data class Imported(val added: Int, val skipped: Int) : DetailEffect
 
     data class ImportFailed(val reason: String) : DetailEffect
+
+    data object ProposalNotSent : DetailEffect
 }
 
 private data class Selection(
@@ -103,20 +119,32 @@ private data class Selection(
 )
 
 @HiltViewModel
-class DetailViewModel @Inject constructor(
+class DetailViewModel(
     private val service: TournamentService,
     private val calculator: StandingsCalculator,
     repository: TournamentRepository,
     dispatchers: DispatcherProvider,
     savedState: SavedStateHandle,
+    private val sync: StateFlow<SyncState>,
+    private val propose: suspend (round: Int, board: Int, result: GameResult) -> Boolean,
 ) : ViewModel() {
+    @Inject
+    constructor(
+        service: TournamentService,
+        calculator: StandingsCalculator,
+        repository: TournamentRepository,
+        dispatchers: DispatcherProvider,
+        savedState: SavedStateHandle,
+        session: SyncSession,
+    ) : this(service, calculator, repository, dispatchers, savedState, session.state, session::proposeResult)
+
     val id = TournamentId(checkNotNull(savedState.get<String>("id")))
     private val selection = MutableStateFlow(Selection())
     private val effectChannel = Channel<DetailEffect>(Channel.BUFFERED)
     val effects = effectChannel.receiveAsFlow()
 
     // The screen is updated only from the stored tournament (ARCHITECTURE §7).
-    val state = combine(repository.observe(id), selection) { tournament, selected ->
+    val state = combine(repository.observe(id), selection, sync) { tournament, selected, session ->
         if (tournament == null) return@combine DetailUiState(loading = false)
         val played = tournament.rounds.size
         val round = selected.round?.coerceIn(1, played.coerceAtLeast(1))
@@ -129,10 +157,16 @@ class DetailViewModel @Inject constructor(
         } else {
             calculator.category(tournament, category, after)
         }
-        DetailUiState(false, tournament, round, after, category, standings, selected.prompt, selected.busy)
+        DetailUiState(false, tournament, round, after, category, standings, selected.prompt, selected.busy, session)
     }.flowOn(dispatchers.default).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), DetailUiState())
 
+    /** Read from the session itself: the screen state may be a step behind. */
+    private val isGuest: Boolean
+        get() = sync.value.role == SyncRole.GUEST && sync.value.tournamentId == id
+
     fun onAction(action: DetailAction) {
+        val writes = action is DetailAction.Execute || action is DetailAction.SavePlayer || action is DetailAction.ImportPlayers
+        if (writes && isGuest) return
         when (action) {
             is DetailAction.Execute -> run(action.command)
             is DetailAction.RecordResult -> record(action)
@@ -147,6 +181,14 @@ class DetailViewModel @Inject constructor(
     }
 
     private fun record(action: DetailAction.RecordResult) {
+        if (isGuest) {
+            val result = action.result
+            if (result == null || !sync.value.isDeputy) return
+            viewModelScope.launch {
+                if (!propose(action.round, action.board, result)) effectChannel.send(DetailEffect.ProposalNotSent)
+            }
+            return
+        }
         val tournament = state.value.tournament ?: return
         val command = TournamentCommand.RecordResult(action.round, action.board, action.result)
         val old = tournament.rounds.getOrNull(action.round - 1)?.boards?.find { it.number == action.board }?.result

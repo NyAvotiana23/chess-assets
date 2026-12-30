@@ -304,4 +304,12 @@
     <string name="t_err_edit">This change is not possible on a finished board. Clear its result first.</string>
     <string name="t_err_next_started">The next match has already started. Its results must be corrected first.</string>
     <string name="t_err_generic">This action is not possible. Check the players and rounds, then try again.</string>
+    <string name="t_forfeit_next">%1$s forfeited. Withdraw from the next round?</string>
+    <string name="t_awaiting_host">awaiting host</string>
+    <string name="t_sync_rejected">The host rejected the result of board %1$d, round %2$d. Check it and send it again.</string>
+    <string name="t_sync_not_sent">The result was not sent. Check the connection with the host.</string>
+    <plurals name="t_sync_proposals">
+        <item quantity="one">%1$d result to approve</item>
+        <item quantity="other">%1$d results to approve</item>
+    </plurals>
 </resources>

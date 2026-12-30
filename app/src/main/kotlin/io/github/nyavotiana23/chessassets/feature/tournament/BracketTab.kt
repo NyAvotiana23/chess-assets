@@ -77,6 +77,7 @@ fun BracketTab(state: DetailUiState, onAction: (DetailAction) -> Unit, onClock: 
     Column(Modifier.fillMaxSize()) {
         if (matches.isEmpty()) {
             EmptyState(stringResource(R.string.t_ko_not_started), Modifier.weight(1f))
+            if (state.readOnly) return@Column
             val enough = tournament.players.size >= MIN_PLAYERS
             if (!enough) Text(stringResource(R.string.t_need_players, MIN_PLAYERS), Modifier.padding(horizontal = Spacing.m))
             PrimaryButton(
@@ -110,10 +111,10 @@ fun BracketTab(state: DetailUiState, onAction: (DetailAction) -> Unit, onClock: 
             }
         }
         val decided = matches.all { it.winner != null }
-        if (decided && tournament.status == TournamentStatus.RUNNING) {
+        if (!state.readOnly && decided && tournament.status == TournamentStatus.RUNNING) {
             PrimaryButton(stringResource(R.string.t_finish), { confirmFinish = true }, Modifier.fillMaxWidth().padding(Spacing.m))
         }
-        if (tournament.status == TournamentStatus.RUNNING && matches.all { it.games.isEmpty() }) {
+        if (!state.readOnly && tournament.status == TournamentStatus.RUNNING && matches.all { it.games.isEmpty() }) {
             TextButton(
                 stringResource(R.string.t_unpair),
                 { onAction(DetailAction.Execute(TournamentCommand.UnpairLastRound)) },
@@ -122,19 +123,9 @@ fun BracketTab(state: DetailUiState, onAction: (DetailAction) -> Unit, onClock: 
         }
     }
     matches.find { it.id == open }?.let { match ->
-        MatchSheet(tournament, match, onAction, onClock, onDismiss = { open = null })
+        MatchSheet(tournament, state.readOnly, match, onAction, onClock, onDismiss = { open = null })
     }
-    if (confirmFinish) {
-        ConfirmDialog(
-            stringResource(R.string.t_finish),
-            stringResource(R.string.t_finish_text),
-            {
-                confirmFinish = false
-                onAction(DetailAction.Execute(TournamentCommand.Finish))
-            },
-            { confirmFinish = false },
-        )
-    }
+    FinishDialog(confirmFinish, onAction) { confirmFinish = false }
 }
 
 @Composable
@@ -201,6 +192,7 @@ private fun MatchCard(state: TournamentState, match: KnockoutMatch, onClick: () 
 @Composable
 private fun MatchSheet(
     state: TournamentState,
+    readOnly: Boolean,
     match: KnockoutMatch,
     onAction: (DetailAction) -> Unit,
     onClock: OpenClock,
@@ -210,7 +202,8 @@ private fun MatchSheet(
     val resources = LocalResources.current
     var correcting by rememberSaveable { mutableStateOf<Int?>(null) }
     val next = knockoutNextGame(match, settings, state.initialColor)
-    val running = state.status != TournamentStatus.DRAFT
+    // The deputy protocol carries rounds and boards only, so knockout stays with the host.
+    val running = state.status != TournamentStatus.DRAFT && !readOnly
 
     fun name(id: PlayerId?) = id?.let { state.players[it]?.fullName }.orEmpty()
 
@@ -235,7 +228,7 @@ private fun MatchSheet(
                 TextButton(
                     "${resources.getString(R.string.t_ko_game, game.index + 1)} · ${stageName(game.stage)} · " +
                         "${name(game.white)} ${game.result?.notation.orEmpty()} ${name(game.black)}",
-                    { correcting = game.index },
+                    { if (!readOnly) correcting = game.index },
                     Modifier.fillMaxWidth(),
                 )
                 if (correcting == game.index) ResultPicker({ record(game.index, it) })
@@ -259,8 +252,7 @@ private fun MatchSheet(
                 SecondaryButton(stringResource(R.string.t_start_clock), {
                     onDismiss()
                     val json = if (regular) state.config.timeControlJson else timeControlJson(stage.timeControl())
-                    // No pairing to fill: the result of a knockout game is recorded here.
-                    onClock(json, null, null, null)
+                    onClock(json, ClockPairing(state.id.value, null, next.index, match.id))
                 }, Modifier.fillMaxWidth())
             }
         }

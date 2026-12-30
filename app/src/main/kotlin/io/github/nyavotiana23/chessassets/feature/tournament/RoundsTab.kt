@@ -78,18 +78,19 @@ fun RoundsTab(state: DetailUiState, onAction: (DetailAction) -> Unit, onClock: O
                     )
                 }
             }
-            Pairings(tournament, round, onOpen = { open = it }, Modifier.weight(1f))
+            Pairings(state, round, onOpen = { if (state.canEnterResults) open = it }, Modifier.weight(1f))
         }
-        RoundActions(tournament, state.busy, onAction)
+        if (!state.readOnly) RoundActions(tournament, state.busy, onAction)
     }
     val board = round?.boards?.find { it.number == open }
     if (round != null && board != null) {
-        BoardSheet(tournament, round, board, onAction, onClock, onDismiss = { open = null })
+        BoardSheet(state, round, board, onAction, onClock, onDismiss = { open = null })
     }
 }
 
 @Composable
-private fun Pairings(state: TournamentState, round: Round, onOpen: (Int) -> Unit, modifier: Modifier = Modifier) {
+private fun Pairings(ui: DetailUiState, round: Round, onOpen: (Int) -> Unit, modifier: Modifier = Modifier) {
+    val state = ui.tournament ?: return
     // Points before the round (PRD F2.13).
     val points = remember(state, round.number) {
         state.history(round.number - 1).mapValues { (_, entries) -> Score(entries.sumOf { it.points.halfPoints }) }
@@ -125,6 +126,13 @@ private fun Pairings(state: TournamentState, round: Round, onOpen: (Int) -> Unit
                     Column(Modifier.weight(1f), Arrangement.spacedBy(Spacing.xxs)) {
                         PlayerLine(board.white, Side.WHITE)
                         PlayerLine(board.black, Side.BLACK)
+                        if (ui.awaitingHost(round.number, board.number)) {
+                            Text(
+                                stringResource(R.string.t_awaiting_host),
+                                style = ChessAssetsType.label,
+                                color = ChessAssetsTheme.colors.warning,
+                            )
+                        }
                     }
                     if (board.warnings.isNotEmpty()) {
                         Icon(Icons.Rounded.Warning, stringResource(R.string.t_edited), tint = ChessAssetsTheme.colors.warning)
@@ -210,17 +218,7 @@ private fun RoundActions(state: TournamentState, busy: Boolean, onAction: (Detai
             { confirmUnpair = false },
         )
     }
-    if (confirmFinish) {
-        ConfirmDialog(
-            stringResource(R.string.t_finish),
-            stringResource(R.string.t_finish_text),
-            {
-                confirmFinish = false
-                onAction(DetailAction.Execute(TournamentCommand.Finish))
-            },
-            { confirmFinish = false },
-        )
-    }
+    FinishDialog(confirmFinish, onAction) { confirmFinish = false }
 }
 
 private enum class EditStep { NONE, MENU, SWAP_FIRST, SWAP_SECOND, PAIR_WHITE, PAIR_BLACK }
@@ -228,13 +226,14 @@ private enum class EditStep { NONE, MENU, SWAP_FIRST, SWAP_SECOND, PAIR_WHITE, P
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun BoardSheet(
-    state: TournamentState,
+    ui: DetailUiState,
     round: Round,
     board: Board,
     onAction: (DetailAction) -> Unit,
     onClock: OpenClock,
     onDismiss: () -> Unit,
 ) {
+    val state = ui.tournament ?: return
     var step by rememberSaveable { mutableStateOf(EditStep.NONE) }
     var first by rememberSaveable { mutableStateOf<String?>(null) }
 
@@ -250,7 +249,7 @@ private fun BoardSheet(
                 onDismiss()
             })
             val full = Modifier.fillMaxWidth()
-            if (board.result != null && state.status != TournamentStatus.FINISHED) {
+            if (!ui.readOnly && board.result != null && state.status != TournamentStatus.FINISHED) {
                 TextButton(stringResource(R.string.t_clear_result), {
                     onAction(DetailAction.RecordResult(round.number, board.number, null))
                     onDismiss()
@@ -259,9 +258,11 @@ private fun BoardSheet(
             if (board.result == null) {
                 SecondaryButton(stringResource(R.string.t_start_clock), {
                     onDismiss()
-                    onClock(state.config.timeControlJson, state.id.value, round.number, board.number)
+                    // A guest's clock records nothing: results go through the host.
+                    val pairing = ClockPairing(state.id.value, round.number, board.number).takeUnless { ui.readOnly }
+                    onClock(state.config.timeControlJson, pairing)
                 }, full)
-                SecondaryButton(stringResource(R.string.t_edit_pairing), { step = EditStep.MENU }, full)
+                if (!ui.readOnly) SecondaryButton(stringResource(R.string.t_edit_pairing), { step = EditStep.MENU }, full)
             }
         }
     }

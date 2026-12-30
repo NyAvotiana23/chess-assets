@@ -14,6 +14,7 @@ import io.github.nyavotiana23.chessassets.core.clock.TimeControlRepository
 import io.github.nyavotiana23.chessassets.core.clock.TimeSource
 import io.github.nyavotiana23.chessassets.core.model.AppSettings
 import io.github.nyavotiana23.chessassets.core.model.GameResult
+import io.github.nyavotiana23.chessassets.core.model.Player
 import io.github.nyavotiana23.chessassets.core.model.SettingsRepository
 import io.github.nyavotiana23.chessassets.core.model.Side
 import io.github.nyavotiana23.chessassets.core.model.TournamentId
@@ -49,6 +50,8 @@ data class ClockUiState(
     val editing: Side? = null,
     val confirmReset: Boolean = false,
     val pickingResult: Boolean = false,
+    /** Set after a forfeit: offer to withdraw these players (PRD F2.21). */
+    val absent: List<Player> = emptyList(),
 )
 
 sealed interface ClockAction {
@@ -97,6 +100,9 @@ sealed interface ClockAction {
 
     data class Record(val result: GameResult) : ClockAction
 
+    /** The answer to the withdrawal question. */
+    data class Withdraw(val withdraw: Boolean) : ClockAction
+
     data object Dismiss : ClockAction
 }
 
@@ -122,8 +128,9 @@ class ClockViewModel @Inject constructor(
     private val tournamentId: String? = savedStateHandle["tournamentId"]
     private val round: Int? = savedStateHandle["round"]
     private val board: Int? = savedStateHandle["board"]
-    private val paired = tournamentId != null && round != null && board != null
-    private val key = if (paired) "$tournamentId:$round:$board" else STANDALONE
+    private val matchId: String? = savedStateHandle["matchId"]
+    private val paired = tournamentId != null && board != null && (round != null || matchId != null)
+    private val key = if (paired) "$tournamentId:${matchId ?: round}:$board" else STANDALONE
 
     private var chessClock: ChessClock? = null
 
@@ -197,6 +204,7 @@ class ClockViewModel @Inject constructor(
                 mutableState.update { it.copy(pickingResult = true) }
             }
             is ClockAction.Record -> record(action.result)
+            is ClockAction.Withdraw -> answerWithdrawal(action.withdraw)
             ClockAction.Dismiss -> mutableState.update { it.copy(editing = null, confirmReset = false, pickingResult = false) }
         }
     }
@@ -281,20 +289,37 @@ class ClockViewModel @Inject constructor(
 
     private fun record(result: GameResult) {
         val id = tournamentId ?: return
-        val roundNumber = round ?: return
         val boardNumber = board ?: return
+        val command = if (matchId != null) {
+            TournamentCommand.RecordKnockoutGame(matchId, boardNumber, result)
+        } else {
+            TournamentCommand.RecordResult(round ?: return, boardNumber, result)
+        }
         mutableState.update { it.copy(pickingResult = false) }
         viewModelScope.launch {
             val outcome = runCatching {
-                tournaments.execute(TournamentId(id), TournamentCommand.RecordResult(roundNumber, boardNumber, result))
+                tournaments.execute(TournamentId(id), command)
             }
             outcome.exceptionOrNull()?.let { if (it is CancellationException) throw it }
-            if (outcome.getOrNull() is CommandResult.Success) {
+            val success = outcome.getOrNull() as? CommandResult.Success
+            if (success != null) {
                 store.save(key, null)
-                send(ClockEffect.Close)
+                val absent = success.suggestWithdrawal.mapNotNull { success.state.players[it] }
+                if (absent.isEmpty()) send(ClockEffect.Close) else mutableState.update { it.copy(absent = absent) }
             } else {
                 send(ClockEffect.Message(R.string.clock_record_failed))
             }
+        }
+    }
+
+    private fun answerWithdrawal(withdraw: Boolean) {
+        val id = tournamentId ?: return
+        val players = state.value.absent
+        val fromRound = (round ?: return) + 1
+        mutableState.update { it.copy(absent = emptyList()) }
+        viewModelScope.launch {
+            if (withdraw) players.forEach { tournaments.execute(TournamentId(id), TournamentCommand.Withdraw(it.id, fromRound)) }
+            send(ClockEffect.Close)
         }
     }
 

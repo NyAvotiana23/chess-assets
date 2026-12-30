@@ -73,7 +73,7 @@ class TournamentScreensTest {
             ChessAssetsTheme {
                 androidx.compose.runtime.key(shown) {
                     val ui = DetailUiState(false, state, standings = StandingsCalculator().standings(state))
-                    DetailScreen(ui, {}, {}, {}, { _, _, _, _ -> }, {}, initialTab = tab)
+                    DetailScreen(ui, {}, {}, {}, { _, _ -> }, {}, initialTab = tab)
                 }
             }
         }

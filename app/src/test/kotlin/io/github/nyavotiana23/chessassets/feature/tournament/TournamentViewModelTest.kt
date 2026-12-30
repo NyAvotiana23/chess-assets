@@ -22,10 +22,20 @@ import io.github.nyavotiana23.chessassets.core.tournament.TournamentService
 import io.github.nyavotiana23.chessassets.core.tournament.TournamentStatus
 import io.github.nyavotiana23.chessassets.core.tournament.TournamentSummary
 import io.github.nyavotiana23.chessassets.core.tournament.replay
+import io.github.nyavotiana23.chessassets.feature.FakeSettings
+import io.github.nyavotiana23.chessassets.feature.FakeTime
+import io.github.nyavotiana23.chessassets.feature.FakeTimeControls
+import io.github.nyavotiana23.chessassets.feature.clock.ClockAction
+import io.github.nyavotiana23.chessassets.feature.clock.ClockStore
+import io.github.nyavotiana23.chessassets.feature.clock.ClockViewModel
+import io.github.nyavotiana23.chessassets.sync.GuestRole
+import io.github.nyavotiana23.chessassets.sync.SyncRole
+import io.github.nyavotiana23.chessassets.sync.SyncState
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -92,6 +102,8 @@ private class NeighbourEngine : DutchPairingEngine {
 class TournamentViewModelTest {
     private val dispatcher = UnconfinedTestDispatcher()
     private val repository = MemoryRepository()
+    private val sync = MutableStateFlow(SyncState())
+    private val proposed = mutableListOf<Triple<Int, Int, GameResult>>()
     private val service = TournamentService(repository, NeighbourEngine(), { 1_000 })
     private val dispatchers = object : DispatcherProvider {
         override val main: CoroutineDispatcher = dispatcher
@@ -109,7 +121,14 @@ class TournamentViewModelTest {
 
     private suspend fun TestScope.detail(rounds: Int = 3, players: Int = 4): Pair<DetailViewModel, MutableList<DetailEffect>> {
         val id = service.create(TournamentConfig(name = "Club", rounds = rounds))
-        val model = DetailViewModel(service, StandingsCalculator(), repository, dispatchers, SavedStateHandle(mapOf("id" to id.value)))
+        val model = DetailViewModel(
+            service,
+            StandingsCalculator(),
+            repository,
+            dispatchers,
+            SavedStateHandle(mapOf("id" to id.value)),
+            sync,
+        ) { round, board, result -> proposed.add(Triple(round, board, result)) }
         val effects = mutableListOf<DetailEffect>()
         backgroundScope.launch { model.state.collect {} }
         backgroundScope.launch { model.effects.collect { effects += it } }
@@ -192,6 +211,41 @@ class TournamentViewModelTest {
         assertEquals(DetailEffect.Imported(added = 1, skipped = 1), effects.last())
         model.onAction(DetailAction.ImportPlayers("Fay;;f;abc"))
         assertIs<DetailEffect.ImportFailed>(effects.last())
+    }
+
+    @Test
+    fun `a guest cannot write and a deputy proposes results`() = runTest(dispatcher) {
+        val (model, _) = detail()
+        model.pair()
+        sync.value = SyncState(role = SyncRole.GUEST, tournamentId = model.id, guestRole = GuestRole.VIEWER)
+        assertTrue(model.state.value.readOnly)
+        model.onAction(DetailAction.RecordResult(1, 1, GameResult.DRAW))
+        model.onAction(DetailAction.Execute(TournamentCommand.UnpairLastRound))
+        assertEquals(emptyList(), proposed)
+        assertEquals(1, model.tournament.rounds.size)
+
+        sync.value = sync.value.copy(guestRole = GuestRole.DEPUTY, awaiting = setOf(1 to 1))
+        model.onAction(DetailAction.RecordResult(1, 1, GameResult.DRAW))
+        assertEquals(listOf(Triple(1, 1, GameResult.DRAW)), proposed)
+        assertNull(model.tournament.rounds[0].boards[0].result)
+        assertTrue(model.state.value.awaitingHost(1, 1))
+    }
+
+    @Test
+    fun `a forfeit from the clock offers the withdrawal`() = runTest(dispatcher) {
+        val (model, _) = detail()
+        model.pair()
+        val store = object : ClockStore {
+            override fun load(key: String): String? = null
+
+            override fun save(key: String, value: String?) = Unit
+        }
+        val handle = SavedStateHandle(mapOf("tournamentId" to model.id.value, "round" to 1, "board" to 1))
+        val clock = ClockViewModel(handle, FakeSettings(), FakeTimeControls(), FakeTime(), store, service)
+        clock.onAction(ClockAction.Record(GameResult.BLACK_FORFEIT_WIN))
+        assertEquals(1, clock.state.value.absent.size)
+        clock.onAction(ClockAction.Withdraw(true))
+        assertEquals(listOf(2), model.tournament.withdrawals.values.toList())
     }
 
     @Test

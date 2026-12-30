@@ -41,7 +41,9 @@ fun NavGraphBuilder.tournamentGraph(navController: NavController) {
             viewModel = hiltViewModel(),
             onBack = { navController.popBackStack() },
             onSettings = { navController.navigate(TournamentWizardRoute(it)) },
-            onClock = { json, id, round, board -> navController.navigateToClock(json, id, round, board) },
+            onClock = { json, pairing ->
+                navController.navigateToClock(json, pairing?.tournamentId, pairing?.round, pairing?.board, pairing?.matchId)
+            },
             onSync = { navController.navigateToSync(it) },
         )
     }

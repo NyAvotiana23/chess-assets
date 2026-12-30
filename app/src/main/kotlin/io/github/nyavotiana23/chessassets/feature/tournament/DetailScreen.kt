@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
@@ -30,6 +31,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -38,17 +40,24 @@ import io.github.nyavotiana23.chessassets.core.model.PlayerId
 import io.github.nyavotiana23.chessassets.core.model.TournamentId
 import io.github.nyavotiana23.chessassets.core.tournament.PairingSystemId
 import io.github.nyavotiana23.chessassets.core.tournament.TournamentState
+import io.github.nyavotiana23.chessassets.feature.sync.SyncBanner
+import io.github.nyavotiana23.chessassets.sync.SyncRole
 import io.github.nyavotiana23.chessassets.ui.designsystem.ChessAssetsTheme
 import io.github.nyavotiana23.chessassets.ui.designsystem.ChessAssetsType
 import io.github.nyavotiana23.chessassets.ui.designsystem.EmptyState
+import io.github.nyavotiana23.chessassets.ui.designsystem.SecondaryButton
+import io.github.nyavotiana23.chessassets.ui.designsystem.Spacing
 import kotlinx.coroutines.launch
 
 private const val EXPANDED_WIDTH_DP = 840
 
 enum class DetailTab { PLAYERS, ROUNDS, STANDINGS, MORE }
 
-/** What opens the clock for a pairing; knockout games are recorded in the match itself. */
-typealias OpenClock = (timeControlJson: String?, tournamentId: String?, round: Int?, board: Int?) -> Unit
+/** Where the clock records the result; [board] is the game index when [matchId] is set. */
+data class ClockPairing(val tournamentId: String, val round: Int?, val board: Int, val matchId: String? = null)
+
+/** A null pairing opens a clock that records nothing. */
+typealias OpenClock = (timeControlJson: String?, pairing: ClockPairing?) -> Unit
 
 /** Editing [player] (null = a new one). */
 data class PlayerFormTarget(val player: PlayerId?)
@@ -74,6 +83,7 @@ fun DetailRoute(
                     resources.getString(R.string.t_saved, it.name)
                 }
                 is DetailEffect.Imported -> resources.getString(R.string.t_imported, it.added, it.skipped)
+                DetailEffect.ProposalNotSent -> resources.getString(R.string.t_sync_not_sent)
                 is DetailEffect.ImportFailed -> resources.getString(R.string.t_import_players_failed, it.reason)
             }
             snackbar.currentSnackbarData?.dismiss()
@@ -127,6 +137,7 @@ fun DetailScreen(
         }
         val knockout = tournament.config.system == PairingSystemId.KNOCKOUT
         Column(Modifier.fillMaxSize().padding(padding)) {
+            SyncStatus(state, onSync)
             PrimaryTabRow(tab.ordinal) {
                 DetailTab.entries.forEach {
                     val label = when (it) {
@@ -140,7 +151,7 @@ fun DetailScreen(
             }
             Box(Modifier.weight(1f)) {
                 when (tab) {
-                    DetailTab.PLAYERS -> PlayersTab(tournament, onAction, onEdit = { formPlayer = it?.value ?: NEW_PLAYER })
+                    DetailTab.PLAYERS -> PlayersTab(tournament, state.readOnly, onAction, onEdit = { formPlayer = it?.value ?: NEW_PLAYER })
                     DetailTab.ROUNDS -> when {
                         knockout -> BracketTab(state, onAction, onClock)
                         LocalConfiguration.current.screenWidthDp >= EXPANDED_WIDTH_DP -> Row {
@@ -173,6 +184,29 @@ fun DetailScreen(
 }
 
 private const val NEW_PLAYER = "new"
+
+/** The session banner, and what still waits for the host (PRD F3). */
+@Composable
+private fun SyncStatus(state: DetailUiState, onSync: () -> Unit) {
+    val sync = state.sync
+    if (sync.role == SyncRole.NONE) return
+    SyncBanner(sync)
+    val rejected = sync.lastDecision?.takeUnless { it.accepted }
+    if (state.readOnly && rejected != null) {
+        Text(
+            stringResource(R.string.t_sync_rejected, rejected.board, rejected.round),
+            Modifier.padding(horizontal = Spacing.m),
+            color = ChessAssetsTheme.colors.danger,
+        )
+    }
+    if (sync.role == SyncRole.HOST && sync.proposals.isNotEmpty()) {
+        SecondaryButton(
+            pluralStringResource(R.plurals.t_sync_proposals, sync.proposals.size, sync.proposals.size),
+            onSync,
+            Modifier.fillMaxWidth().padding(horizontal = Spacing.m),
+        )
+    }
+}
 
 @Composable
 private fun PromptDialog(prompt: Prompt, tournament: TournamentState, onAction: (DetailAction) -> Unit) {
@@ -219,5 +253,5 @@ private fun PromptDialog(prompt: Prompt, tournament: TournamentState, onAction: 
 @Composable
 private fun DetailPreview() {
     val tournament = TournamentState(TournamentId("1"))
-    ChessAssetsTheme { DetailScreen(DetailUiState(false, tournament), {}, {}, {}, { _, _, _, _ -> }, {}) }
+    ChessAssetsTheme { DetailScreen(DetailUiState(false, tournament), {}, {}, {}, { _, _ -> }, {}) }
 }

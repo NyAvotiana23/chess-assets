@@ -133,21 +133,11 @@ fun MoreTab(state: DetailUiState, onAction: (DetailAction) -> Unit, onSettings: 
             item(R.string.t_share_pairings_pdf) { shareExport(::pairingsExport, "round-${state.round}", pdf = true) }
         }
         item(R.string.t_sync, onSync)
-        item(R.string.t_edit_title, onSettings)
-        if (tournament.status == TournamentStatus.RUNNING) item(R.string.t_finish) { confirmFinish = true }
+        if (!state.readOnly) item(R.string.t_edit_title, onSettings)
+        if (!state.readOnly && tournament.status == TournamentStatus.RUNNING) item(R.string.t_finish) { confirmFinish = true }
     }
 
-    if (confirmFinish) {
-        ConfirmDialog(
-            stringResource(R.string.t_finish),
-            stringResource(R.string.t_finish_text),
-            {
-                confirmFinish = false
-                onAction(DetailAction.Execute(TournamentCommand.Finish))
-            },
-            { confirmFinish = false },
-        )
-    }
+    FinishDialog(confirmFinish, onAction) { confirmFinish = false }
     if (overlay != Overlay.NONE) FullScreen(overlay, tournament) { overlay = Overlay.NONE }
 }
 

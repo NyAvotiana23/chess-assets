@@ -57,7 +57,7 @@ import sh.calvin.reorderable.rememberReorderableLazyListState
 
 /** [onEdit] with null opens the form for a new player. */
 @Composable
-fun PlayersTab(state: TournamentState, onAction: (DetailAction) -> Unit, onEdit: (PlayerId?) -> Unit) {
+fun PlayersTab(state: TournamentState, readOnly: Boolean, onAction: (DetailAction) -> Unit, onEdit: (PlayerId?) -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var menu by rememberSaveable { mutableStateOf<String?>(null) }
@@ -66,13 +66,13 @@ fun PlayersTab(state: TournamentState, onAction: (DetailAction) -> Unit, onEdit:
     }
     val paired = state.isPaired
     // Round robin and knockout schedules cannot take a new player once built.
-    val canAdd = state.status != TournamentStatus.FINISHED && (!paired || state.config.system.isSwiss)
+    val canAdd = !readOnly && state.status != TournamentStatus.FINISHED && (!paired || state.config.system.isSwiss)
 
     Column(Modifier.fillMaxSize()) {
         if (state.players.isEmpty()) {
             EmptyState(stringResource(R.string.t_no_players), Modifier.weight(1f))
         } else {
-            PlayerList(state, onAction, onOpen = { menu = it.value }, Modifier.weight(1f))
+            PlayerList(state, readOnly, onAction, onOpen = { menu = it.value }, Modifier.weight(1f))
         }
         if (canAdd) {
             Column(Modifier.padding(horizontal = Spacing.m, vertical = Spacing.xs), Arrangement.spacedBy(Spacing.xs)) {
@@ -91,7 +91,11 @@ fun PlayersTab(state: TournamentState, onAction: (DetailAction) -> Unit, onEdit:
     }
     menu?.let { id ->
         if (PlayerId(id) in state.players) {
-            PlayerActions(state, PlayerId(id), onAction, onEdit, onDismiss = { menu = null })
+            if (readOnly) {
+                PlayerCardSheet(StandingsCalculator().playerCard(state, PlayerId(id))) { menu = null }
+            } else {
+                PlayerActions(state, PlayerId(id), onAction, onEdit, onDismiss = { menu = null })
+            }
         }
     }
 }
@@ -99,11 +103,12 @@ fun PlayersTab(state: TournamentState, onAction: (DetailAction) -> Unit, onEdit:
 @Composable
 private fun PlayerList(
     state: TournamentState,
+    readOnly: Boolean,
     onAction: (DetailAction) -> Unit,
     onOpen: (PlayerId) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val reorderable = !state.isPaired
+    val reorderable = !state.isPaired && !readOnly
     // A local copy follows the finger; the stored order replaces it once saved.
     var order by remember(state.seeding) { mutableStateOf(state.seeding) }
     val listState = rememberLazyListState()

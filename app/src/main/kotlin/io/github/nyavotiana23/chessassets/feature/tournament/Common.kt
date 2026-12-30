@@ -23,6 +23,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.github.nyavotiana23.chessassets.R
+import io.github.nyavotiana23.chessassets.core.tournament.TournamentCommand
 import io.github.nyavotiana23.chessassets.ui.designsystem.ChessAssetsTheme
 import io.github.nyavotiana23.chessassets.ui.designsystem.ChessAssetsType
 import io.github.nyavotiana23.chessassets.ui.designsystem.Sizes
@@ -111,5 +112,19 @@ fun <T> ChoiceDialog(title: String, options: List<T>, label: @Composable (T) -> 
         },
         confirmButton = {},
         dismissButton = { TextButton(stringResource(R.string.action_cancel), onDismiss) },
+    )
+}
+
+@Composable
+fun FinishDialog(visible: Boolean, onAction: (DetailAction) -> Unit, onDismiss: () -> Unit) {
+    if (!visible) return
+    ConfirmDialog(
+        stringResource(R.string.t_finish),
+        stringResource(R.string.t_finish_text),
+        {
+            onDismiss()
+            onAction(DetailAction.Execute(TournamentCommand.Finish))
+        },
+        onDismiss,
     )
 }
