@@ -81,5 +81,5 @@ fun unusedTournamentService(): TournamentService {
     val dutch = object : DutchPairingEngine {
         override suspend fun pair(trf: String) = error("not used")
     }
-    return TournamentService(repository, dutch) { 0 }
+    return TournamentService(repository, dutch, { 0 })
 }
