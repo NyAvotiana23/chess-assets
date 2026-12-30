@@ -1,2 +1,43 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources />
+<resources>
+    <string name="play_white">White</string>
+    <string name="play_black">Black</string>
+    <string name="play_white_name">White player (optional)</string>
+    <string name="play_black_name">Black player (optional)</string>
+    <string name="play_orientation">Board orientation</string>
+    <string name="play_orientation_white">White at the bottom</string>
+    <string name="play_orientation_black">Black at the bottom</string>
+    <string name="play_orientation_auto">Turn after each move</string>
+    <string name="play_orientation_table">Table mode</string>
+    <string name="play_clock">Clock</string>
+    <string name="play_no_clock">No clock</string>
+    <string name="play_selected_clock">Time control: %1$s</string>
+    <string name="play_start">Start game</string>
+    <string name="play_invalid_fen">This position is not valid. The game starts from the initial position.</string>
+    <string name="play_confirm_move">Play move</string>
+    <string name="play_takeback">Take back</string>
+    <string name="play_offer_draw">Offer a draw</string>
+    <string name="play_resign">Resign</string>
+    <string name="play_claim_draw">Claim draw</string>
+    <string name="play_accept">Accept</string>
+    <string name="play_resign_title">%1$s: resign the game</string>
+    <string name="play_draw_title">%1$s: accept the draw</string>
+    <string name="play_takeback_title">%1$s: allow the takeback</string>
+    <string name="play_white_wins">1-0 · White wins</string>
+    <string name="play_black_wins">0-1 · Black wins</string>
+    <string name="play_draw">½-½ · Draw</string>
+    <string name="play_reason_checkmate">Checkmate</string>
+    <string name="play_reason_resignation">Resignation</string>
+    <string name="play_reason_timeout">Flag fall</string>
+    <string name="play_reason_forfeit">Forfeit</string>
+    <string name="play_reason_stalemate">Stalemate</string>
+    <string name="play_reason_material">Insufficient material</string>
+    <string name="play_reason_threefold">Threefold repetition</string>
+    <string name="play_reason_fivefold">Fivefold repetition</string>
+    <string name="play_reason_fifty">Fifty-move rule</string>
+    <string name="play_reason_seventy_five">75-move rule</string>
+    <string name="play_reason_agreement">By agreement</string>
+    <string name="play_analyse">Analyse</string>
+    <string name="play_rematch">Rematch</string>
+    <string name="play_share">Share PGN</string>
+</resources>

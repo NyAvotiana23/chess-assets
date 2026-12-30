@@ -13,7 +13,7 @@ Chess Assets is licensed under GPL-3.0-or-later (see `LICENSE`). It includes or 
 | AndroidX, Jetpack Compose, Dagger Hilt, Kotlin libraries | Apache-2.0 | |
 | ZXing core | Apache-2.0 | https://github.com/zxing/zxing |
 | Reorderable | Apache-2.0 | https://github.com/Calvin-LL/Reorderable |
-| Google Play services (Nearby), ML Kit barcode scanning | Google terms of service | proprietary |
+| Google Play services (Nearby) | Google terms of service | proprietary |
 
 ## Piece sets
 

@@ -1,2 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources />
+<resources>
+    <string name="manual_search">Search the lessons</string>
+    <string name="manual_no_result">No lesson matches. Try another word.</string>
+    <string name="manual_status_new">Not read</string>
+    <string name="manual_status_read">Read, exercises left</string>
+    <string name="manual_status_done">Completed</string>
+    <string name="manual_previous_move">Previous move</string>
+    <string name="manual_next_move">Next move</string>
+    <string name="manual_start">Start</string>
+    <string name="manual_exercise">Find the move</string>
+    <string name="manual_exercise_solved">Find the move (solved before)</string>
+    <string name="manual_white_to_move">White to move</string>
+    <string name="manual_black_to_move">Black to move</string>
+    <string name="manual_correct">Correct</string>
+    <string name="manual_wrong">Not the right move. Try again.</string>
+    <string name="manual_solution_shown">This is the solution.</string>
+    <string name="manual_try_again">Try again</string>
+    <string name="manual_show_solution">Show solution</string>
+    <string name="manual_open_analysis">Open in analysis</string>
+    <string name="manual_open_editor">Open in editor</string>
+</resources>

@@ -1,2 +1,31 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources />
+<resources>
+    <string name="openings_search">Nom ou code ECO</string>
+    <string name="openings_from_start">Explorer depuis la position initiale</string>
+    <string name="openings_start_position">Position initiale</string>
+    <string name="openings_unnamed">Position sans nom</string>
+    <string name="openings_no_result">Aucune ouverture trouvée. Essayez un autre nom ou code ECO.</string>
+    <string name="openings_error">La base d’ouvertures est illisible. Libérez de l’espace et réessayez.</string>
+    <string name="openings_repertoire">Mon répertoire</string>
+    <string name="openings_repertoire_empty">Votre répertoire est vide. Enregistrez une position depuis l’explorateur.</string>
+    <string name="openings_remove">Retirer %1$s du répertoire</string>
+    <string name="openings_save">Ajouter au répertoire</string>
+    <string name="openings_unsave">Retirer du répertoire</string>
+    <string name="openings_out_of_book">Hors théorie</string>
+    <string name="openings_analyse">Analyser cette position</string>
+    <string name="openings_play_bot">Jouer contre le bot d’ici</string>
+    <string name="openings_play_local">Jouer à deux d’ici</string>
+    <string name="openings_engine">Évaluation du moteur</string>
+    <string name="openings_engine_error">Le moteur est indisponible. Désactivez puis réactivez l’évaluation pour réessayer.</string>
+    <string name="openings_first">Aller au début</string>
+    <string name="openings_previous">Coup précédent</string>
+    <string name="openings_next">Coup suivant</string>
+    <string name="openings_last">Aller à la fin</string>
+    <string name="openings_flip">Retourner l’échiquier</string>
+    <string name="openings_results">Victoires blanches %1$d %%, nulles %2$d %%, victoires noires %3$d %%</string>
+    <plurals name="openings_lines">
+        <item quantity="one">%1$d ligne</item>
+        <item quantity="many">%1$d lignes</item>
+        <item quantity="other">%1$d lignes</item>
+    </plurals>
+</resources>

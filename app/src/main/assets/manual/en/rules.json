@@ -1,0 +1,641 @@
+{
+ "id": "rules",
+ "title": "Rules",
+ "lessons": [
+  {
+   "id": "board",
+   "title": "The board and the setup",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Chess is played on a board of 64 squares, alternately light and dark. The board is placed so that each player has a **light square in the near right corner**.\n\nThe vertical columns are **files** (a to h), the horizontal rows are **ranks** (1 to 8). Oblique lines of one colour are **diagonals**."
+    },
+    {
+     "type": "diagram",
+     "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+     "caption": "The starting position. The queen stands on a square of her own colour. White moves first.",
+     "highlights": [
+      "h1",
+      "d1",
+      "d8"
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Each side has one king, one queen, two rooks, two bishops, two knights and eight pawns. Players move in turn; passing is not allowed. The aim is to **checkmate** the opposing king."
+    },
+    {
+     "type": "exercise",
+     "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+     "prompt": "Advance the pawn in front of your king by two squares.",
+     "solutions": [
+      "e2e4"
+     ],
+     "id": "board-1"
+    }
+   ]
+  },
+  {
+   "id": "king",
+   "title": "The king",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "The king moves **one square in any direction**. It may never move to a square attacked by an enemy piece, so two kings can never stand side by side.\n\nThe king has one special move, castling, explained in its own lesson."
+    },
+    {
+     "type": "diagram",
+     "fen": "4k3/8/8/8/4K3/8/8/8 w - - 0 1",
+     "caption": "The eight squares of a centralised king.",
+     "arrows": [
+      "e4d5",
+      "e4e5",
+      "e4f5",
+      "e4d4",
+      "e4f4",
+      "e4d3",
+      "e4e3",
+      "e4f3"
+     ]
+    },
+    {
+     "type": "exercise",
+     "fen": "4k3/8/8/8/8/3r4/4K3/8 w - - 0 1",
+     "prompt": "Capture the unprotected rook.",
+     "solutions": [
+      "e2d3"
+     ],
+     "id": "king-1"
+    }
+   ]
+  },
+  {
+   "id": "queen",
+   "title": "The queen",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "The queen moves any number of squares **along a file, a rank or a diagonal**, as long as nothing stands in the way. It is the most powerful piece."
+    },
+    {
+     "type": "diagram",
+     "fen": "4k3/8/8/8/3Q4/8/8/4K3 w - - 0 1",
+     "caption": "The lines of a queen on d4.",
+     "arrows": [
+      "d4d8",
+      "d4h8",
+      "d4h4",
+      "d4g1",
+      "d4d1",
+      "d4a1",
+      "d4a4",
+      "d4a7"
+     ]
+    },
+    {
+     "type": "exercise",
+     "fen": "4k3/8/8/7n/8/8/8/3QK3 w - - 0 1",
+     "prompt": "Capture the knight with the queen.",
+     "solutions": [
+      "d1h5"
+     ],
+     "id": "queen-1"
+    }
+   ]
+  },
+  {
+   "id": "rook",
+   "title": "The rook",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "The rook moves any number of squares **along a file or a rank**. It cannot jump over pieces. Two rooks working together, or a rook on an open file, are very strong."
+    },
+    {
+     "type": "diagram",
+     "fen": "4k3/8/8/8/3R4/8/8/4K3 w - - 0 1",
+     "caption": "The lines of a rook on d4.",
+     "arrows": [
+      "d4d8",
+      "d4h4",
+      "d4d1",
+      "d4a4"
+     ]
+    },
+    {
+     "type": "exercise",
+     "fen": "4k3/8/8/8/8/b7/8/R3K3 w - - 0 1",
+     "prompt": "Capture the bishop with the rook.",
+     "solutions": [
+      "a1a3"
+     ],
+     "id": "rook-1"
+    }
+   ]
+  },
+  {
+   "id": "bishop",
+   "title": "The bishop",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "The bishop moves any number of squares **along a diagonal**. It always stays on squares of the same colour: each side starts with one light-squared and one dark-squared bishop. Having both is called the **bishop pair**."
+    },
+    {
+     "type": "diagram",
+     "fen": "4k3/8/8/8/3B4/8/8/4K3 w - - 0 1",
+     "caption": "The diagonals of a bishop on d4.",
+     "arrows": [
+      "d4a7",
+      "d4h8",
+      "d4g1",
+      "d4a1"
+     ]
+    },
+    {
+     "type": "exercise",
+     "fen": "4k3/8/8/6r1/8/8/8/2B1K3 w - - 0 1",
+     "prompt": "Capture the rook with the bishop.",
+     "solutions": [
+      "c1g5"
+     ],
+     "id": "bishop-1"
+    }
+   ]
+  },
+  {
+   "id": "knight",
+   "title": "The knight",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "The knight moves in an **L shape**: two squares along a file or rank, then one square to the side. It is the only piece that **jumps** over others. After each move it lands on a square of the other colour."
+    },
+    {
+     "type": "diagram",
+     "fen": "4k3/8/8/8/3N4/8/8/4K3 w - - 0 1",
+     "caption": "The eight jumps of a knight on d4.",
+     "arrows": [
+      "d4b3",
+      "d4b5",
+      "d4c2",
+      "d4c6",
+      "d4e2",
+      "d4e6",
+      "d4f3",
+      "d4f5"
+     ]
+    },
+    {
+     "type": "exercise",
+     "fen": "4k3/8/8/8/8/2q5/PPPP4/1N2K3 w - - 0 1",
+     "prompt": "Jump over your own pawns: capture the queen with the knight.",
+     "solutions": [
+      "b1c3"
+     ],
+     "id": "knight-1"
+    }
+   ]
+  },
+  {
+   "id": "pawn",
+   "title": "The pawn",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "The pawn moves **forward one square**. From its starting rank it may advance **two squares**, if both are empty. It never moves backwards.\n\nIt **captures diagonally**, one square forward. A pawn blocked head on cannot move forward."
+    },
+    {
+     "type": "diagram",
+     "fen": "4k3/8/8/8/8/8/4P3/4K3 w - - 0 1",
+     "caption": "One or two squares from the starting rank.",
+     "arrows": [
+      "e2e3",
+      "e2e4"
+     ]
+    },
+    {
+     "type": "diagram",
+     "fen": "4k3/8/8/3p1p2/4P3/8/8/4K3 w - - 0 1",
+     "caption": "The pawn captures on d5 or f5, and may advance to e5.",
+     "arrows": [
+      "e4d5",
+      "e4f5"
+     ],
+     "highlights": [
+      "e5"
+     ]
+    },
+    {
+     "type": "exercise",
+     "fen": "4k3/8/8/3r4/4P3/8/8/4K3 w - - 0 1",
+     "prompt": "Capture the rook with the pawn.",
+     "solutions": [
+      "e4d5"
+     ],
+     "id": "pawn-1"
+    }
+   ]
+  },
+  {
+   "id": "captures",
+   "title": "Captures",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "A piece captures by moving to the square of an enemy piece, which is removed from the board. Pawns are the exception: they capture diagonally. No piece may capture a piece of its own side, and the king is never captured.\n\nBefore capturing, check whether the target is **protected**. The usual values are: pawn 1, knight 3, bishop 3, rook 5, queen 9."
+    },
+    {
+     "type": "diagram",
+     "fen": "4k3/8/8/4r3/8/5N2/8/3K4 w - - 0 1",
+     "caption": "The knight takes the rook.",
+     "arrows": [
+      "f3e5"
+     ],
+     "steps": [
+      "f3e5"
+     ]
+    },
+    {
+     "type": "exercise",
+     "fen": "7k/1b6/3p4/4n3/8/8/1Q6/4K3 w - - 0 1",
+     "prompt": "One black piece is unprotected. Capture it with the queen.",
+     "solutions": [
+      "b2b7"
+     ],
+     "id": "captures-1"
+    }
+   ]
+  },
+  {
+   "id": "check",
+   "title": "Check",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "A king is **in check** when an enemy piece attacks it. The player must get out of check at once, in one of three ways: **move** the king, **capture** the checking piece, or **block** the line (not possible against a knight or a pawn)."
+    },
+    {
+     "type": "diagram",
+     "fen": "4k3/8/8/8/8/8/4R3/4K3 b - - 0 1",
+     "caption": "The rook gives check. Black must react.",
+     "arrows": [
+      "e2e8"
+     ],
+     "highlights": [
+      "e8"
+     ]
+    },
+    {
+     "type": "exercise",
+     "fen": "4k3/8/8/8/8/8/8/R3K3 w - - 0 1",
+     "prompt": "Give check with the rook.",
+     "solutions": [
+      "a1a8"
+     ],
+     "id": "check-1"
+    },
+    {
+     "type": "exercise",
+     "fen": "6k1/8/8/8/8/2N4P/2B2PP1/r5K1 w - - 0 1",
+     "prompt": "Block the check with the bishop.",
+     "solutions": [
+      "c2b1",
+      "c2d1"
+     ],
+     "id": "check-2"
+    }
+   ]
+  },
+  {
+   "id": "checkmate",
+   "title": "Checkmate",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "**Checkmate** is a check with no way out: the king cannot move to a safe square, the checking piece cannot be captured and the line cannot be blocked. The game ends at once and the side giving mate wins.\n\nA player may also **resign**, which ends the game in favour of the opponent."
+    },
+    {
+     "type": "diagram",
+     "fen": "R5k1/5ppp/8/8/8/8/8/6K1 b - - 0 1",
+     "caption": "Black is checkmated: the pawns close the escape squares.",
+     "arrows": [
+      "a8g8"
+     ],
+     "highlights": [
+      "g8"
+     ]
+    },
+    {
+     "type": "exercise",
+     "fen": "7k/8/6K1/8/8/8/8/1Q6 w - - 0 1",
+     "prompt": "Deliver checkmate in one move.",
+     "solutions": [
+      "b1b8"
+     ],
+     "mate": true,
+     "id": "checkmate-1"
+    }
+   ]
+  },
+  {
+   "id": "stalemate",
+   "title": "Stalemate",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "**Stalemate** occurs when the player to move is **not in check** but has no legal move. The game is immediately **drawn**, whatever the material. With a large advantage, always leave the opponent a move or give check."
+    },
+    {
+     "type": "diagram",
+     "fen": "7k/8/6QK/8/8/8/8/8 b - - 0 1",
+     "caption": "Black to move: no check, no legal move. Stalemate.",
+     "highlights": [
+      "h8",
+      "g8",
+      "g7",
+      "h7"
+     ]
+    },
+    {
+     "type": "exercise",
+     "fen": "7k/8/6K1/8/8/8/8/5Q2 w - - 0 1",
+     "prompt": "Checkmate in one move. Do not stalemate.",
+     "solutions": [
+      "f1f8"
+     ],
+     "mate": true,
+     "id": "stalemate-1"
+    }
+   ]
+  },
+  {
+   "id": "castling",
+   "title": "Castling",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "**Castling** is one move of the king and a rook. The king moves two squares towards the rook, then the rook crosses to the square beside the king. Kingside is written O-O, queenside O-O-O.\n\nCastling is **not allowed** if the king or that rook has already moved."
+    },
+    {
+     "type": "text",
+     "text": "It is also forbidden **for the moment** if:\n\n- there is a piece between the king and the rook;\n- the king is in check;\n- the king would cross a square attacked by the opponent;\n- the king would arrive in check.\n\nThe rook may be attacked, and may cross an attacked square (b1 or b8). Under the touch-move rule, touch the **king first**."
+    },
+    {
+     "type": "diagram",
+     "fen": "r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1",
+     "caption": "White castles kingside, then Black castles queenside.",
+     "steps": [
+      "e1g1",
+      "e8c8"
+     ]
+    },
+    {
+     "type": "exercise",
+     "fen": "4k3/8/8/8/8/8/5PPP/4K2R w K - 0 1",
+     "prompt": "Castle kingside.",
+     "solutions": [
+      "e1g1"
+     ],
+     "id": "castling-1"
+    },
+    {
+     "type": "exercise",
+     "fen": "4k3/8/b7/8/8/8/8/R3K2R w KQ - 0 1",
+     "prompt": "The bishop controls f1. Castle on the side that is allowed.",
+     "solutions": [
+      "e1c1"
+     ],
+     "id": "castling-2"
+    }
+   ]
+  },
+  {
+   "id": "en-passant",
+   "title": "En passant",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "When a pawn advances two squares and lands beside an enemy pawn, that pawn may capture it **as if it had moved only one square**. This is **en passant**.\n\nThe right exists only on the very next move; afterwards it is lost."
+    },
+    {
+     "type": "diagram",
+     "fen": "4k3/3p4/8/4P3/8/8/8/4K3 b - - 0 1",
+     "caption": "Black plays d7-d5 and White captures en passant on d6.",
+     "steps": [
+      "d7d5",
+      "e5d6"
+     ]
+    },
+    {
+     "type": "exercise",
+     "fen": "4k3/8/8/3pP3/8/8/8/4K3 w - d6 0 2",
+     "prompt": "Black has just played d7-d5. Capture en passant.",
+     "solutions": [
+      "e5d6"
+     ],
+     "id": "en-passant-1"
+    }
+   ]
+  },
+  {
+   "id": "promotion",
+   "title": "Promotion",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "A pawn that reaches the last rank **must** be replaced by a queen, rook, bishop or knight of the same colour, as part of the same move. The choice does not depend on the pieces still on the board, so a side can have two queens.\n\nPromoting to a piece other than a queen is called **underpromotion**."
+    },
+    {
+     "type": "diagram",
+     "fen": "8/1P5k/8/8/8/8/8/4K3 w - - 0 1",
+     "caption": "The b-pawn promotes on b8.",
+     "arrows": [
+      "b7b8"
+     ],
+     "steps": [
+      "b7b8q"
+     ]
+    },
+    {
+     "type": "exercise",
+     "fen": "7k/P7/6K1/8/8/8/8/8 w - - 0 1",
+     "prompt": "Promote and checkmate.",
+     "solutions": [
+      "a7a8q",
+      "a7a8r"
+     ],
+     "mate": true,
+     "id": "promotion-1"
+    },
+    {
+     "type": "exercise",
+     "fen": "8/q1P1k3/8/8/8/8/8/4K3 w - - 0 1",
+     "prompt": "Promote to the piece that attacks king and queen at once.",
+     "solutions": [
+      "c7c8n"
+     ],
+     "id": "promotion-2"
+    }
+   ]
+  },
+  {
+   "id": "draws",
+   "title": "Draws",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "A game is drawn by:\n\n- **agreement**: a player offers a draw after making a move and before stopping their clock, and the opponent accepts;\n- **stalemate**;\n- **threefold repetition**: the same position, with the same player to move and the same rights, appears three times. The player must **claim** it;\n- the **fifty-move rule**: each side has made 50 moves with no capture and no pawn move. It must also be claimed."
+    },
+    {
+     "type": "diagram",
+     "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+     "caption": "The knights go out and back twice: the starting position appears three times.",
+     "steps": [
+      "g1f3",
+      "g8f6",
+      "f3g1",
+      "f6g8",
+      "g1f3",
+      "g8f6",
+      "f3g1",
+      "f6g8"
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Some draws are **automatic**:\n\n- **dead position**: no series of legal moves can lead to mate, for example king against king, or king and one bishop or knight against king. This is the usual case of **insufficient material**;\n- **fivefold repetition**;\n- **75 moves** by each side with no capture and no pawn move.\n\nIf a player runs out of time and the opponent cannot possibly mate, the game is also drawn."
+    },
+    {
+     "type": "diagram",
+     "fen": "4k3/8/8/8/8/8/8/2B1K3 w - - 0 1",
+     "caption": "King and bishop against king: a dead position."
+    },
+    {
+     "type": "exercise",
+     "fen": "k7/8/8/8/8/2p5/8/B3K3 w - - 0 1",
+     "prompt": "Secure the draw: remove the last black pawn.",
+     "solutions": [
+      "a1c3"
+     ],
+     "id": "draws-1"
+    }
+   ]
+  },
+  {
+   "id": "touch-move",
+   "title": "Touch-move",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "A player who intentionally touches a piece **must move it** if it has a legal move. A player who touches an enemy piece **must capture it** if possible. A move is completed when the piece is released on its square.\n\nTo adjust a piece without moving it, say **j’adoube** (I adjust) beforehand, and only on your own turn."
+    },
+    {
+     "type": "exercise",
+     "fen": "4k3/8/8/3q4/8/4N3/8/4K3 w - - 0 1",
+     "prompt": "You have touched the knight. Make the best move with it.",
+     "solutions": [
+      "e3d5"
+     ],
+     "id": "touch-move-1"
+    }
+   ]
+  },
+  {
+   "id": "illegal-moves",
+   "title": "Illegal moves",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "A move is illegal if it breaks the movement rules, or **leaves your own king in check**. A piece pinned against its king may not leave the line.\n\nWhen an illegal move is noticed, the position before it is restored and the touched piece is moved if possible. In standard play, the first illegal move gives the opponent **two extra minutes**; the second one by the same player **loses the game**. In blitz and rapid the time bonus is one minute. Pressing the clock without moving, or using two hands, also counts."
+    },
+    {
+     "type": "diagram",
+     "fen": "4r1k1/8/8/8/8/8/4B3/4K3 w - - 0 1",
+     "caption": "The bishop is pinned: every bishop move is illegal.",
+     "arrows": [
+      "e8e1"
+     ],
+     "highlights": [
+      "e2"
+     ]
+    },
+    {
+     "type": "exercise",
+     "fen": "7k/8/8/8/8/8/6q1/7K w - - 0 1",
+     "prompt": "You are in check. Find the only legal move.",
+     "solutions": [
+      "h1g2"
+     ],
+     "id": "illegal-moves-1"
+    }
+   ]
+  },
+  {
+   "id": "clock",
+   "title": "The chess clock",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Each player has a limited time for the game. After making a move, the player stops their own clock, which starts the opponent’s, **with the same hand** that moved.\n\n**Flag fall**: a player whose time runs out loses, unless the opponent cannot checkmate by any series of legal moves, in which case the game is drawn. A checkmate on the board before the flag is claimed stands."
+    },
+    {
+     "type": "text",
+     "text": "**Increment** (Fischer): a fixed number of seconds is added after each move, so unused seconds are kept. 3 minutes + 2 seconds is a common blitz control.\n\n**Delay**: the clock waits a few seconds before counting down. With simple delay the main time does not move during that period; with Bronstein the time used, up to the delay, is added back.\n\nRapid games give each player more than 10 and less than 60 minutes; blitz, 10 minutes or less, counting 60 increments."
+    },
+    {
+     "type": "exercise",
+     "fen": "6k1/5ppp/8/8/8/8/8/Q5K1 w - - 0 1",
+     "prompt": "Your flag is about to fall. Checkmate now.",
+     "solutions": [
+      "a1a8"
+     ],
+     "mate": true,
+     "id": "clock-1"
+    }
+   ]
+  },
+  {
+   "id": "notation",
+   "title": "Notation: algebraic, PGN, FEN",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "In **algebraic notation** each square has a file letter and a rank number. A move is written with the piece letter and the destination: K king, Q queen, R rook, B bishop, N knight; pawns have no letter. In French the letters are R, D, T, F, C.\n\nx marks a capture, + a check, # a mate, =Q a promotion, O-O and O-O-O castling."
+    },
+    {
+     "type": "diagram",
+     "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+     "caption": "The moves e4, e5 and Nf3.",
+     "steps": [
+      "e2e4",
+      "e7e5",
+      "g1f3"
+     ]
+    },
+    {
+     "type": "text",
+     "text": "**PGN** is the text format for games: headers such as [White \"Name\"], then the numbered moves and the result (1-0, 0-1 or 1/2-1/2).\n\n**FEN** describes one position on a line: the placement rank by rank from the 8th, the side to move, the castling rights, the en passant square, then the two move counters."
+    },
+    {
+     "type": "exercise",
+     "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+     "prompt": "Play the move written Nf3.",
+     "solutions": [
+      "g1f3"
+     ],
+     "id": "notation-1"
+    },
+    {
+     "type": "exercise",
+     "fen": "rnbqkbnr/ppp1pppp/8/3p4/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2",
+     "prompt": "Play the move written exd5.",
+     "solutions": [
+      "e4d5"
+     ],
+     "id": "notation-2"
+    }
+   ]
+  }
+ ]
+}

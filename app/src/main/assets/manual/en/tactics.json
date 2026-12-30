@@ -1,0 +1,418 @@
+{
+ "id": "tactics",
+ "title": "Tactics",
+ "lessons": [
+  {
+   "id": "fork",
+   "title": "The fork",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "A **fork** is one piece attacking two or more targets at once. The opponent can usually save only one. Knights and pawns are the classic forking pieces, but every piece can fork."
+    },
+    {
+     "type": "diagram",
+     "fen": "r3k3/8/8/3N4/8/8/8/4K3 w - - 0 1",
+     "caption": "The knight attacks king and rook, then takes the rook.",
+     "steps": [
+      "d5c7",
+      "e8d7",
+      "c7a8"
+     ]
+    },
+    {
+     "type": "exercise",
+     "fen": "6k1/3q4/8/8/6N1/8/8/4K3 w - - 0 1",
+     "prompt": "Fork the king and the queen.",
+     "solutions": [
+      "g4f6"
+     ],
+     "id": "fork-1"
+    },
+    {
+     "type": "exercise",
+     "fen": "6k1/8/8/2n1b3/8/2P5/3P4/6K1 w - - 0 1",
+     "prompt": "Fork two pieces with a pawn.",
+     "solutions": [
+      "d2d4"
+     ],
+     "id": "fork-2"
+    }
+   ]
+  },
+  {
+   "id": "pin",
+   "title": "The pin",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "A **pin** holds a piece on a line: if it moves, a more valuable piece behind it is exposed. An **absolute pin** is against the king, so the pinned piece cannot legally leave the line. A **relative pin** is against another piece: moving is legal but costly.\n\nAttack a pinned piece again, ideally with a pawn."
+    },
+    {
+     "type": "diagram",
+     "fen": "4k3/8/2n5/1B6/8/8/8/4K3 b - - 0 1",
+     "caption": "Absolute pin: the knight cannot move.",
+     "arrows": [
+      "b5e8"
+     ]
+    },
+    {
+     "type": "diagram",
+     "fen": "3qk3/8/5n2/6B1/8/8/8/4K3 b - - 0 1",
+     "caption": "Relative pin: moving the knight loses the queen.",
+     "arrows": [
+      "g5d8"
+     ]
+    },
+    {
+     "type": "exercise",
+     "fen": "4k3/8/8/4q3/8/8/5K2/R7 w - - 0 1",
+     "prompt": "Pin the queen against the king.",
+     "solutions": [
+      "a1e1"
+     ],
+     "id": "pin-1"
+    },
+    {
+     "type": "exercise",
+     "fen": "4k3/8/2n5/1B6/3P4/8/8/4K3 w - - 0 1",
+     "prompt": "Win the pinned knight.",
+     "solutions": [
+      "d4d5"
+     ],
+     "id": "pin-2"
+    }
+   ]
+  },
+  {
+   "id": "skewer",
+   "title": "The skewer",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "A **skewer** is the reverse of a pin: the more valuable piece is **in front**. It is attacked, must move, and the piece behind is captured. Kings and queens on the same line are typical victims."
+    },
+    {
+     "type": "diagram",
+     "fen": "8/8/8/q3k3/8/8/8/6KR w - - 0 1",
+     "caption": "The rook checks the king and wins the queen behind it.",
+     "steps": [
+      "h1h5",
+      "e5d6",
+      "h5a5"
+     ]
+    },
+    {
+     "type": "exercise",
+     "fen": "6q1/8/8/3k4/8/8/8/1B2K3 w - - 0 1",
+     "prompt": "Skewer the king and the queen.",
+     "solutions": [
+      "b1a2"
+     ],
+     "id": "skewer-1"
+    }
+   ]
+  },
+  {
+   "id": "discovered-attack",
+   "title": "The discovered attack",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "A **discovered attack** happens when a piece moves out of the way and uncovers the attack of a piece behind it. The moving piece can make a threat of its own, so two threats appear at once."
+    },
+    {
+     "type": "diagram",
+     "fen": "3q4/6k1/8/8/3N4/8/8/3R2K1 w - - 0 1",
+     "caption": "The knight leaves with check and the rook attacks the queen.",
+     "steps": [
+      "d4f5",
+      "g7f6",
+      "d1d8"
+     ]
+    },
+    {
+     "type": "exercise",
+     "fen": "4q1k1/5ppp/8/8/4B3/8/8/4R1K1 w - - 0 1",
+     "prompt": "Uncover the rook with a check and win the queen.",
+     "solutions": [
+      "e4h7"
+     ],
+     "id": "discovered-attack-1"
+    }
+   ]
+  },
+  {
+   "id": "discovered-check",
+   "title": "The discovered check",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "In a **discovered check** the moving piece uncovers a check from the piece behind it. Because the opponent must deal with the check, the moving piece can go almost anywhere and grab material."
+    },
+    {
+     "type": "diagram",
+     "fen": "q3k3/8/8/8/4B3/8/8/4R1K1 w - - 0 1",
+     "caption": "The bishop takes the queen and the rook gives check.",
+     "steps": [
+      "e4a8"
+     ]
+    },
+    {
+     "type": "exercise",
+     "fen": "4k3/8/q7/8/4N3/8/8/4R1K1 w - - 0 1",
+     "prompt": "Give a discovered check that also attacks the queen.",
+     "solutions": [
+      "e4c5"
+     ],
+     "id": "discovered-check-1"
+    }
+   ]
+  },
+  {
+   "id": "double-check",
+   "title": "The double check",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "A **double check** is a discovered check where the moving piece gives check too. Capturing or blocking cannot stop two checks: **the king must move**. This makes it one of the strongest tactics."
+    },
+    {
+     "type": "diagram",
+     "fen": "4k3/8/8/7q/4B3/8/8/4R1K1 w - - 0 1",
+     "caption": "The queen could take the bishop, but the rook also checks.",
+     "steps": [
+      "e4g6",
+      "e8f8",
+      "g6h5"
+     ]
+    },
+    {
+     "type": "exercise",
+     "fen": "rnbk1b1r/pp3ppp/2p5/4q3/4n3/8/PPPB1PPP/2KR1BNR w - - 0 1",
+     "prompt": "Give the double check that leads to mate next move.",
+     "solutions": [
+      "d2g5"
+     ],
+     "id": "double-check-1"
+    }
+   ]
+  },
+  {
+   "id": "deflection",
+   "title": "Deflection",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "**Deflection** forces a defender away from the square or piece it was guarding, often with a sacrifice. Once the guard has gone, the real target falls."
+    },
+    {
+     "type": "diagram",
+     "fen": "2r3k1/5ppp/8/8/8/8/3Q1PPP/3R2K1 w - - 0 1",
+     "caption": "The queen sacrifice drags the rook away, then mate follows.",
+     "steps": [
+      "d2d8",
+      "c8d8",
+      "d1d8"
+     ]
+    },
+    {
+     "type": "exercise",
+     "fen": "1r4k1/1P3ppp/8/8/8/8/5PPP/2R3K1 w - - 0 1",
+     "prompt": "Deflect the rook that stops your pawn.",
+     "solutions": [
+      "c1c8"
+     ],
+     "id": "deflection-1"
+    }
+   ]
+  },
+  {
+   "id": "decoy",
+   "title": "Decoy",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "A **decoy** lures an enemy piece, often the king, **onto** a square where it can be forked, skewered or mated. Deflection chases a piece away; decoy draws it in."
+    },
+    {
+     "type": "diagram",
+     "fen": "3q2k1/5p2/5P2/6N1/8/8/8/6KR w - - 0 1",
+     "caption": "The rook draws the king to h8, where the knight forks it.",
+     "steps": [
+      "h1h8",
+      "g8h8",
+      "g5f7",
+      "h8g8",
+      "f7d8"
+     ]
+    },
+    {
+     "type": "exercise",
+     "fen": "3q2k1/5p2/5P2/6N1/8/8/8/6KR w - - 0 1",
+     "prompt": "Start the decoy that wins the queen.",
+     "solutions": [
+      "h1h8"
+     ],
+     "id": "decoy-1"
+    }
+   ]
+  },
+  {
+   "id": "overloading",
+   "title": "Overloading",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "A piece is **overloaded** when it has two jobs and cannot do both. Force it to carry out one, and the other collapses."
+    },
+    {
+     "type": "diagram",
+     "fen": "3r2k1/5ppp/5p2/3b4/8/8/5PPP/3RR1K1 w - - 0 1",
+     "caption": "The d8 rook must protect both the bishop and the back rank.",
+     "steps": [
+      "d1d5",
+      "d8d5",
+      "e1e8"
+     ]
+    },
+    {
+     "type": "exercise",
+     "fen": "3r2k1/5ppp/5p2/3b4/8/8/5PPP/3RR1K1 w - - 0 1",
+     "prompt": "Exploit the overloaded rook and win a piece.",
+     "solutions": [
+      "d1d5"
+     ],
+     "id": "overloading-1"
+    }
+   ]
+  },
+  {
+   "id": "remove-defender",
+   "title": "Removing the defender",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "**Removing the defender** captures or exchanges the piece that protects the target, then captures the target itself. Count carefully: the exchange is good if the total gain is positive."
+    },
+    {
+     "type": "diagram",
+     "fen": "4k3/6p1/5n2/3b2B1/8/8/8/3RK3 w - - 0 1",
+     "caption": "The knight guards the bishop on d5. Exchange it first.",
+     "steps": [
+      "g5f6",
+      "g7f6",
+      "d1d5"
+     ]
+    },
+    {
+     "type": "exercise",
+     "fen": "4k3/6p1/5n2/3b2B1/8/8/8/3RK3 w - - 0 1",
+     "prompt": "Remove the defender of the bishop.",
+     "solutions": [
+      "g5f6"
+     ],
+     "id": "remove-defender-1"
+    }
+   ]
+  },
+  {
+   "id": "back-rank",
+   "title": "Back-rank mate",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "A king stuck behind its own unmoved pawns can be mated by a rook or queen on the last rank. Give the king an escape square (for example h3 or h6) when the back rank is weak."
+    },
+    {
+     "type": "diagram",
+     "fen": "6k1/5ppp/8/8/8/8/8/3R2K1 w - - 0 1",
+     "caption": "The rook mates on d8.",
+     "steps": [
+      "d1d8"
+     ]
+    },
+    {
+     "type": "exercise",
+     "fen": "3r2k1/5ppp/8/8/8/8/5PPP/3RR1K1 w - - 0 1",
+     "prompt": "Deliver checkmate in one move.",
+     "solutions": [
+      "d1d8"
+     ],
+     "mate": true,
+     "id": "back-rank-1"
+    },
+    {
+     "type": "exercise",
+     "fen": "2r3k1/5ppp/8/8/8/8/3Q1PPP/3R2K1 w - - 0 1",
+     "prompt": "Mate in two on the back rank.",
+     "solutions": [
+      "d2d8"
+     ],
+     "id": "back-rank-2"
+    }
+   ]
+  },
+  {
+   "id": "zwischenzug",
+   "title": "Zwischenzug",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "A **zwischenzug** (in-between move) is played before an expected move, such as an automatic recapture. Usually a check or a bigger threat, it changes the result of the exchange."
+    },
+    {
+     "type": "diagram",
+     "fen": "4r1k1/5pp1/7p/8/8/5b2/5PPP/4R1K1 w - - 0 1",
+     "caption": "Before taking the bishop, White takes the rook with check.",
+     "steps": [
+      "e1e8",
+      "g8h7",
+      "g2f3"
+     ]
+    },
+    {
+     "type": "exercise",
+     "fen": "4r1k1/5pp1/7p/8/8/5b2/5PPP/4R1K1 w - - 0 1",
+     "prompt": "Black has just taken a knight on f3. Do not recapture yet.",
+     "solutions": [
+      "e1e8"
+     ],
+     "id": "zwischenzug-1"
+    }
+   ]
+  },
+  {
+   "id": "x-ray",
+   "title": "X-ray",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "An **x-ray** is the action of a rook, bishop or queen **through** another piece on the same line, supporting or attacking the square beyond it once the piece in between is gone."
+    },
+    {
+     "type": "diagram",
+     "fen": "4r1k1/5ppp/8/8/4q3/8/4QPPP/4R1K1 w - - 0 1",
+     "caption": "The e1 rook supports the queen capture through e2.",
+     "arrows": [
+      "e1e4"
+     ],
+     "steps": [
+      "e2e4",
+      "e8e4",
+      "e1e4"
+     ]
+    },
+    {
+     "type": "exercise",
+     "fen": "4r1k1/5ppp/8/8/4q3/8/4QPPP/4R1K1 w - - 0 1",
+     "prompt": "Use the x-ray of your rook to win material.",
+     "solutions": [
+      "e2e4"
+     ],
+     "id": "x-ray-1"
+    }
+   ]
+  }
+ ]
+}

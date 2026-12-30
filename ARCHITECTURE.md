@@ -27,7 +27,7 @@ Technical design for the Android app. Product scope: [PRD.md](PRD.md). Visual de
 | Chess rules | `com.github.bhlangonijr:chesslib` (Apache-2.0) wrapped behind our own types |
 | Engine | Stockfish 19, built from source with the NDK, run as a UCI child process |
 | Swiss pairing | bbpPairings (Apache-2.0), built with the NDK, run as a child process with TRF files |
-| Sync | Google Nearby Connections (`play-services-nearby`), QR via CameraX + ML Kit barcode scanning (bundled model, offline) and ZXing core for QR generation |
+| Sync | Google Nearby Connections (`play-services-nearby`), QR via CameraX frames decoded and generated with ZXing core |
 | Exports | Android `PdfDocument`, Compose-to-bitmap for PNG |
 | Build | Gradle Kotlin DSL, version catalog `gradle/libs.versions.toml`, AGP latest stable |
 | SDK | minSdk 26, target/compile latest stable |

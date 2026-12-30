@@ -1,0 +1,641 @@
+{
+ "id": "rules",
+ "title": "Les règles",
+ "lessons": [
+  {
+   "id": "board",
+   "title": "L’échiquier et la position initiale",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Les échecs se jouent sur un échiquier de 64 cases, alternativement claires et foncées. Il est placé de façon que chaque joueur ait une **case claire dans le coin à sa droite**.\n\nLes lignes verticales sont les **colonnes** (a à h), les lignes horizontales les **rangées** (1 à 8). Les lignes obliques d’une même couleur sont les **diagonales**."
+    },
+    {
+     "type": "diagram",
+     "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+     "caption": "La position initiale. La dame est sur une case de sa couleur. Les Blancs jouent en premier.",
+     "highlights": [
+      "h1",
+      "d1",
+      "d8"
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Chaque camp dispose d’un roi, d’une dame, de deux tours, de deux fous, de deux cavaliers et de huit pions. Les joueurs jouent à tour de rôle ; il est interdit de passer. Le but est de **mater** le roi adverse."
+    },
+    {
+     "type": "exercise",
+     "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+     "prompt": "Avancez de deux cases le pion placé devant votre roi.",
+     "solutions": [
+      "e2e4"
+     ],
+     "id": "board-1"
+    }
+   ]
+  },
+  {
+   "id": "king",
+   "title": "Le roi",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Le roi se déplace **d’une case dans toutes les directions**. Il ne peut jamais aller sur une case attaquée par une pièce adverse : deux rois ne peuvent donc pas se toucher.\n\nLe roi dispose d’un coup spécial, le roque, présenté dans sa propre leçon."
+    },
+    {
+     "type": "diagram",
+     "fen": "4k3/8/8/8/4K3/8/8/8 w - - 0 1",
+     "caption": "Les huit cases d’un roi au centre.",
+     "arrows": [
+      "e4d5",
+      "e4e5",
+      "e4f5",
+      "e4d4",
+      "e4f4",
+      "e4d3",
+      "e4e3",
+      "e4f3"
+     ]
+    },
+    {
+     "type": "exercise",
+     "fen": "4k3/8/8/8/8/3r4/4K3/8 w - - 0 1",
+     "prompt": "Capturez la tour sans protection.",
+     "solutions": [
+      "e2d3"
+     ],
+     "id": "king-1"
+    }
+   ]
+  },
+  {
+   "id": "queen",
+   "title": "La dame",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "La dame se déplace d’autant de cases qu’elle veut **sur une colonne, une rangée ou une diagonale**, tant que rien ne la bloque. C’est la pièce la plus puissante."
+    },
+    {
+     "type": "diagram",
+     "fen": "4k3/8/8/8/3Q4/8/8/4K3 w - - 0 1",
+     "caption": "Les lignes d’une dame en d4.",
+     "arrows": [
+      "d4d8",
+      "d4h8",
+      "d4h4",
+      "d4g1",
+      "d4d1",
+      "d4a1",
+      "d4a4",
+      "d4a7"
+     ]
+    },
+    {
+     "type": "exercise",
+     "fen": "4k3/8/8/7n/8/8/8/3QK3 w - - 0 1",
+     "prompt": "Capturez le cavalier avec la dame.",
+     "solutions": [
+      "d1h5"
+     ],
+     "id": "queen-1"
+    }
+   ]
+  },
+  {
+   "id": "rook",
+   "title": "La tour",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "La tour se déplace d’autant de cases qu’elle veut **sur une colonne ou une rangée**. Elle ne peut pas sauter par-dessus les pièces. Deux tours liées, ou une tour sur une colonne ouverte, sont très fortes."
+    },
+    {
+     "type": "diagram",
+     "fen": "4k3/8/8/8/3R4/8/8/4K3 w - - 0 1",
+     "caption": "Les lignes d’une tour en d4.",
+     "arrows": [
+      "d4d8",
+      "d4h4",
+      "d4d1",
+      "d4a4"
+     ]
+    },
+    {
+     "type": "exercise",
+     "fen": "4k3/8/8/8/8/b7/8/R3K3 w - - 0 1",
+     "prompt": "Capturez le fou avec la tour.",
+     "solutions": [
+      "a1a3"
+     ],
+     "id": "rook-1"
+    }
+   ]
+  },
+  {
+   "id": "bishop",
+   "title": "Le fou",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Le fou se déplace d’autant de cases qu’il veut **en diagonale**. Il reste toujours sur des cases de la même couleur : chaque camp commence avec un fou de cases claires et un fou de cases foncées. Les posséder tous les deux s’appelle **la paire de fous**."
+    },
+    {
+     "type": "diagram",
+     "fen": "4k3/8/8/8/3B4/8/8/4K3 w - - 0 1",
+     "caption": "Les diagonales d’un fou en d4.",
+     "arrows": [
+      "d4a7",
+      "d4h8",
+      "d4g1",
+      "d4a1"
+     ]
+    },
+    {
+     "type": "exercise",
+     "fen": "4k3/8/8/6r1/8/8/8/2B1K3 w - - 0 1",
+     "prompt": "Capturez la tour avec le fou.",
+     "solutions": [
+      "c1g5"
+     ],
+     "id": "bishop-1"
+    }
+   ]
+  },
+  {
+   "id": "knight",
+   "title": "Le cavalier",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Le cavalier se déplace en **L** : deux cases sur une colonne ou une rangée, puis une case sur le côté. C’est la seule pièce qui **saute** par-dessus les autres. À chaque coup, il change de couleur de case."
+    },
+    {
+     "type": "diagram",
+     "fen": "4k3/8/8/8/3N4/8/8/4K3 w - - 0 1",
+     "caption": "Les huit sauts d’un cavalier en d4.",
+     "arrows": [
+      "d4b3",
+      "d4b5",
+      "d4c2",
+      "d4c6",
+      "d4e2",
+      "d4e6",
+      "d4f3",
+      "d4f5"
+     ]
+    },
+    {
+     "type": "exercise",
+     "fen": "4k3/8/8/8/8/2q5/PPPP4/1N2K3 w - - 0 1",
+     "prompt": "Sautez par-dessus vos pions : capturez la dame avec le cavalier.",
+     "solutions": [
+      "b1c3"
+     ],
+     "id": "knight-1"
+    }
+   ]
+  },
+  {
+   "id": "pawn",
+   "title": "Le pion",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Le pion avance **d’une case**. Depuis sa rangée de départ, il peut avancer **de deux cases** si les deux sont libres. Il ne recule jamais.\n\nIl **capture en diagonale**, une case vers l’avant. Un pion bloqué de face ne peut pas avancer."
+    },
+    {
+     "type": "diagram",
+     "fen": "4k3/8/8/8/8/8/4P3/4K3 w - - 0 1",
+     "caption": "Une ou deux cases depuis la rangée de départ.",
+     "arrows": [
+      "e2e3",
+      "e2e4"
+     ]
+    },
+    {
+     "type": "diagram",
+     "fen": "4k3/8/8/3p1p2/4P3/8/8/4K3 w - - 0 1",
+     "caption": "Le pion capture en d5 ou f5 et peut avancer en e5.",
+     "arrows": [
+      "e4d5",
+      "e4f5"
+     ],
+     "highlights": [
+      "e5"
+     ]
+    },
+    {
+     "type": "exercise",
+     "fen": "4k3/8/8/3r4/4P3/8/8/4K3 w - - 0 1",
+     "prompt": "Capturez la tour avec le pion.",
+     "solutions": [
+      "e4d5"
+     ],
+     "id": "pawn-1"
+    }
+   ]
+  },
+  {
+   "id": "captures",
+   "title": "Les prises",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Une pièce prend en se rendant sur la case d’une pièce adverse, qui est retirée de l’échiquier. Seul le pion fait exception : il prend en diagonale. Aucune pièce ne peut prendre une pièce de son camp, et le roi n’est jamais pris.\n\nAvant de prendre, vérifiez si la cible est **protégée**. Valeurs usuelles : pion 1, cavalier 3, fou 3, tour 5, dame 9."
+    },
+    {
+     "type": "diagram",
+     "fen": "4k3/8/8/4r3/8/5N2/8/3K4 w - - 0 1",
+     "caption": "Le cavalier prend la tour.",
+     "arrows": [
+      "f3e5"
+     ],
+     "steps": [
+      "f3e5"
+     ]
+    },
+    {
+     "type": "exercise",
+     "fen": "7k/1b6/3p4/4n3/8/8/1Q6/4K3 w - - 0 1",
+     "prompt": "Une pièce noire n’est pas protégée. Capturez-la avec la dame.",
+     "solutions": [
+      "b2b7"
+     ],
+     "id": "captures-1"
+    }
+   ]
+  },
+  {
+   "id": "check",
+   "title": "L’échec",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Un roi est **en échec** lorsqu’une pièce adverse l’attaque. Le joueur doit parer l’échec immédiatement, de l’une des trois façons suivantes : **déplacer** le roi, **prendre** la pièce qui donne échec ou **interposer** une pièce (impossible contre un cavalier ou un pion)."
+    },
+    {
+     "type": "diagram",
+     "fen": "4k3/8/8/8/8/8/4R3/4K3 b - - 0 1",
+     "caption": "La tour donne échec. Les Noirs doivent réagir.",
+     "arrows": [
+      "e2e8"
+     ],
+     "highlights": [
+      "e8"
+     ]
+    },
+    {
+     "type": "exercise",
+     "fen": "4k3/8/8/8/8/8/8/R3K3 w - - 0 1",
+     "prompt": "Donnez échec avec la tour.",
+     "solutions": [
+      "a1a8"
+     ],
+     "id": "check-1"
+    },
+    {
+     "type": "exercise",
+     "fen": "6k1/8/8/8/8/2N4P/2B2PP1/r5K1 w - - 0 1",
+     "prompt": "Parez l’échec en interposant le fou.",
+     "solutions": [
+      "c2b1",
+      "c2d1"
+     ],
+     "id": "check-2"
+    }
+   ]
+  },
+  {
+   "id": "checkmate",
+   "title": "L’échec et mat",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "L’**échec et mat** est un échec sans parade : le roi ne peut aller sur aucune case sûre, la pièce qui donne échec ne peut pas être prise et aucune interposition n’est possible. La partie s’arrête aussitôt et le camp qui mate gagne.\n\nUn joueur peut aussi **abandonner**, ce qui donne la victoire à son adversaire."
+    },
+    {
+     "type": "diagram",
+     "fen": "R5k1/5ppp/8/8/8/8/8/6K1 b - - 0 1",
+     "caption": "Les Noirs sont mat : les pions ferment les cases de fuite.",
+     "arrows": [
+      "a8g8"
+     ],
+     "highlights": [
+      "g8"
+     ]
+    },
+    {
+     "type": "exercise",
+     "fen": "7k/8/6K1/8/8/8/8/1Q6 w - - 0 1",
+     "prompt": "Faites échec et mat en un coup.",
+     "solutions": [
+      "b1b8"
+     ],
+     "mate": true,
+     "id": "checkmate-1"
+    }
+   ]
+  },
+  {
+   "id": "stalemate",
+   "title": "Le pat",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Le **pat** se produit lorsque le joueur au trait **n’est pas en échec** mais n’a aucun coup légal. La partie est immédiatement **nulle**, quel que soit le matériel. Avec un grand avantage, laissez toujours un coup à l’adversaire ou donnez échec."
+    },
+    {
+     "type": "diagram",
+     "fen": "7k/8/6QK/8/8/8/8/8 b - - 0 1",
+     "caption": "Trait aux Noirs : pas d’échec, aucun coup légal. Pat.",
+     "highlights": [
+      "h8",
+      "g8",
+      "g7",
+      "h7"
+     ]
+    },
+    {
+     "type": "exercise",
+     "fen": "7k/8/6K1/8/8/8/8/5Q2 w - - 0 1",
+     "prompt": "Matez en un coup. Évitez le pat.",
+     "solutions": [
+      "f1f8"
+     ],
+     "mate": true,
+     "id": "stalemate-1"
+    }
+   ]
+  },
+  {
+   "id": "castling",
+   "title": "Le roque",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Le **roque** est un seul coup du roi et d’une tour. Le roi se déplace de deux cases vers la tour, puis la tour passe de l’autre côté, juste à côté du roi. Le petit roque s’écrit O-O, le grand roque O-O-O.\n\nLe roque est **définitivement impossible** si le roi ou la tour concernée a déjà joué."
+    },
+    {
+     "type": "text",
+     "text": "Il est aussi interdit **momentanément** si :\n\n- une pièce se trouve entre le roi et la tour ;\n- le roi est en échec ;\n- le roi doit traverser une case attaquée par l’adversaire ;\n- le roi arriverait en échec.\n\nLa tour peut être attaquée et peut traverser une case attaquée (b1 ou b8). Avec la règle pièce touchée, touchez **d’abord le roi**."
+    },
+    {
+     "type": "diagram",
+     "fen": "r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1",
+     "caption": "Les Blancs font le petit roque, puis les Noirs le grand roque.",
+     "steps": [
+      "e1g1",
+      "e8c8"
+     ]
+    },
+    {
+     "type": "exercise",
+     "fen": "4k3/8/8/8/8/8/5PPP/4K2R w K - 0 1",
+     "prompt": "Faites le petit roque.",
+     "solutions": [
+      "e1g1"
+     ],
+     "id": "castling-1"
+    },
+    {
+     "type": "exercise",
+     "fen": "4k3/8/b7/8/8/8/8/R3K2R w KQ - 0 1",
+     "prompt": "Le fou contrôle f1. Roquez du côté autorisé.",
+     "solutions": [
+      "e1c1"
+     ],
+     "id": "castling-2"
+    }
+   ]
+  },
+  {
+   "id": "en-passant",
+   "title": "La prise en passant",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Lorsqu’un pion avance de deux cases et se place à côté d’un pion adverse, celui-ci peut le prendre **comme s’il n’avait avancé que d’une case**. C’est la **prise en passant**.\n\nCe droit n’existe qu’au coup qui suit immédiatement ; ensuite il est perdu."
+    },
+    {
+     "type": "diagram",
+     "fen": "4k3/3p4/8/4P3/8/8/8/4K3 b - - 0 1",
+     "caption": "Les Noirs jouent d7-d5 et les Blancs prennent en passant en d6.",
+     "steps": [
+      "d7d5",
+      "e5d6"
+     ]
+    },
+    {
+     "type": "exercise",
+     "fen": "4k3/8/8/3pP3/8/8/8/4K3 w - d6 0 2",
+     "prompt": "Les Noirs viennent de jouer d7-d5. Prenez en passant.",
+     "solutions": [
+      "e5d6"
+     ],
+     "id": "en-passant-1"
+    }
+   ]
+  },
+  {
+   "id": "promotion",
+   "title": "La promotion",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Un pion qui atteint la dernière rangée **doit** être remplacé par une dame, une tour, un fou ou un cavalier de sa couleur, dans le même coup. Le choix ne dépend pas des pièces restant sur l’échiquier : un camp peut avoir deux dames.\n\nChoisir une autre pièce que la dame s’appelle la **sous-promotion**."
+    },
+    {
+     "type": "diagram",
+     "fen": "8/1P5k/8/8/8/8/8/4K3 w - - 0 1",
+     "caption": "Le pion b se promeut en b8.",
+     "arrows": [
+      "b7b8"
+     ],
+     "steps": [
+      "b7b8q"
+     ]
+    },
+    {
+     "type": "exercise",
+     "fen": "7k/P7/6K1/8/8/8/8/8 w - - 0 1",
+     "prompt": "Promouvez et matez.",
+     "solutions": [
+      "a7a8q",
+      "a7a8r"
+     ],
+     "mate": true,
+     "id": "promotion-1"
+    },
+    {
+     "type": "exercise",
+     "fen": "8/q1P1k3/8/8/8/8/8/4K3 w - - 0 1",
+     "prompt": "Promouvez en la pièce qui attaque à la fois le roi et la dame.",
+     "solutions": [
+      "c7c8n"
+     ],
+     "id": "promotion-2"
+    }
+   ]
+  },
+  {
+   "id": "draws",
+   "title": "La nulle",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "La partie est nulle dans les cas suivants :\n\n- **accord mutuel** : un joueur propose la nulle après avoir joué son coup et avant d’arrêter sa pendule, et l’adversaire accepte ;\n- **pat** ;\n- **triple répétition** : la même position, avec le même joueur au trait et les mêmes droits, apparaît trois fois. Le joueur doit la **réclamer** ;\n- **règle des cinquante coups** : chaque camp a joué 50 coups sans prise ni coup de pion. Elle doit aussi être réclamée."
+    },
+    {
+     "type": "diagram",
+     "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+     "caption": "Les cavaliers sortent et reviennent deux fois : la position initiale apparaît trois fois.",
+     "steps": [
+      "g1f3",
+      "g8f6",
+      "f3g1",
+      "f6g8",
+      "g1f3",
+      "g8f6",
+      "f3g1",
+      "f6g8"
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Certaines nulles sont **automatiques** :\n\n- **position morte** : aucune suite de coups légaux ne permet de mater, par exemple roi contre roi, ou roi et un fou ou un cavalier contre roi. C’est le cas habituel du **matériel insuffisant** ;\n- **quintuple répétition** ;\n- **75 coups** de chaque camp sans prise ni coup de pion.\n\nSi un joueur dépasse son temps et que l’adversaire n’a aucun moyen de mater, la partie est aussi nulle."
+    },
+    {
+     "type": "diagram",
+     "fen": "4k3/8/8/8/8/8/8/2B1K3 w - - 0 1",
+     "caption": "Roi et fou contre roi : position morte."
+    },
+    {
+     "type": "exercise",
+     "fen": "k7/8/8/8/8/2p5/8/B3K3 w - - 0 1",
+     "prompt": "Assurez la nulle : éliminez le dernier pion noir.",
+     "solutions": [
+      "a1c3"
+     ],
+     "id": "draws-1"
+    }
+   ]
+  },
+  {
+   "id": "touch-move",
+   "title": "Pièce touchée, pièce à jouer",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Un joueur qui touche intentionnellement une pièce **doit la jouer** si elle a un coup légal. S’il touche une pièce adverse, il **doit la prendre** si c’est possible. Le coup est achevé quand la pièce est lâchée sur sa case.\n\nPour replacer une pièce sans la jouer, dites d’abord **j’adoube**, et seulement lorsque vous avez le trait."
+    },
+    {
+     "type": "exercise",
+     "fen": "4k3/8/8/3q4/8/4N3/8/4K3 w - - 0 1",
+     "prompt": "Vous avez touché le cavalier. Jouez le meilleur coup avec lui.",
+     "solutions": [
+      "e3d5"
+     ],
+     "id": "touch-move-1"
+    }
+   ]
+  },
+  {
+   "id": "illegal-moves",
+   "title": "Les coups illégaux",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Un coup est illégal s’il enfreint les règles de déplacement ou **laisse son propre roi en échec**. Une pièce clouée sur son roi ne peut pas quitter la ligne.\n\nLorsqu’un coup illégal est constaté, la position précédente est rétablie et la pièce touchée doit être jouée si possible. En partie lente, le premier coup illégal donne **deux minutes** de plus à l’adversaire ; le second du même joueur **perd la partie**. En rapide et en blitz, le bonus est d’une minute. Appuyer sur la pendule sans jouer, ou jouer à deux mains, compte aussi."
+    },
+    {
+     "type": "diagram",
+     "fen": "4r1k1/8/8/8/8/8/4B3/4K3 w - - 0 1",
+     "caption": "Le fou est cloué : tout coup de fou est illégal.",
+     "arrows": [
+      "e8e1"
+     ],
+     "highlights": [
+      "e2"
+     ]
+    },
+    {
+     "type": "exercise",
+     "fen": "7k/8/8/8/8/8/6q1/7K w - - 0 1",
+     "prompt": "Vous êtes en échec. Trouvez le seul coup légal.",
+     "solutions": [
+      "h1g2"
+     ],
+     "id": "illegal-moves-1"
+    }
+   ]
+  },
+  {
+   "id": "clock",
+   "title": "La pendule",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Chaque joueur dispose d’un temps limité pour la partie. Après avoir joué, il arrête sa pendule, ce qui déclenche celle de l’adversaire, **avec la main** qui a joué.\n\n**Chute du drapeau** : le joueur qui dépasse son temps perd, sauf si l’adversaire ne peut mater par aucune suite de coups légaux, auquel cas la partie est nulle. Un mat réalisé sur l’échiquier reste acquis."
+    },
+    {
+     "type": "text",
+     "text": "**Incrément** (Fischer) : un nombre fixe de secondes est ajouté après chaque coup, et le temps non utilisé est conservé. 3 minutes + 2 secondes est une cadence de blitz courante.\n\n**Délai** : la pendule attend quelques secondes avant de décompter. Avec le délai simple, le temps principal ne bouge pas pendant ce laps ; avec le système Bronstein, le temps consommé, dans la limite du délai, est rendu.\n\nEn rapide, chaque joueur a plus de 10 et moins de 60 minutes ; en blitz, 10 minutes ou moins, en comptant 60 incréments."
+    },
+    {
+     "type": "exercise",
+     "fen": "6k1/5ppp/8/8/8/8/8/Q5K1 w - - 0 1",
+     "prompt": "Votre drapeau va tomber. Matez tout de suite.",
+     "solutions": [
+      "a1a8"
+     ],
+     "mate": true,
+     "id": "clock-1"
+    }
+   ]
+  },
+  {
+   "id": "notation",
+   "title": "La notation : algébrique, PGN, FEN",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "En **notation algébrique**, chaque case porte une lettre de colonne et un chiffre de rangée. Un coup s’écrit avec l’initiale de la pièce et la case d’arrivée : R roi, D dame, T tour, F fou, C cavalier ; le pion n’a pas de lettre. En anglais (et dans les fichiers PGN), les lettres sont K, Q, R, B, N.\n\nx indique une prise, + un échec, # un mat, =D une promotion, O-O et O-O-O le roque."
+    },
+    {
+     "type": "diagram",
+     "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+     "caption": "Les coups e4, e5 et Cf3.",
+     "steps": [
+      "e2e4",
+      "e7e5",
+      "g1f3"
+     ]
+    },
+    {
+     "type": "text",
+     "text": "**PGN** est le format texte des parties : des en-têtes comme [White \"Nom\"], puis les coups numérotés et le résultat (1-0, 0-1 ou 1/2-1/2).\n\n**FEN** décrit une position sur une ligne : le placement rangée par rangée à partir de la 8e, le trait, les droits au roque, la case de prise en passant, puis les deux compteurs de coups."
+    },
+    {
+     "type": "exercise",
+     "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+     "prompt": "Jouez le coup noté Cf3.",
+     "solutions": [
+      "g1f3"
+     ],
+     "id": "notation-1"
+    },
+    {
+     "type": "exercise",
+     "fen": "rnbqkbnr/ppp1pppp/8/3p4/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2",
+     "prompt": "Jouez le coup noté exd5.",
+     "solutions": [
+      "e4d5"
+     ],
+     "id": "notation-2"
+    }
+   ]
+  }
+ ]
+}

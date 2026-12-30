@@ -16,7 +16,7 @@ sealed interface SyncMessage {
     /** Guest to host, always first. */
     @Serializable
     @SerialName("hello")
-    data class Hello(val token: String, val appVersion: String, val deviceName: String) : SyncMessage
+    data class Hello(val token: String, val appVersion: String, val deviceName: String, val lastSeq: Long = 0) : SyncMessage
 
     @Serializable
     @SerialName("welcome")
@@ -27,10 +27,15 @@ sealed interface SyncMessage {
     @SerialName("events")
     data class Events(val fromSeq: Long, val events: List<TournamentEvent>) : SyncMessage
 
-    /** Last applied seq; resync starts after it. */
+    /** Last applied seq. */
     @Serializable
     @SerialName("ack")
     data class Ack(val seq: Long) : SyncMessage
+
+    /** Guest to host: the log has a gap or differs from the host's; send again what follows [afterSeq]. */
+    @Serializable
+    @SerialName("resync")
+    data class ResyncRequest(val afterSeq: Long) : SyncMessage
 
     @Serializable
     @SerialName("result_proposal")
@@ -40,10 +45,10 @@ sealed interface SyncMessage {
     @SerialName("proposal_decision")
     data class ProposalDecision(val round: Int, val board: Int, val accepted: Boolean) : SyncMessage
 
-    /** Sent to the guest that becomes host; the others reconnect to the new QR code. */
+    /** [promoted] makes the receiver the host; the others are told to scan the new QR code. */
     @Serializable
     @SerialName("host_handover")
-    data class HostHandover(val tournamentId: TournamentId) : SyncMessage
+    data class HostHandover(val tournamentId: TournamentId, val promoted: Boolean = true) : SyncMessage
 
     @Serializable
     @SerialName("game_transfer")
