@@ -15,6 +15,8 @@ import io.github.nyavotiana23.chessassets.R
 import io.github.nyavotiana23.chessassets.feature.bot.navigateToBot
 import io.github.nyavotiana23.chessassets.feature.editor.navigateToEditor
 import io.github.nyavotiana23.chessassets.feature.play.navigateToPlay
+import io.github.nyavotiana23.chessassets.feature.settings.navigateToSettings
+import io.github.nyavotiana23.chessassets.feature.sync.navigateToSync
 import kotlinx.serialization.Serializable
 
 /** At most one of the three is set; none starts an empty analysis. */
@@ -54,6 +56,8 @@ fun NavGraphBuilder.analysisGraph(navController: NavController) {
             onEdit = { navController.navigateToEditor(it) },
             onPlayBot = { navController.navigateToBot(it) },
             onPlayLocal = { navController.navigateToPlay(it) },
+            onSettings = { navController.navigateToSettings() },
+            onSend = { navController.navigateToSync(pgn = it) },
         )
     }
 }

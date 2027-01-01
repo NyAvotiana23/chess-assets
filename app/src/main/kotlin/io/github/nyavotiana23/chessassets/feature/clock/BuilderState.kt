@@ -86,9 +86,10 @@ data class BuilderState(
     }
 
     companion object {
+        /** Without [id] the result is a new control, which must not keep a name such as "5+3" once its times change. */
         fun from(control: TimeControl, id: String? = null) = BuilderState(
             editingId = id,
-            name = control.name,
+            name = if (id == null) "" else control.name,
             asymmetric = control.white != control.black,
             white = control.white.map(PeriodDraft::from),
             black = control.black.map(PeriodDraft::from),

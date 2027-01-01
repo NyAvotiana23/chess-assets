@@ -28,7 +28,7 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
-import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.nyavotiana23.chessassets.R
 import io.github.nyavotiana23.chessassets.core.chess.SavedGame
@@ -55,10 +55,11 @@ fun SyncScreen(onBack: () -> Unit, onOpenTournament: (String) -> Unit, viewModel
     val title = when {
         state.role == SyncRole.HOST -> R.string.sync_share_title
         state.role == SyncRole.GUEST || choice == Choice.JOIN -> R.string.sync_join_title
-        viewModel.tournamentId != null -> R.string.sync_share_title
+        viewModel.sharing -> R.string.sync_share_title
         choice == Choice.GAMES -> R.string.sync_send_games
         else -> R.string.sync_title
     }
+    val gamesName = stringResource(R.string.sync_games_session)
     ScreenScaffold(stringResource(title), onBack) {
         val leave = {
             viewModel.session.stop()
@@ -81,17 +82,17 @@ fun SyncScreen(onBack: () -> Unit, onOpenTournament: (String) -> Unit, viewModel
                 },
                 onLeave = leave,
             )
-            viewModel.tournamentId != null -> PermissionGate(camera = false) {
+            viewModel.sharing -> PermissionGate(camera = false) {
                 LaunchedEffect(Unit) {
                     if (!viewModel.autoShared) {
                         viewModel.autoShared = true
-                        viewModel.share()
+                        viewModel.share(gamesName)
                     }
                 }
                 EmptyState(
                     stringResource(R.string.sync_not_sharing),
                     actionLabel = stringResource(R.string.sync_share_action),
-                    onAction = viewModel::share,
+                    onAction = { viewModel.share(gamesName) },
                 )
             }
             choice == Choice.JOIN -> PermissionGate(camera = true) {

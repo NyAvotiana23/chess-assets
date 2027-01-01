@@ -3,6 +3,7 @@ package io.github.nyavotiana23.chessassets.sync
 import io.github.nyavotiana23.chessassets.core.chess.GameRepository
 import io.github.nyavotiana23.chessassets.core.model.GameResult
 import io.github.nyavotiana23.chessassets.core.model.TournamentId
+import io.github.nyavotiana23.chessassets.core.tournament.GameSlot
 import io.github.nyavotiana23.chessassets.core.tournament.TournamentEvent
 import io.github.nyavotiana23.chessassets.core.tournament.TournamentRepository
 import io.github.nyavotiana23.chessassets.core.tournament.replay
@@ -83,7 +84,7 @@ internal class SyncGuest(
             }
             is SyncMessage.Events -> if (welcomed) store(message)
             is SyncMessage.ProposalDecision -> mutableState.update {
-                it.copy(awaiting = it.awaiting - (message.round to message.board), lastDecision = message)
+                it.copy(awaiting = it.awaiting - message.game, lastDecision = message)
             }
             is SyncMessage.HostHandover -> {
                 if (message.promoted) promotedTo = message.tournamentId
@@ -136,10 +137,10 @@ internal class SyncGuest(
     }
 
     /** Deputies only; false when there is no link to the host. */
-    suspend fun propose(round: Int, board: Int, result: GameResult): Boolean {
+    suspend fun propose(game: GameSlot, result: GameResult): Boolean {
         if (!state.value.isDeputy || host == null) return false
-        mutableState.update { it.copy(awaiting = it.awaiting + (round to board), lastDecision = null) }
-        send(SyncMessage.ResultProposal(round, board, result))
+        mutableState.update { it.copy(awaiting = it.awaiting + game, lastDecision = null) }
+        send(SyncMessage.ResultProposal(game, result))
         return true
     }
 

@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "id": "chess-assets",
+  "key": "CHESS",
+  "name": "Chess Assets",
+  "description": "Application Android hors ligne pour joueurs d'échecs, clubs et arbitres : pendule, tournois, manuel, ouvertures, analyse Stockfish et synchronisation entre téléphones.",
+  "status": "active",
+  "kinds": ["mobile"],
+  "tags": ["android", "échecs", "hors-ligne", "gpl"],
+  "created": "2026-12-30",
+  "stack": [
+    { "name": "Kotlin", "version": "2.2.20", "role": "language" },
+    { "name": "Jetpack Compose (BOM)", "version": "2025.12.01", "role": "mobile" },
+    { "name": "Room", "version": "2.8.4", "role": "database" },
+    { "name": "Hilt", "version": "2.57.2", "role": "mobile" },
+    { "name": "Android Gradle Plugin", "version": "8.13.2", "role": "tooling" },
+    { "name": "Gradle", "version": "8.14.3", "role": "tooling" },
+    { "name": "Stockfish", "version": "19", "role": "ai" },
+    { "name": "bbpPairings", "version": "6.0.0", "role": "tooling" },
+    { "name": "Docker", "role": "infra" }
+  ],
+  "requires": [
+    { "tool": "java", "version": "21" },
+    { "tool": "adb" },
+    { "tool": "docker" },
+    { "tool": "git" }
+  ],
+  "services": [
+    { "id": "build-debug", "name": "Construire l'APK de debug", "kind": "task", "command": "gradlew.bat assembleDebug" },
+    { "id": "install-debug", "name": "Installer sur l'appareil ou l'émulateur", "kind": "task", "command": "gradlew.bat installDebug" },
+    { "id": "tests", "name": "Tests JVM et couverture", "kind": "task", "command": "gradlew.bat test koverVerify" },
+    { "id": "lint", "name": "Contrôles de code", "kind": "task", "command": "gradlew.bat ktlintCheck detekt lintDebug" },
+    { "id": "image-native", "name": "Image Docker de compilation", "kind": "task", "command": "docker build -t chess-assets-ci docker" },
+    {
+      "id": "natifs",
+      "name": "Compiler Stockfish et bbpPairings (Android)",
+      "kind": "task",
+      "command": "docker run --rm -v \"%cd%:/work\" -w /work chess-assets-ci bash -c \"for t in arm64-v8a x86_64; do scripts/build-native-stockfish.sh $t && scripts/build-native-bbp.sh $t || exit 1; done\"",
+      "dependsOn": ["image-native"]
+    }
+  ],
+  "artifacts": [
+    { "name": "APK debug", "platform": "android", "glob": "app/build/outputs/apk/debug/*.apk", "build": "gradlew.bat assembleDebug" },
+    { "name": "APK release", "platform": "android", "glob": "app/build/outputs/apk/release/*.apk", "build": "gradlew.bat assembleRelease" },
+    { "name": "Bundle Android (AAB)", "platform": "android", "glob": "app/build/outputs/bundle/release/*.aab", "build": "gradlew.bat bundleRelease" }
+  ],
+  "links": [{ "label": "Dépôt GitHub", "url": "https://github.com/NyAvotiana23/chess-assets" }]
+}

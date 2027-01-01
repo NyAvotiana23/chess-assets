@@ -6,16 +6,20 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -29,10 +33,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.nyavotiana23.chessassets.R
@@ -46,10 +50,10 @@ import io.github.nyavotiana23.chessassets.ui.designsystem.ChessAssetsTheme
 import io.github.nyavotiana23.chessassets.ui.designsystem.ChessAssetsType
 import io.github.nyavotiana23.chessassets.ui.designsystem.EmptyState
 import io.github.nyavotiana23.chessassets.ui.designsystem.SecondaryButton
+import io.github.nyavotiana23.chessassets.ui.designsystem.Sizes
 import io.github.nyavotiana23.chessassets.ui.designsystem.Spacing
+import io.github.nyavotiana23.chessassets.ui.designsystem.isExpandedWidth
 import kotlinx.coroutines.launch
-
-private const val EXPANDED_WIDTH_DP = 840
 
 enum class DetailTab { PLAYERS, ROUNDS, STANDINGS, MORE }
 
@@ -85,10 +89,19 @@ fun DetailRoute(
                 is DetailEffect.Imported -> resources.getString(R.string.t_imported, it.added, it.skipped)
                 DetailEffect.ProposalNotSent -> resources.getString(R.string.t_sync_not_sent)
                 is DetailEffect.ImportFailed -> resources.getString(R.string.t_import_players_failed, it.reason)
+                is DetailEffect.Corrected -> resources.getString(R.string.t_corrected)
             }
+            val undo = (it as? DetailEffect.Corrected)?.undo
             snackbar.currentSnackbarData?.dismiss()
             // Not awaited: the next effect must not queue behind the snackbar.
-            launch { snackbar.showSnackbar(message) }
+            launch {
+                val answer = snackbar.showSnackbar(
+                    message,
+                    actionLabel = undo?.let { resources.getString(R.string.t_undo) },
+                    duration = SnackbarDuration.Short,
+                )
+                if (undo != null && answer == SnackbarResult.ActionPerformed) viewModel.onAction(DetailAction.Execute(undo))
+            }
         }
     }
     DetailScreen(
@@ -146,7 +159,15 @@ fun DetailScreen(
                         DetailTab.STANDINGS -> R.string.t_tab_standings
                         DetailTab.MORE -> R.string.t_tab_more
                     }
-                    Tab(tab == it, { tab = it }, text = { Text(stringResource(label), maxLines = 1) })
+                    // The text slot pads by 16 dp, which cuts "Classement" on a phone.
+                    Tab(tab == it, { tab = it }, Modifier.height(Sizes.touchTarget)) {
+                        Text(
+                            stringResource(label),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            style = MaterialTheme.typography.titleSmall,
+                        )
+                    }
                 }
             }
             Box(Modifier.weight(1f)) {
@@ -154,7 +175,7 @@ fun DetailScreen(
                     DetailTab.PLAYERS -> PlayersTab(tournament, state.readOnly, onAction, onEdit = { formPlayer = it?.value ?: NEW_PLAYER })
                     DetailTab.ROUNDS -> when {
                         knockout -> BracketTab(state, onAction, onClock)
-                        LocalConfiguration.current.screenWidthDp >= EXPANDED_WIDTH_DP -> Row {
+                        isExpandedWidth() -> Row {
                             Box(Modifier.weight(1f)) { RoundsTab(state, onAction, onClock) }
                             VerticalDivider()
                             Box(Modifier.weight(1f)) { StandingsTab(state, onAction) }
@@ -194,7 +215,11 @@ private fun SyncStatus(state: DetailUiState, onSync: () -> Unit) {
     val rejected = sync.lastDecision?.takeUnless { it.accepted }
     if (state.readOnly && rejected != null) {
         Text(
-            stringResource(R.string.t_sync_rejected, rejected.board, rejected.round),
+            if (rejected.game.matchId == null) {
+                stringResource(R.string.t_sync_rejected, rejected.game.board, rejected.game.round)
+            } else {
+                stringResource(R.string.t_sync_rejected_ko, rejected.game.board + 1, rejected.game.round)
+            },
             Modifier.padding(horizontal = Spacing.m),
             color = ChessAssetsTheme.colors.danger,
         )

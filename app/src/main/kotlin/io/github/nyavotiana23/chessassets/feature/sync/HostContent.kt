@@ -38,7 +38,10 @@ import androidx.core.graphics.createBitmap
 import androidx.core.graphics.set
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.nyavotiana23.chessassets.R
+import io.github.nyavotiana23.chessassets.core.model.Player
+import io.github.nyavotiana23.chessassets.core.tournament.GameSlot
 import io.github.nyavotiana23.chessassets.core.tournament.TournamentState
+import io.github.nyavotiana23.chessassets.core.tournament.knockoutNextGame
 import io.github.nyavotiana23.chessassets.sync.Guest
 import io.github.nyavotiana23.chessassets.sync.GuestRole
 import io.github.nyavotiana23.chessassets.sync.Proposal
@@ -127,13 +130,29 @@ private fun QrCard(text: String, sessionName: String, modifier: Modifier = Modif
     }
 }
 
+/** White then Black; empty when the game is unknown. */
+private fun TournamentState.playersOf(game: GameSlot): List<Player> {
+    val (white, black) = if (game.matchId == null) {
+        rounds.getOrNull(game.round - 1)?.boards?.find { it.number == game.board }?.let { it.white to it.black }
+    } else {
+        knockoutMatches.find { it.id == game.matchId }?.let { match ->
+            (match.games.getOrNull(game.board) ?: knockoutNextGame(match, config.knockout, initialColor))?.let { it.white to it.black }
+        }
+    } ?: return emptyList()
+    return listOfNotNull(players[white], players[black])
+}
+
 @Composable
 private fun ProposalRow(proposal: Proposal, tournament: TournamentState?, onDecide: (Boolean) -> Unit) {
-    val board = tournament?.rounds?.getOrNull(proposal.round - 1)?.boards?.find { it.number == proposal.board }
-    val players = listOfNotNull(board?.white, board?.black).mapNotNull { tournament?.players?.get(it) }
+    val (round, board, matchId) = proposal.game
+    val players = tournament?.playersOf(proposal.game).orEmpty()
     Column(Modifier.fillMaxWidth().padding(horizontal = Spacing.m), Arrangement.spacedBy(Spacing.xs)) {
         Text(
-            stringResource(R.string.sync_proposal, proposal.round, proposal.board, proposal.result.notation, proposal.from),
+            if (matchId == null) {
+                stringResource(R.string.sync_proposal, round, board, proposal.result.notation, proposal.from)
+            } else {
+                stringResource(R.string.sync_proposal_ko, round, board + 1, proposal.result.notation, proposal.from)
+            },
             style = ChessAssetsType.body,
         )
         if (players.size == 2) {

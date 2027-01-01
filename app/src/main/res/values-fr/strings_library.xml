@@ -22,5 +22,5 @@
     <string name="library_black">Noirs</string>
     <string name="library_delete_question">Supprimer cette partie ?</string>
     <string name="library_exported">Fichier enregistré</string>
-    <string name="library_export_failed">Impossible d\'écrire le fichier</string>
+    <string name="library_export_failed">Impossible d’écrire le fichier</string>
 </resources>

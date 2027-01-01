@@ -30,4 +30,7 @@
     <string name="board_promote_to">Promote to %1$s</string>
     <string name="board_eval_bar">Evaluation %1$s</string>
     <string name="board_eval_graph">Evaluation graph</string>
+    <string name="board_move">%1$s, %2$s to %3$s</string>
+    <string name="board_move_takes">takes %1$s</string>
+    <string name="board_move_check">check</string>
 </resources>

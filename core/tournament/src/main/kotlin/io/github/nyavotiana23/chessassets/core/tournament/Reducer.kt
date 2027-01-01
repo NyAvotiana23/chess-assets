@@ -25,7 +25,12 @@ private fun apply(state: TournamentState, event: TournamentEvent): TournamentSta
         val moved = old != null && seedingComparator.compare(old, event.player) != 0
         state.copy(players = players, seeding = if (moved && !state.isPaired) seat(state, players, event.player) else state.seeding)
     }
-    is TournamentEvent.PlayerRemoved -> state.copy(players = state.players - event.id, seeding = state.seeding - event.id)
+    is TournamentEvent.PlayerRemoved -> state.copy(
+        players = state.players - event.id,
+        seeding = state.seeding - event.id,
+        requestedByes = state.requestedByes.mapValues { (_, ids) -> ids - event.id },
+        withdrawals = state.withdrawals - event.id,
+    )
     is TournamentEvent.SeedingChanged -> state.copy(seeding = event.order)
     is TournamentEvent.TournamentStarted -> state.copy(
         status = TournamentStatus.RUNNING,
@@ -40,6 +45,8 @@ private fun apply(state: TournamentState, event: TournamentEvent): TournamentSta
             // A round robin or a bracket is generated as a whole, so undoing it goes back to the draft.
             status = if (swiss) state.status else TournamentStatus.DRAFT,
             knockoutMatches = if (swiss) state.knockoutMatches else emptyList(),
+            // Back in the draft everyone plays again; who does not is removed there.
+            withdrawals = if (swiss) state.withdrawals else emptyMap(),
         )
     }
     is TournamentEvent.PairingEdited -> state.mapRound(event.round) { round ->

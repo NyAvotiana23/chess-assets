@@ -14,6 +14,7 @@ import io.github.nyavotiana23.chessassets.R
 import io.github.nyavotiana23.chessassets.feature.analysis.navigateToAnalysis
 import io.github.nyavotiana23.chessassets.feature.bot.navigateToBot
 import io.github.nyavotiana23.chessassets.feature.play.navigateToPlay
+import io.github.nyavotiana23.chessassets.feature.settings.navigateToSettings
 import kotlinx.serialization.Serializable
 
 /** [fen] is the position to start editing from. */
@@ -37,6 +38,7 @@ fun NavGraphBuilder.editorGraph(navController: NavController) {
             onAnalyse = { navController.navigateToAnalysis(fen = it) },
             onPlayBot = { navController.navigateToBot(it) },
             onPlayLocal = { navController.navigateToPlay(it) },
+            onSettings = { navController.navigateToSettings() },
         )
     }
 }

@@ -27,4 +27,6 @@
         <item quantity="one">%1$d line</item>
         <item quantity="other">%1$d lines</item>
     </plurals>
+    <string name="openings_rating">Avg. %1$d</string>
+    <string name="openings_games" translatable="false">%1$,d</string>
 </resources>

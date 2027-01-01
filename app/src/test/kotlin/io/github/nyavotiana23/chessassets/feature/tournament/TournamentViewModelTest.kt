@@ -12,6 +12,7 @@ import io.github.nyavotiana23.chessassets.core.model.Score
 import io.github.nyavotiana23.chessassets.core.model.TournamentId
 import io.github.nyavotiana23.chessassets.core.tournament.DomainError
 import io.github.nyavotiana23.chessassets.core.tournament.DutchPairingEngine
+import io.github.nyavotiana23.chessassets.core.tournament.GameSlot
 import io.github.nyavotiana23.chessassets.core.tournament.PairingSystemId
 import io.github.nyavotiana23.chessassets.core.tournament.StandingsCalculator
 import io.github.nyavotiana23.chessassets.core.tournament.TournamentCommand
@@ -22,12 +23,12 @@ import io.github.nyavotiana23.chessassets.core.tournament.TournamentService
 import io.github.nyavotiana23.chessassets.core.tournament.TournamentStatus
 import io.github.nyavotiana23.chessassets.core.tournament.TournamentSummary
 import io.github.nyavotiana23.chessassets.core.tournament.replay
-import io.github.nyavotiana23.chessassets.feature.local.FakeSettings
-import io.github.nyavotiana23.chessassets.feature.local.FakeTime
-import io.github.nyavotiana23.chessassets.feature.local.FakeTimeControls
 import io.github.nyavotiana23.chessassets.feature.clock.ClockAction
 import io.github.nyavotiana23.chessassets.feature.clock.ClockStore
 import io.github.nyavotiana23.chessassets.feature.clock.ClockViewModel
+import io.github.nyavotiana23.chessassets.feature.local.FakeSettings
+import io.github.nyavotiana23.chessassets.feature.local.FakeTime
+import io.github.nyavotiana23.chessassets.feature.local.FakeTimeControls
 import io.github.nyavotiana23.chessassets.sync.GuestRole
 import io.github.nyavotiana23.chessassets.sync.SyncRole
 import io.github.nyavotiana23.chessassets.sync.SyncState
@@ -103,7 +104,7 @@ class TournamentViewModelTest {
     private val dispatcher = UnconfinedTestDispatcher()
     private val repository = MemoryRepository()
     private val sync = MutableStateFlow(SyncState())
-    private val proposed = mutableListOf<Triple<Int, Int, GameResult>>()
+    private val proposed = mutableListOf<Pair<GameSlot, GameResult>>()
     private val service = TournamentService(repository, NeighbourEngine(), { 1_000 })
     private val dispatchers = object : DispatcherProvider {
         override val main: CoroutineDispatcher = dispatcher
@@ -128,7 +129,7 @@ class TournamentViewModelTest {
             dispatchers,
             SavedStateHandle(mapOf("id" to id.value)),
             sync,
-        ) { round, board, result -> proposed.add(Triple(round, board, result)) }
+        ) { game, result -> proposed.add(game to result) }
         val effects = mutableListOf<DetailEffect>()
         backgroundScope.launch { model.state.collect {} }
         backgroundScope.launch { model.effects.collect { effects += it } }
@@ -148,8 +149,8 @@ class TournamentViewModelTest {
         model.pair()
         assertEquals(2, model.tournament.rounds.single().boards.size)
 
-        model.onAction(DetailAction.RecordResult(1, 1, GameResult.WHITE_WINS))
-        model.onAction(DetailAction.RecordResult(1, 2, GameResult.DRAW))
+        model.onAction(DetailAction.RecordResult(GameSlot(1, 1), GameResult.WHITE_WINS))
+        model.onAction(DetailAction.RecordResult(GameSlot(1, 2), GameResult.DRAW))
 
         val standings = model.state.value.standings
         assertEquals(Score.ONE, standings.first().points)
@@ -169,11 +170,11 @@ class TournamentViewModelTest {
     fun `correcting a result after a later round asks first`() = runTest(dispatcher) {
         val (model, _) = detail()
         model.pair()
-        model.onAction(DetailAction.RecordResult(1, 1, GameResult.WHITE_WINS))
-        model.onAction(DetailAction.RecordResult(1, 2, GameResult.DRAW))
+        model.onAction(DetailAction.RecordResult(GameSlot(1, 1), GameResult.WHITE_WINS))
+        model.onAction(DetailAction.RecordResult(GameSlot(1, 2), GameResult.DRAW))
         model.pair()
 
-        model.onAction(DetailAction.RecordResult(1, 1, GameResult.BLACK_WINS))
+        model.onAction(DetailAction.RecordResult(GameSlot(1, 1), GameResult.BLACK_WINS))
         assertIs<Prompt.Correction>(model.state.value.prompt)
         assertEquals(GameResult.WHITE_WINS, model.tournament.rounds[0].boards[0].result)
 
@@ -186,7 +187,7 @@ class TournamentViewModelTest {
     fun `a forfeit offers the withdrawal from the next round`() = runTest(dispatcher) {
         val (model, _) = detail()
         model.pair()
-        model.onAction(DetailAction.RecordResult(1, 1, GameResult.WHITE_FORFEIT_WIN))
+        model.onAction(DetailAction.RecordResult(GameSlot(1, 1), GameResult.WHITE_FORFEIT_WIN))
 
         val prompt = assertIs<Prompt.Withdraw>(model.state.value.prompt)
         assertEquals(2, prompt.fromRound)
@@ -219,16 +220,16 @@ class TournamentViewModelTest {
         model.pair()
         sync.value = SyncState(role = SyncRole.GUEST, tournamentId = model.id, guestRole = GuestRole.VIEWER)
         assertTrue(model.state.value.readOnly)
-        model.onAction(DetailAction.RecordResult(1, 1, GameResult.DRAW))
+        model.onAction(DetailAction.RecordResult(GameSlot(1, 1), GameResult.DRAW))
         model.onAction(DetailAction.Execute(TournamentCommand.UnpairLastRound))
         assertEquals(emptyList(), proposed)
         assertEquals(1, model.tournament.rounds.size)
 
-        sync.value = sync.value.copy(guestRole = GuestRole.DEPUTY, awaiting = setOf(1 to 1))
-        model.onAction(DetailAction.RecordResult(1, 1, GameResult.DRAW))
-        assertEquals(listOf(Triple(1, 1, GameResult.DRAW)), proposed)
+        sync.value = sync.value.copy(guestRole = GuestRole.DEPUTY, awaiting = setOf(GameSlot(1, 1)))
+        model.onAction(DetailAction.RecordResult(GameSlot(1, 1), GameResult.DRAW))
+        assertEquals(listOf(GameSlot(1, 1) to GameResult.DRAW), proposed)
         assertNull(model.tournament.rounds[0].boards[0].result)
-        assertTrue(model.state.value.awaitingHost(1, 1))
+        assertTrue(model.state.value.awaitingHost(GameSlot(1, 1)))
     }
 
     @Test
@@ -282,8 +283,8 @@ class TournamentViewModelTest {
     fun `the list separates active and finished tournaments and searches names`() = runTest(dispatcher) {
         val (detail, _) = detail()
         detail.pair()
-        detail.onAction(DetailAction.RecordResult(1, 1, GameResult.DRAW))
-        detail.onAction(DetailAction.RecordResult(1, 2, GameResult.DRAW))
+        detail.onAction(DetailAction.RecordResult(GameSlot(1, 1), GameResult.DRAW))
+        detail.onAction(DetailAction.RecordResult(GameSlot(1, 2), GameResult.DRAW))
         service.create(TournamentConfig(name = "Spring"))
         val list = TournamentListViewModel(repository, service)
         backgroundScope.launch { list.state.collect {} }

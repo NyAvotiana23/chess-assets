@@ -1,9 +1,5 @@
 package io.github.nyavotiana23.chessassets.feature.play
 
-import android.content.Intent
-import androidx.activity.compose.BackHandler
-import androidx.activity.compose.LocalActivity
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -14,9 +10,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -27,18 +21,14 @@ import androidx.compose.material.icons.rounded.Handshake
 import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.ScreenRotation
-import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -46,49 +36,41 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalView
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.hilt.navigation.compose.hiltViewModel
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.compose.LifecycleEventEffect
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.nyavotiana23.chessassets.R
-import io.github.nyavotiana23.chessassets.core.chess.DrawReason
-import io.github.nyavotiana23.chessassets.core.chess.Piece
-import io.github.nyavotiana23.chessassets.core.chess.WinReason
+import io.github.nyavotiana23.chessassets.core.chess.GameOutcome
 import io.github.nyavotiana23.chessassets.core.model.OrientationMode
 import io.github.nyavotiana23.chessassets.core.model.Side
+import io.github.nyavotiana23.chessassets.feature.analysis.shareText
 import io.github.nyavotiana23.chessassets.feature.clock.BuilderState
-import io.github.nyavotiana23.chessassets.feature.clock.PresetChips
-import io.github.nyavotiana23.chessassets.feature.clock.TimeControlBuilder
-import io.github.nyavotiana23.chessassets.feature.clock.formatClock
+import io.github.nyavotiana23.chessassets.feature.clock.GameClockPicker
+import io.github.nyavotiana23.chessassets.feature.clock.TimeControlBuilderScreen
+import io.github.nyavotiana23.chessassets.feature.settings.QuickSettingsButton
 import io.github.nyavotiana23.chessassets.ui.board.BoardAppearance
 import io.github.nyavotiana23.chessassets.ui.board.ChessBoard
-import io.github.nyavotiana23.chessassets.ui.board.MaterialBalance
 import io.github.nyavotiana23.chessassets.ui.board.MoveStrip
 import io.github.nyavotiana23.chessassets.ui.board.MoveTable
-import io.github.nyavotiana23.chessassets.ui.board.PieceSets
-import io.github.nyavotiana23.chessassets.ui.board.pieceName
 import io.github.nyavotiana23.chessassets.ui.board.rememberBoardFeedback
 import io.github.nyavotiana23.chessassets.ui.designsystem.ChessAssetsTheme
 import io.github.nyavotiana23.chessassets.ui.designsystem.ChessAssetsType
+import io.github.nyavotiana23.chessassets.ui.designsystem.InputField
 import io.github.nyavotiana23.chessassets.ui.designsystem.PrimaryButton
 import io.github.nyavotiana23.chessassets.ui.designsystem.ScreenScaffold
 import io.github.nyavotiana23.chessassets.ui.designsystem.SecondaryButton
 import io.github.nyavotiana23.chessassets.ui.designsystem.SectionHeader
 import io.github.nyavotiana23.chessassets.ui.designsystem.Spacing
 import io.github.nyavotiana23.chessassets.ui.designsystem.TextButton
-import kotlin.time.Duration.Companion.milliseconds
+import io.github.nyavotiana23.chessassets.ui.game.ClockEffects
+import io.github.nyavotiana23.chessassets.ui.game.PlayerBar
+import io.github.nyavotiana23.chessassets.ui.game.reasonText
+import io.github.nyavotiana23.chessassets.ui.game.title
 
 @Composable
 fun PlayScreenRoute(onBack: () -> Unit, onAnalyse: (String) -> Unit, onSettings: () -> Unit, viewModel: PlayViewModel = hiltViewModel()) {
@@ -102,30 +84,17 @@ fun PlayScreenRoute(onBack: () -> Unit, onAnalyse: (String) -> Unit, onSettings:
             when (effect) {
                 is PlayEffect.Feedback -> feedback.play(effect.event, settings)
                 is PlayEffect.Analyse -> analyse(effect.gameId)
-                is PlayEffect.Share -> {
-                    val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, effect.pgn)
-                    context.startActivity(Intent.createChooser(send, null))
-                }
+                is PlayEffect.Share -> context.shareText(effect.pgn)
             }
         }
     }
     val running = state.clock?.running == true
-    LaunchedEffect(running) {
-        while (running) {
-            withFrameNanos { }
-            viewModel.onAction(PlayAction.Tick)
-        }
-    }
-    val activity = LocalActivity.current
-    LifecycleEventEffect(Lifecycle.Event.ON_STOP) {
-        if (activity?.isChangingConfigurations != true) viewModel.onAction(PlayAction.Background)
-    }
-    val view = LocalView.current
-    val keepOn = state.started && state.ending == null && state.settings.keepScreenOn
-    DisposableEffect(view, keepOn) {
-        view.keepScreenOn = keepOn
-        onDispose { view.keepScreenOn = false }
-    }
+    ClockEffects(
+        running,
+        keepScreenOn = state.started && state.ending == null && state.settings.keepScreenOn,
+        onTick = { viewModel.onAction(PlayAction.Tick) },
+        onBackground = { viewModel.onAction(PlayAction.Background) },
+    )
     PlayScreen(state, viewModel::onAction, onBack, onSettings)
 }
 
@@ -133,21 +102,15 @@ fun PlayScreenRoute(onBack: () -> Unit, onAnalyse: (String) -> Unit, onSettings:
 fun PlayScreen(state: PlayUiState, onAction: (PlayAction) -> Unit, onBack: () -> Unit, onSettings: () -> Unit) {
     val builder = state.setup.builder
     when {
-        !state.started && builder != null -> {
-            val close = { onAction(PlayAction.ChangeSetup(state.setup.copy(builder = null))) }
-            BackHandler(onBack = close)
-            ScreenScaffold(stringResource(R.string.clock_custom), close) {
-                TimeControlBuilder(
-                    builder,
-                    { onAction(PlayAction.ChangeSetup(state.setup.copy(builder = it))) },
-                    { onAction(PlayAction.ChangeSetup(state.setup.copy(builder = null, control = builder.toControl()))) },
-                    onSave = null,
-                )
-            }
-        }
-        !state.started -> ScreenScaffold(stringResource(R.string.home_play), onBack) { Setup(state.setup, onAction) }
-        else -> ScreenScaffold(stringResource(R.string.home_play), onBack) {
-            Game(state, onAction, onSettings)
+        !state.started && builder != null -> TimeControlBuilderScreen(
+            builder,
+            onChange = { onAction(PlayAction.ChangeSetup(state.setup.copy(builder = it))) },
+            onClose = { onAction(PlayAction.ChangeSetup(state.setup.copy(builder = null))) },
+            onUse = { onAction(PlayAction.ChangeSetup(state.setup.copy(builder = null, control = it))) },
+        )
+        !state.started -> ScreenScaffold(stringResource(R.string.home_play), onBack) { Setup(state.setup, onAction, Modifier.weight(1f)) }
+        else -> ScreenScaffold(stringResource(R.string.home_play), onBack, actions = { QuickSettingsButton(onSettings) }) {
+            Game(state, onAction)
             Dialog(state, onAction)
         }
     }
@@ -162,13 +125,13 @@ private fun OrientationMode.label(): Int = when (this) {
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun Setup(setup: SetupState, onAction: (PlayAction) -> Unit) {
+private fun Setup(setup: SetupState, onAction: (PlayAction) -> Unit, modifier: Modifier) {
     var white by rememberSaveable { mutableStateOf("") }
     var black by rememberSaveable { mutableStateOf("") }
     val defaultWhite = stringResource(R.string.play_white)
     val defaultBlack = stringResource(R.string.play_black)
     val change = { changed: SetupState -> onAction(PlayAction.ChangeSetup(changed)) }
-    Column(Modifier.verticalScroll(rememberScrollState()).padding(bottom = Spacing.l)) {
+    Column(modifier.verticalScroll(rememberScrollState()).padding(bottom = Spacing.l)) {
         if (setup.invalidFen) {
             Text(stringResource(R.string.play_invalid_fen), Modifier.padding(Spacing.m), ChessAssetsTheme.colors.warning)
         }
@@ -180,45 +143,35 @@ private fun Setup(setup: SetupState, onAction: (PlayAction) -> Unit) {
                 FilterChip(setup.orientation == mode, { change(setup.copy(orientation = mode)) }, { Text(stringResource(mode.label())) })
             }
         }
-        SectionHeader(stringResource(R.string.play_clock))
-        FlowRow(Modifier.padding(horizontal = Spacing.m), Arrangement.spacedBy(Spacing.xs)) {
-            FilterChip(setup.control == null, { change(setup.copy(control = null)) }, { Text(stringResource(R.string.play_no_clock)) })
-            setup.saved.forEach { entry ->
-                FilterChip(setup.control == entry.control, { change(setup.copy(control = entry.control)) }, { Text(entry.control.name) })
-            }
-            FilterChip(
-                selected = false,
-                onClick = { change(setup.copy(builder = setup.control?.let { BuilderState.from(it) } ?: BuilderState())) },
-                label = { Text(stringResource(R.string.clock_custom)) },
-            )
-        }
-        PresetChips(setup.control) { change(setup.copy(control = it)) }
-        setup.control?.let {
-            Text(stringResource(R.string.play_selected_clock, it.name), Modifier.padding(Spacing.m), style = ChessAssetsType.titleM)
-        }
-        PrimaryButton(
-            stringResource(R.string.play_start),
-            { onAction(PlayAction.Start(white.trim().ifEmpty { defaultWhite }, black.trim().ifEmpty { defaultBlack })) },
-            Modifier.fillMaxWidth().padding(Spacing.m),
+        GameClockPicker(
+            setup.control,
+            setup.saved,
+            onSelect = { change(setup.copy(control = it)) },
+            onCustom = { change(setup.copy(builder = setup.control?.let(BuilderState::from) ?: BuilderState())) },
         )
     }
+    // Outside the scrolling part, so that it is always in sight.
+    PrimaryButton(
+        stringResource(R.string.play_start),
+        { onAction(PlayAction.Start(white.trim().ifEmpty { defaultWhite }, black.trim().ifEmpty { defaultBlack })) },
+        Modifier.fillMaxWidth().padding(Spacing.m),
+    )
 }
 
 private const val MAX_NAME = 60
 
 @Composable
 private fun NameField(value: String, label: Int, onChange: (String) -> Unit) {
-    OutlinedTextField(
-        value = value,
-        onValueChange = { onChange(it.take(MAX_NAME)) },
-        label = { Text(stringResource(label)) },
-        singleLine = true,
-        modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.m, vertical = Spacing.xxs),
+    InputField(
+        value,
+        { onChange(it.take(MAX_NAME)) },
+        stringResource(label),
+        Modifier.padding(horizontal = Spacing.m, vertical = Spacing.xxs),
     )
 }
 
 @Composable
-private fun Game(state: PlayUiState, onAction: (PlayAction) -> Unit, onSettings: () -> Unit) {
+private fun Game(state: PlayUiState, onAction: (PlayAction) -> Unit) {
     val appearance = BoardAppearance.from(state.settings)
     val table = state.orientation == OrientationMode.TABLE
     val bottom = state.board.orientation
@@ -231,7 +184,7 @@ private fun Game(state: PlayUiState, onAction: (PlayAction) -> Unit, onSettings:
     val topArea: @Composable () -> Unit = {
         // In table mode the far player gets a bar and buttons of their own, turned towards them.
         Column(if (table) Modifier.rotate(180f) else Modifier) {
-            if (table && state.ending == null) Actions(state, top, onAction, null)
+            if (table && state.ending == null) Actions(state, top, onAction, near = false)
             PlayerBar(state, top)
         }
     }
@@ -245,7 +198,7 @@ private fun Game(state: PlayUiState, onAction: (PlayAction) -> Unit, onSettings:
         }
         val ending = state.ending
         if (ending == null) {
-            Actions(state, if (table) bottom else state.position.sideToMove, onAction, onSettings)
+            Actions(state, if (table) bottom else state.position.sideToMove, onAction, near = true)
         } else {
             EndPanel(ending, onAction)
         }
@@ -272,55 +225,12 @@ private fun Game(state: PlayUiState, onAction: (PlayAction) -> Unit, onSettings:
 }
 
 @Composable
-private fun PlayerBar(state: PlayUiState, side: Side) {
-    val balance = MaterialBalance.of(state.position)
-    val set = PieceSets.byId(state.settings.board.pieceSetId)
-    Row(
-        Modifier.fillMaxWidth().heightIn(min = 48.dp).padding(horizontal = Spacing.m),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Column(Modifier.weight(1f)) {
-            val name = if (side == Side.WHITE) state.white else state.black
-            Text(name, style = ChessAssetsType.titleM, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                balance.captured(side).forEach { type ->
-                    val piece = Piece(side.opposite, type)
-                    Image(painterResource(set.drawable(piece)), pieceName(piece), Modifier.size(16.dp))
-                }
-                val advantage = balance.advantage(side)
-                if (advantage > 0) Text("+$advantage", Modifier.padding(start = Spacing.xxs), style = ChessAssetsType.bodyS)
-            }
-        }
-        state.clock?.let { clock ->
-            val active = clock.active == side && state.ending == null
-            val low = clock.isLowTime(side, state.settings.clock.lowTimeThresholdMs.milliseconds)
-            val colors = ChessAssetsTheme.colors
-            val text = formatClock(clock[side].remaining, clock.showsTenths(side, state.settings.clock.tenthsThresholdMs.milliseconds))
-            val description = stringResource(
-                R.string.clock_half,
-                stringResource(if (side == Side.WHITE) R.string.play_white else R.string.play_black),
-                text,
-            )
-            Surface(
-                color = when {
-                    clock.flagged == side -> colors.danger
-                    active && low -> colors.warning
-                    active -> colors.accent
-                    else -> colors.surfaceRaised
-                },
-                contentColor = if (clock.flagged == side || active) colors.onAccent else colors.text,
-                shape = androidx.compose.material3.MaterialTheme.shapes.small,
-                modifier = Modifier.semantics(mergeDescendants = true) { contentDescription = description },
-            ) {
-                Text(text, Modifier.padding(horizontal = Spacing.s, vertical = Spacing.xxs), style = ChessAssetsType.titleL)
-            }
-        }
-    }
-}
+private fun PlayerBar(state: PlayUiState, side: Side) =
+    PlayerBar(if (side == Side.WHITE) state.white else state.black, side, state.position, state.clock, over = state.ending != null)
 
-/** [by] is the player these buttons act for. [onSettings] is null on the far side of table mode. */
+/** [by] is the player these buttons act for. [near] is false on the far side of table mode, which has no orientation menu. */
 @Composable
-private fun Actions(state: PlayUiState, by: Side, onAction: (PlayAction) -> Unit, onSettings: (() -> Unit)?) {
+private fun Actions(state: PlayUiState, by: Side, onAction: (PlayAction) -> Unit, near: Boolean) {
     var menu by remember { mutableStateOf(false) }
     Row(Modifier.fillMaxWidth(), Arrangement.SpaceEvenly, Alignment.CenterVertically) {
         IconButton({ onAction(PlayAction.Takeback(by)) }, enabled = state.plies > 0) {
@@ -341,7 +251,7 @@ private fun Actions(state: PlayUiState, by: Side, onAction: (PlayAction) -> Unit
                 }
             }
         }
-        if (onSettings != null) {
+        if (near) {
             Box {
                 IconButton({ menu = true }) { Icon(Icons.Rounded.ScreenRotation, stringResource(R.string.play_orientation)) }
                 DropdownMenu(menu, { menu = false }) {
@@ -353,39 +263,17 @@ private fun Actions(state: PlayUiState, by: Side, onAction: (PlayAction) -> Unit
                     }
                 }
             }
-            IconButton(onSettings) { Icon(Icons.Rounded.Settings, stringResource(R.string.home_settings)) }
         }
-    }
-}
-
-private fun Ending.reason(): Int = when (win) {
-    WinReason.CHECKMATE -> R.string.play_reason_checkmate
-    WinReason.RESIGNATION -> R.string.play_reason_resignation
-    WinReason.TIMEOUT -> R.string.play_reason_timeout
-    WinReason.FORFEIT -> R.string.play_reason_forfeit
-    null -> when (draw) {
-        DrawReason.STALEMATE -> R.string.play_reason_stalemate
-        DrawReason.INSUFFICIENT_MATERIAL -> R.string.play_reason_material
-        DrawReason.THREEFOLD -> R.string.play_reason_threefold
-        DrawReason.FIVEFOLD -> R.string.play_reason_fivefold
-        DrawReason.FIFTY_MOVES -> R.string.play_reason_fifty
-        DrawReason.SEVENTY_FIVE_MOVES -> R.string.play_reason_seventy_five
-        DrawReason.AGREEMENT, null -> R.string.play_reason_agreement
     }
 }
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun EndPanel(ending: Ending, onAction: (PlayAction) -> Unit) {
-    val result = when (ending.winner) {
-        Side.WHITE -> R.string.play_white_wins
-        Side.BLACK -> R.string.play_black_wins
-        null -> R.string.play_draw
-    }
+private fun EndPanel(ending: GameOutcome, onAction: (PlayAction) -> Unit) {
     Column(Modifier.fillMaxWidth().padding(Spacing.xs), horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(stringResource(result), style = ChessAssetsType.titleM)
-        Text(stringResource(ending.reason()), color = ChessAssetsTheme.colors.textMuted)
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+        Text(stringResource(ending.title), style = ChessAssetsType.titleM)
+        Text(stringResource(ending.reasonText), color = ChessAssetsTheme.colors.textMuted)
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.xs), verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
             PrimaryButton(stringResource(R.string.play_analyse), { onAction(PlayAction.Analyse) })
             SecondaryButton(stringResource(R.string.play_rematch), { onAction(PlayAction.Rematch) })
             SecondaryButton(stringResource(R.string.play_share), { onAction(PlayAction.Share) })

@@ -5,7 +5,6 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import io.github.nyavotiana23.chessassets.core.chess.BotPlayer
-import io.github.nyavotiana23.chessassets.core.chess.ChessEngine
 import io.github.nyavotiana23.chessassets.core.chess.DrawReason
 import io.github.nyavotiana23.chessassets.core.chess.EngineError
 import io.github.nyavotiana23.chessassets.core.chess.FenResult
@@ -16,7 +15,6 @@ import io.github.nyavotiana23.chessassets.core.chess.GameTree
 import io.github.nyavotiana23.chessassets.core.chess.Move
 import io.github.nyavotiana23.chessassets.core.chess.Pgn
 import io.github.nyavotiana23.chessassets.core.chess.PgnGame
-import io.github.nyavotiana23.chessassets.core.chess.PieceType
 import io.github.nyavotiana23.chessassets.core.chess.Position
 import io.github.nyavotiana23.chessassets.core.chess.Rules
 import io.github.nyavotiana23.chessassets.core.chess.SavedGame
@@ -24,20 +22,21 @@ import io.github.nyavotiana23.chessassets.core.chess.SearchLimit
 import io.github.nyavotiana23.chessassets.core.chess.WinReason
 import io.github.nyavotiana23.chessassets.core.clock.ChessClock
 import io.github.nyavotiana23.chessassets.core.clock.ClockState
+import io.github.nyavotiana23.chessassets.core.clock.SavedTimeControl
 import io.github.nyavotiana23.chessassets.core.clock.TimeControl
 import io.github.nyavotiana23.chessassets.core.clock.TimeControlMode
-import io.github.nyavotiana23.chessassets.core.clock.TimeControlPresets
 import io.github.nyavotiana23.chessassets.core.clock.TimeControlRepository
 import io.github.nyavotiana23.chessassets.core.clock.TimeSource
 import io.github.nyavotiana23.chessassets.core.model.AppSettings
 import io.github.nyavotiana23.chessassets.core.model.GameId
-import io.github.nyavotiana23.chessassets.core.model.GameResult
 import io.github.nyavotiana23.chessassets.core.model.SettingsRepository
 import io.github.nyavotiana23.chessassets.core.model.Side
-import io.github.nyavotiana23.chessassets.feature.analysis.engineOptions
 import io.github.nyavotiana23.chessassets.feature.analysis.pgnDate
+import io.github.nyavotiana23.chessassets.feature.clock.BuilderState
 import io.github.nyavotiana23.chessassets.ui.board.BoardController
 import io.github.nyavotiana23.chessassets.ui.board.BoardIntent
+import io.github.nyavotiana23.chessassets.ui.board.FeedbackEvent
+import io.github.nyavotiana23.chessassets.ui.board.moveEvent
 import java.util.UUID
 import javax.inject.Inject
 import kotlin.random.Random
@@ -54,6 +53,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
 /** The clock ignores presses closer than 150 ms, so an instant reply or a premove waits a little. */
@@ -61,9 +61,17 @@ private val MIN_REPLY = 250.milliseconds
 
 enum class ColorChoice { WHITE, BLACK, RANDOM }
 
+data class BotSetup(
+    val color: ColorChoice = ColorChoice.WHITE,
+    val control: TimeControl? = null,
+    /** Not null while a custom time control is being built. */
+    val builder: BuilderState? = null,
+    val saved: List<SavedTimeControl> = emptyList(),
+)
+
 data class BotUiState(
     val started: Boolean = false,
-    val controls: List<TimeControl> = TimeControlPresets.all.map { it.control },
+    val setup: BotSetup = BotSetup(),
     val userSide: Side = Side.WHITE,
     val flipped: Boolean = false,
     val thinking: Boolean = false,
@@ -77,10 +85,17 @@ data class BotUiState(
     val createdAt: Long = 0,
 ) {
     val orientation: Side get() = if (flipped) userSide.opposite else userSide
+
+    /** The clock was stopped, by the user or because the app was left; nobody can move. */
+    val paused: Boolean get() = outcome == null && clock?.paused == true
+
+    /** The game is on: moves, premoves, takebacks and draw offers are possible. */
+    val playable: Boolean get() = started && outcome == null && !paused
 }
 
 sealed interface BotAction {
-    data class Start(val color: ColorChoice, val control: TimeControl?, val playerName: String) : BotAction
+    data class ChangeSetup(val setup: BotSetup) : BotAction
+    data class Start(val playerName: String) : BotAction
 
     data class Board(val intent: BoardIntent) : BotAction
 
@@ -104,15 +119,33 @@ sealed interface BotAction {
 
     data object Tick : BotAction
 
-    /** The screen is going to the background. */
-    data object SaveClock : BotAction
+    data object PauseResume : BotAction
+
+    /** The app is left: the clock stops, and stays paused when the user comes back (PRD F1.15). */
+    data object Background : BotAction
 
     data object DismissEnd : BotAction
 }
 
 sealed interface BotEffect {
     data object DrawDeclined : BotEffect
+    data class Feedback(val event: FeedbackEvent) : BotEffect
 }
+
+/** What survives process death. */
+@Serializable
+private data class BotSave(
+    val pgn: String,
+    val userSide: Side,
+    val playerName: String,
+    val gameId: String,
+    val createdAt: Long,
+    val control: TimeControl? = null,
+    val clock: ClockState? = null,
+    val outcome: GameOutcome? = null,
+)
+
+private const val SAVE_KEY = "game"
 
 /** True once the user has a move to take back. */
 fun BoardController.userHasMoved(userSide: Side): Boolean = tree.pathTo(currentId).dropLast(1).any { it.position.sideToMove == userSide }
@@ -120,7 +153,6 @@ fun BoardController.userHasMoved(userSide: Side): Boolean = tree.pathTo(currentI
 @HiltViewModel
 class BotViewModel @Inject constructor(
     private val bot: BotPlayer,
-    private val engine: ChessEngine,
     private val games: GameRepository,
     private val settings: SettingsRepository,
     timeControls: TimeControlRepository,
@@ -135,7 +167,7 @@ class BotViewModel @Inject constructor(
 
     val board = BoardController()
 
-    private val startPosition: Position =
+    private var startPosition: Position =
         saved.get<String>("fen")?.let { (Rules.fromFen(it) as? FenResult.Ok)?.position } ?: Position.START
     private var control: TimeControl? = null
     private var clock: ChessClock? = null
@@ -147,24 +179,25 @@ class BotViewModel @Inject constructor(
 
     init {
         viewModelScope.launch {
-            timeControls.observe().collect { saved ->
-                mutableState.update { it.copy(controls = TimeControlPresets.all.map { p -> p.control } + saved.map { s -> s.control }) }
-            }
+            timeControls.observe().collect { list -> mutableState.update { it.copy(setup = it.setup.copy(saved = list)) } }
         }
         viewModelScope.launch {
             appSettings = settings.settings.first()
-            if (saved.get<Boolean>("started") == true) restore()
+            val save = saved.get<String>(SAVE_KEY)?.let { Json.decodeFromString<BotSave>(it) } ?: storedGame()
+            if (save != null) restore(save)
+            settings.settings.collect {
+                appSettings = it
+                applySettings()
+            }
         }
     }
 
     fun onAction(action: BotAction) {
         when (action) {
-            is BotAction.Start -> viewModelScope.launch {
-                appSettings = settings.settings.first()
-                start(action.color, action.control, action.playerName)
-            }
+            is BotAction.ChangeSetup -> mutableState.update { it.copy(setup = action.setup) }
+            is BotAction.Start -> start(current.setup.color, current.setup.control, action.playerName)
             is BotAction.Board -> onBoard(action.intent)
-            BotAction.Confirm -> if (current.outcome == null && !tick()) board.confirm()?.let { userMoved() }
+            BotAction.Confirm -> if (current.playable && !tick()) board.confirm()?.let { userMoved() }
             BotAction.Cancel -> board.cancel()
             BotAction.Takeback -> takeback()
             BotAction.Resign -> if (current.outcome == null) end(GameOutcome.Win(current.userSide.opposite, WinReason.RESIGNATION))
@@ -177,7 +210,8 @@ class BotViewModel @Inject constructor(
                 start(color, control, current.playerName)
             }
             BotAction.Tick -> tick()
-            BotAction.SaveClock -> saveClock()
+            BotAction.PauseResume -> if (current.paused) resume() else pause()
+            BotAction.Background -> pause()
             BotAction.DismissEnd -> mutableState.update { it.copy(showEnd = false) }
         }
     }
@@ -193,11 +227,10 @@ class BotViewModel @Inject constructor(
         clock = timeControl?.let { ChessClock(it, time).apply { start(startPosition.sideToMove) } }
         val createdAt = System.currentTimeMillis()
         board.load(GameTree.start(startPosition))
-        applySettings(side)
         mutableState.update {
             BotUiState(
                 started = true,
-                controls = it.controls,
+                setup = it.setup,
                 userSide = side,
                 clock = clock?.state?.value,
                 playerName = playerName,
@@ -205,18 +238,20 @@ class BotViewModel @Inject constructor(
                 createdAt = createdAt,
             )
         }
+        applySettings()
+        send(FeedbackEvent.GAME_START)
         persist()
         // A start position may already be finished.
         if (!checkEnd()) maybeBotMove()
     }
 
-    private fun applySettings(userSide: Side) {
+    private fun applySettings() {
         board.confirmMoves = appSettings.gameplay.moveConfirmation
-        board.premoveSide = userSide.takeIf { appSettings.gameplay.premoves }
+        board.premoveSide = current.userSide.takeIf { appSettings.gameplay.premoves }
     }
 
     private fun onBoard(intent: BoardIntent) {
-        if (!current.started || current.outcome != null || current.offeringDraw) return
+        if (!current.playable || current.offeringDraw) return
         // Out of turn the board only takes premoves.
         if (!userTurn && board.premoveSide == null) return
         if (tick()) return
@@ -228,8 +263,10 @@ class BotViewModel @Inject constructor(
         if (!afterMove()) maybeBotMove()
     }
 
-    /** Publishes and saves the new position; true when it ends the game. */
+    /** Publishes and saves the move just played; true when it ends the game. */
     private fun afterMove(): Boolean {
+        val node = board.node
+        send(moveEvent(board.tree.node(requireNotNull(node.parent)).position, requireNotNull(node.move), node.position))
         mutableState.update { it.copy(clock = clock?.state?.value) }
         if (checkEnd()) return true
         persist()
@@ -243,7 +280,7 @@ class BotViewModel @Inject constructor(
     }
 
     private fun maybeBotMove() {
-        if (!current.started || current.outcome != null || userTurn) return
+        if (!current.playable || userTurn) return
         botJob?.cancel()
         mutableState.update { it.copy(thinking = true, engineError = false) }
         botJob = viewModelScope.launch {
@@ -268,7 +305,6 @@ class BotViewModel @Inject constructor(
 
     private suspend fun searchMove(): Move = coroutineScope {
         val minimum = async { delay(MIN_REPLY) }
-        engine.configure(appSettings.engine.engineOptions())
         bot.chooseMove(startPosition.fen, board.uciMoves, searchLimit()).also { minimum.await() }
     }
 
@@ -297,24 +333,36 @@ class BotViewModel @Inject constructor(
     private fun tick(): Boolean {
         val running = clock ?: return false
         if (current.outcome != null) return true
+        val before = running.state.value
         val now = running.refresh()
         mutableState.update { it.copy(clock = now) }
+        val threshold = appSettings.clock.lowTimeThresholdMs.milliseconds
+        val side = current.userSide
+        if (now.running && !before.isLowTime(side, threshold) && now.isLowTime(side, threshold)) send(FeedbackEvent.LOW_TIME)
         val flagged = now.flagged ?: return false
-        // ponytail: a lone king cannot win on time; other cannot-mate cases are not detected.
-        val canWin = board.position.pieces().values.any { it.side != flagged && it.type != PieceType.KING }
-        end(
-            if (canWin) {
-                GameOutcome.Win(flagged.opposite, WinReason.TIMEOUT)
-            } else {
-                GameOutcome.Draw(DrawReason.INSUFFICIENT_MATERIAL)
-            },
-        )
+        send(FeedbackEvent.FLAG)
+        end(Rules.timeout(board.position, flagged))
         return true
+    }
+
+    private fun pause() {
+        if (clock == null || tick()) return
+        // The engine must not use the pause to think; its search starts again with the clock.
+        botJob?.cancel()
+        clock?.pause()
+        mutableState.update { it.copy(clock = clock?.state?.value, thinking = false, offeringDraw = false) }
+        persist()
+    }
+
+    private fun resume() {
+        clock?.resume()
+        mutableState.update { it.copy(clock = clock?.state?.value) }
+        maybeBotMove()
     }
 
     private fun takeback() {
         val side = current.userSide
-        if (current.outcome != null || !board.userHasMoved(side) || tick()) return
+        if (!current.playable || !board.userHasMoved(side) || tick()) return
         botJob?.cancel()
         val botToMove = !userTurn
         board.takeback(if (botToMove) 1 else 2)
@@ -332,12 +380,11 @@ class BotViewModel @Inject constructor(
     }
 
     private fun offerDraw() {
-        if (current.outcome != null || !userTurn || current.offeringDraw) return
+        if (!current.playable || !userTurn || current.offeringDraw) return
         board.cancel()
         mutableState.update { it.copy(offeringDraw = true) }
         botJob = viewModelScope.launch {
             val accepted = try {
-                engine.configure(appSettings.engine.engineOptions())
                 bot.acceptsDraw(startPosition.fen, board.uciMoves, current.userSide.opposite)
             } catch (_: EngineError) {
                 false
@@ -361,7 +408,12 @@ class BotViewModel @Inject constructor(
             it.copy(outcome = outcome, showEnd = true, thinking = false, offeringDraw = false, clock = clock?.state?.value)
         }
         botJob?.cancel()
+        send(FeedbackEvent.GAME_END)
         persist()
+    }
+
+    private fun send(event: FeedbackEvent) {
+        effectChannel.trySend(BotEffect.Feedback(event))
     }
 
     private fun game(): PgnGame = current.toPgnGame(board.tree, current.createdAt)
@@ -372,15 +424,17 @@ class BotViewModel @Inject constructor(
         if (!state.started) return
         val game = game()
         val pgn = Pgn.write(game)
-        saved["started"] = true
-        saved["pgn"] = pgn
-        saved["userSide"] = state.userSide.name
-        saved["playerName"] = state.playerName
-        saved["gameId"] = state.gameId
-        saved["createdAt"] = state.createdAt
-        saved["control"] = control?.let { Json.encodeToString(TimeControl.serializer(), it) }
-        saved["outcome"] = state.outcome?.encode()
-        saveClock()
+        val save = BotSave(
+            pgn = pgn,
+            userSide = state.userSide,
+            playerName = state.playerName,
+            gameId = state.gameId,
+            createdAt = state.createdAt,
+            control = control,
+            clock = clock?.refresh(),
+            outcome = state.outcome,
+        )
+        saved[SAVE_KEY] = Json.encodeToString(save)
         val id = GameId(state.gameId)
         val hasMoves = board.uciMoves.isNotEmpty()
         val entry = SavedGame(
@@ -395,31 +449,34 @@ class BotViewModel @Inject constructor(
         viewModelScope.launch { if (hasMoves) games.save(entry) else games.delete(id) }
     }
 
-    private fun saveClock() {
-        saved["clock"] = clock?.refresh()?.let { Json.encodeToString(ClockState.serializer(), it) }
+    /**
+     * The unfinished library game the screen was opened for (the "Continue" row of the home screen).
+     * ponytail: the library keeps no clock, so the game goes on without one.
+     */
+    private suspend fun storedGame(): BotSave? {
+        val game = saved.get<String>("gameId")?.let { games.get(GameId(it)) }?.takeIf { it.result == null } ?: return null
+        val side = if (game.white == BOT_NAME) Side.BLACK else Side.WHITE
+        return BotSave(game.pgn, side, if (side == Side.WHITE) game.white else game.black, game.id.value, game.createdAt)
     }
 
-    private fun restore() {
-        val game = Pgn.parseAll(saved.get<String>("pgn").orEmpty()).firstOrNull() ?: return
-        val side = Side.valueOf(saved.get<String>("userSide") ?: return)
-        control = saved.get<String>("control")?.let { Json.decodeFromString(TimeControl.serializer(), it) }
-        val clockState = saved.get<String>("clock")?.let { Json.decodeFromString(ClockState.serializer(), it) }
-        clock = control?.let { ChessClock(it, time, clockState) }
-        val outcome = saved.get<String>("outcome")?.let(::decodeOutcome)
-        if (outcome == null) clock?.resume()
+    private fun restore(save: BotSave) {
+        val game = Pgn.parseAll(save.pgn).firstOrNull() ?: return
+        startPosition = game.tree.root.position
+        control = save.control
+        clock = control?.let { ChessClock(it, time, save.clock) }
         board.load(game.tree, game.tree.mainLine().last().id)
-        applySettings(side)
         mutableState.update {
             it.copy(
                 started = true,
-                userSide = side,
-                playerName = saved["playerName"] ?: "",
-                gameId = saved["gameId"] ?: UUID.randomUUID().toString(),
-                createdAt = saved["createdAt"] ?: 0L,
-                outcome = outcome,
+                userSide = save.userSide,
+                playerName = save.playerName,
+                gameId = save.gameId,
+                createdAt = save.createdAt,
+                outcome = save.outcome,
                 clock = clock?.state?.value,
             )
         }
+        applySettings()
         maybeBotMove()
     }
 
@@ -432,24 +489,8 @@ private fun BotUiState.toPgnGame(tree: GameTree, createdAt: Long): PgnGame {
     val white = if (userSide == Side.WHITE) playerName else BotViewModel.BOT_NAME
     val black = if (userSide == Side.BLACK) playerName else BotViewModel.BOT_NAME
     val tags = mapOf("Event" to "Bot game", "Date" to pgnDate(createdAt), "White" to white, "Black" to black)
-    return PgnGame(tags, tree, outcome?.result())
+    return PgnGame(tags, tree, outcome?.result)
 }
 
 /** The finished game as shared text. */
 internal fun BotUiState.pgn(tree: GameTree): String = Pgn.write(toPgnGame(tree, createdAt))
-
-private fun GameOutcome.result(): GameResult = when (this) {
-    is GameOutcome.Win -> if (winner == Side.WHITE) GameResult.WHITE_WINS else GameResult.BLACK_WINS
-    is GameOutcome.Draw -> GameResult.DRAW
-}
-
-private fun GameOutcome.encode(): String = when (this) {
-    is GameOutcome.Win -> "${winner.name}:${reason.name}"
-    is GameOutcome.Draw -> reason.name
-}
-
-private fun decodeOutcome(text: String): GameOutcome = if (':' in text) {
-    GameOutcome.Win(Side.valueOf(text.substringBefore(':')), WinReason.valueOf(text.substringAfter(':')))
-} else {
-    GameOutcome.Draw(DrawReason.valueOf(text))
-}

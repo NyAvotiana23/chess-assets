@@ -109,7 +109,7 @@ sealed interface ClockAction {
 sealed interface ClockEffect {
     data class Feedback(val event: FeedbackEvent) : ClockEffect
 
-    data class Message(@StringRes val text: Int) : ClockEffect
+    data class Message(@param:StringRes val text: Int) : ClockEffect
 
     data object Close : ClockEffect
 }

@@ -6,14 +6,13 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import io.github.nyavotiana23.chessassets.core.chess.DrawReason
 import io.github.nyavotiana23.chessassets.core.chess.FenResult
+import io.github.nyavotiana23.chessassets.core.chess.GameOutcome
 import io.github.nyavotiana23.chessassets.core.chess.GameRepository
 import io.github.nyavotiana23.chessassets.core.chess.GameSource
 import io.github.nyavotiana23.chessassets.core.chess.GameTree
 import io.github.nyavotiana23.chessassets.core.chess.Move
 import io.github.nyavotiana23.chessassets.core.chess.Pgn
 import io.github.nyavotiana23.chessassets.core.chess.PgnGame
-import io.github.nyavotiana23.chessassets.core.chess.Piece
-import io.github.nyavotiana23.chessassets.core.chess.PieceType
 import io.github.nyavotiana23.chessassets.core.chess.Position
 import io.github.nyavotiana23.chessassets.core.chess.Rules
 import io.github.nyavotiana23.chessassets.core.chess.SavedGame
@@ -84,6 +83,7 @@ class PlayViewModel @Inject constructor(
         val save = savedStateHandle.get<String>(SAVE_KEY)?.let { runCatching { Json.decodeFromString<PlaySave>(it) }.getOrNull() }
         if (save != null) restore(save)
         viewModelScope.launch {
+            if (save == null) storedGame()?.let(::restore)
             // The default orientation of the setup screen.
             val defaults = settingsRepository.settings.first().gameplay.orientation
             if (!state.value.started) mutableState.update { it.copy(setup = it.setup.copy(orientation = defaults)) }
@@ -123,7 +123,7 @@ class PlayViewModel @Inject constructor(
             }
             is PlayAction.Resign -> ask(PlayDialog.Resign(action.by))
             is PlayAction.OfferDraw -> ask(PlayDialog.DrawOffer(action.by))
-            PlayAction.ClaimDraw -> now.claim?.let { if (now.ending == null) end(Ending(draw = it)) }
+            PlayAction.ClaimDraw -> now.claim?.let { if (now.ending == null) end(GameOutcome.Draw(it)) }
             PlayAction.Accept -> accept()
             PlayAction.Dismiss -> mutableState.update { it.copy(dialog = null) }
             PlayAction.Tick -> tick()
@@ -179,7 +179,7 @@ class PlayViewModel @Inject constructor(
         send(FeedbackEvent.GAME_START)
         val immediate = Rules.outcome(controller.history)
         if (immediate != null) {
-            end(Ending.of(immediate))
+            end(immediate)
         } else {
             publish()
             persist()
@@ -188,6 +188,16 @@ class PlayViewModel @Inject constructor(
 
     private fun newController(tree: GameTree) = BoardController(tree).also {
         it.confirmMoves = state.value.settings.gameplay.moveConfirmation
+    }
+
+    /**
+     * The unfinished library game the screen was opened for (the "Continue" row of the home screen).
+     * ponytail: the library keeps no clock, so the game goes on without one.
+     */
+    private suspend fun storedGame(): PlaySave? {
+        val game = savedStateHandle.get<String>("gameId")?.let { games.get(GameId(it)) }?.takeIf { it.result == null } ?: return null
+        val orientation = settingsRepository.settings.first().gameplay.orientation
+        return PlaySave(game.pgn, game.white, game.black, orientation, bottomFor(orientation), game.id.value, game.createdAt)
     }
 
     private fun restore(save: PlaySave) {
@@ -233,7 +243,7 @@ class PlayViewModel @Inject constructor(
         send(moveEvent(before, move, controller.position))
         val outcome = Rules.outcome(controller.history)
         if (outcome != null) {
-            end(Ending.of(outcome))
+            end(outcome)
         } else {
             publish()
             persist()
@@ -250,23 +260,11 @@ class PlayViewModel @Inject constructor(
         val side = after.active
         if (flagged != null) {
             send(FeedbackEvent.FLAG)
-            end(timeout(flagged))
+            end(Rules.timeout(controller.position, flagged))
         } else if (side != null && after.running) {
             val threshold = state.value.settings.clock.lowTimeThresholdMs.milliseconds
             if (!before.isLowTime(side, threshold) && after.isLowTime(side, threshold)) send(FeedbackEvent.LOW_TIME)
         }
-    }
-
-    /** FIDE 6.9: no win on time for a side that cannot mate. */
-    private fun timeout(flagged: Side): Ending {
-        val pieces = controller.position.pieces().values
-        fun of(side: Side) = pieces.filter { it.side == side && it.type != PieceType.KING }
-        val winner = flagged.opposite
-        val material = of(winner)
-        val minor = setOf(Piece(winner, PieceType.BISHOP), Piece(winner, PieceType.KNIGHT))
-        // ponytail: covers the bare king and the lone minor against a bare king; rarer dead material counts as a win.
-        val cannotMate = material.isEmpty() || (material.size == 1 && material.single() in minor && of(flagged).isEmpty())
-        return if (cannotMate) Ending(draw = DrawReason.INSUFFICIENT_MATERIAL) else Ending(winner = winner, win = WinReason.TIMEOUT)
     }
 
     private fun ask(dialog: PlayDialog) {
@@ -278,8 +276,8 @@ class PlayViewModel @Inject constructor(
         mutableState.update { it.copy(dialog = null) }
         if (state.value.ending != null) return
         when (dialog) {
-            is PlayDialog.Resign -> end(Ending(winner = dialog.by.opposite, win = WinReason.RESIGNATION))
-            is PlayDialog.DrawOffer -> end(Ending(draw = DrawReason.AGREEMENT))
+            is PlayDialog.Resign -> end(GameOutcome.Win(dialog.by.opposite, WinReason.RESIGNATION))
+            is PlayDialog.DrawOffer -> end(GameOutcome.Draw(DrawReason.AGREEMENT))
             is PlayDialog.Takeback -> takeback(dialog.by)
         }
     }
@@ -300,7 +298,7 @@ class PlayViewModel @Inject constructor(
         persist()
     }
 
-    private fun end(ending: Ending) {
+    private fun end(ending: GameOutcome) {
         chessClock?.pause()
         controller.cancel()
         mutableState.update { it.copy(ending = ending, dialog = null) }

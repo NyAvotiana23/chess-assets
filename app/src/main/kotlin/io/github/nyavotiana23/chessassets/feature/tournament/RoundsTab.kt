@@ -40,6 +40,7 @@ import io.github.nyavotiana23.chessassets.core.model.PlayerId
 import io.github.nyavotiana23.chessassets.core.model.Score
 import io.github.nyavotiana23.chessassets.core.model.Side
 import io.github.nyavotiana23.chessassets.core.tournament.Board
+import io.github.nyavotiana23.chessassets.core.tournament.GameSlot
 import io.github.nyavotiana23.chessassets.core.tournament.PairingEdit
 import io.github.nyavotiana23.chessassets.core.tournament.Round
 import io.github.nyavotiana23.chessassets.core.tournament.TournamentCommand
@@ -126,7 +127,7 @@ private fun Pairings(ui: DetailUiState, round: Round, onOpen: (Int) -> Unit, mod
                     Column(Modifier.weight(1f), Arrangement.spacedBy(Spacing.xxs)) {
                         PlayerLine(board.white, Side.WHITE)
                         PlayerLine(board.black, Side.BLACK)
-                        if (ui.awaitingHost(round.number, board.number)) {
+                        if (ui.awaitingHost(GameSlot(round.number, board.number))) {
                             Text(
                                 stringResource(R.string.t_awaiting_host),
                                 style = ChessAssetsType.label,
@@ -192,9 +193,7 @@ private fun RoundActions(state: TournamentState, busy: Boolean, onAction: (Detai
                 )
             }
             state.status == TournamentStatus.RUNNING -> {
-                if (open !=
-                    null
-                ) {
+                if (open != null) {
                     Text(
                         pluralStringResource(R.plurals.t_reason_finish, openBoards, open.number, openBoards),
                         style = ChessAssetsType.bodyS,
@@ -245,13 +244,13 @@ private fun BoardSheet(
             Text(stringResource(R.string.t_board, board.number), style = ChessAssetsType.titleM)
             Text("${state.players.getValue(board.white).titledName} – ${state.players.getValue(board.black).titledName}")
             ResultPicker({
-                onAction(DetailAction.RecordResult(round.number, board.number, it))
+                onAction(DetailAction.RecordResult(GameSlot(round.number, board.number), it))
                 onDismiss()
             })
             val full = Modifier.fillMaxWidth()
             if (!ui.readOnly && board.result != null && state.status != TournamentStatus.FINISHED) {
                 TextButton(stringResource(R.string.t_clear_result), {
-                    onAction(DetailAction.RecordResult(round.number, board.number, null))
+                    onAction(DetailAction.RecordResult(GameSlot(round.number, board.number), null))
                     onDismiss()
                 }, full)
             }

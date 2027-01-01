@@ -31,31 +31,18 @@ jobs:
         uses: ./.github/actions/build-stockfish
         with:
           targets: arm64-v8a x86_64
-      - name: bbpPairings source revision
-        id: bbp
-        run: echo "rev=$(git rev-parse HEAD:native/bbpPairings)" >> "$GITHUB_OUTPUT"
-      - name: Cache bbpPairings
-        id: bbp-cache
-        uses: actions/cache@v4
-        with:
-          path: |
-            pairing-native/src/main/jniLibs/arm64-v8a/libbbppairings.so
-            pairing-native/src/main/jniLibs/x86_64/libbbppairings.so
-          key: bbp-arm64-v8a-x86_64-${{ steps.bbp.outputs.rev }}-${{ hashFiles('scripts/build-native-bbp.sh') }}
       - name: Build bbpPairings (NDK)
-        if: steps.bbp-cache.outputs.cache-hit != 'true'
-        run: |
-          export ANDROID_NDK_HOME="$ANDROID_NDK_LATEST_HOME"
-          bash scripts/build-native-bbp.sh arm64-v8a
-          bash scripts/build-native-bbp.sh x86_64
+        uses: ./.github/actions/build-bbppairings
+        with:
+          targets: arm64-v8a x86_64
       - name: Build
         env:
           SIGNING_STORE_PASSWORD: ${{ secrets.SIGNING_STORE_PASSWORD }}
           SIGNING_KEY_ALIAS: ${{ secrets.SIGNING_KEY_ALIAS }}
           SIGNING_KEY_PASSWORD: ${{ secrets.SIGNING_KEY_PASSWORD }}
         run: |
-          ./gradlew bundleRelease
-          ./gradlew assembleRelease
+          ./gradlew bundleRelease "-PreleaseVersion=${GITHUB_REF_NAME#v}"
+          ./gradlew assembleRelease "-PreleaseVersion=${GITHUB_REF_NAME#v}"
       - name: Collect artifacts
         run: |
           mkdir dist
@@ -64,4 +51,12 @@ jobs:
       - name: Create the GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" dist/* --title "$GITHUB_REF_NAME" --generate-notes
+        run: |
+          # The GPL asks for the exact source of the binaries we ship.
+          cat > notes.md <<EOF
+          Source code of this release:
+          - Chess Assets: https://github.com/$GITHUB_REPOSITORY/tree/$GITHUB_SHA
+          - Stockfish: https://github.com/official-stockfish/Stockfish/tree/$(git rev-parse HEAD:native/stockfish)
+          - bbpPairings: https://github.com/BieremaBoyzProgramming/bbpPairings/tree/$(git rev-parse HEAD:native/bbpPairings)
+          EOF
+          gh release create "$GITHUB_REF_NAME" dist/* --title "$GITHUB_REF_NAME" --notes-file notes.md --generate-notes

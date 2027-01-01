@@ -88,4 +88,12 @@
     <string name="settings_notices">Third-party notices and piece set credits</string>
     <string name="settings_license">GPL-3.0 license</string>
     <string name="settings_font_license">Inter font license</string>
+    <string name="settings_quick">Quick settings</string>
+    <string name="settings_all">All settings</string>
+    <string name="settings_color_user_arrow">My arrows</string>
+    <string name="settings_review">Game review</string>
+    <string name="settings_review_hint">Loss of winning chances from which a move is marked.</string>
+    <string name="settings_inaccuracy">\?! Inaccuracy</string>
+    <string name="settings_mistake">\? Mistake</string>
+    <string name="settings_blunder">\?\? Blunder</string>
 </resources>

@@ -6,7 +6,7 @@
 | **Platform** | Android only (phones first, tablets supported) |
 | **Language** | Kotlin, Jetpack Compose |
 | **License** | GPL-3.0-or-later (required by the embedded Stockfish engine) |
-| **Status** | Specification — no code yet |
+| **Status** | Implemented, before beta |
 | **Last update** | 2026-12-30 |
 
 Related documents: [DESIGN.md](DESIGN.md) (visual and interaction design), [ARCHITECTURE.md](ARCHITECTURE.md) (technical design).
@@ -240,8 +240,8 @@ Static content written by us, FR and EN, based on the FIDE Laws of Chess (editio
 
 - F5.1 **Data**, bundled, offline:
   - Opening names and ECO codes from `lichess-org/chess-openings` (CC0), kept in their original names (no translation).
-  - Opening tree built by us from the Lichess open database (CC0): rated Rapid and Classical games where both players are rated 2200+, up to ply 40 (20 moves), keeping positions reached in at least ~30 games. Target size ≤ 50 MB.
-  - Position evaluations from the Lichess evaluation database (CC0) where available.
+  - Opening tree built by us from the Lichess open database (CC0), through its Lichess Elite Database subset: rated Rapid and Classical games where both players are rated 2200+, up to ply 40 (20 moves), keeping positions reached in at least ~30 games. Target size ≤ 50 MB.
+  - Position evaluations computed by us with Stockfish when the tree is built.
 - F5.2 **Browse**: by ECO family (A–E) and opening name, or by playing moves on the board from the start position.
 - F5.3 **Search** by name or ECO code (e.g. "Najdorf", "B90").
 - F5.4 For the current position show: opening name + ECO (deepest named position on the path), all continuation moves in the tree (the variations) sorted by number of games, each with game count, White / draw / Black percentages (bar), average rating and evaluation.
@@ -324,7 +324,7 @@ Global settings screen + quick settings sheet on every board screen. Changes pre
 | **Privacy** | No accounts, no analytics, no crash-reporting SDK, no ads, no internet calls. |
 | **Devices** | Android 8.0 (API 26) and newer. ABIs: arm64-v8a (devices), x86_64 (emulator / CI). armv7 may be added later. |
 | **Performance** | Cold start < 1.5 s on a mid-range phone. Board animations at 60 fps. First engine info line < 300 ms. Swiss pairing of 200 players < 2 s. Opening explorer move list < 100 ms. |
-| **Size** | Download per device ≤ 150 MB (Stockfish with embedded NNUE ≈ 70–110 MB, openings database ≤ 50 MB in an install-time asset pack). |
+| **Size** | Download per device ≤ 150 MB (Stockfish with embedded NNUE ≈ 70–110 MB, openings database ≤ 50 MB in the app assets). |
 | **Reliability** | No data loss on process death: every tournament change is persisted before the UI confirms it. |
 | **Responsive** | Phone portrait first; landscape and tablets use two-pane layouts (board + side panel). Clock full screen in both orientations. |
 | **Accessibility** | TalkBack labels (every square: "e4, white pawn"), touch targets ≥ 48 dp, WCAG AA contrast, system font scaling, no information carried by colour only. |
@@ -340,6 +340,7 @@ Global settings screen + quick settings sheet on every board screen. Changes pre
 | **Unit** | Rules, PGN/FEN, clock state machine, pairing systems (Berger tables, knockout bracket, TRF read/write), tiebreaks, tournament reducer, ViewModels | JVM, every push |
 | **Integration** | Room database, real Stockfish binary over UCI, real bbpPairings binary on reference TRF files, sync protocol over a fake transport, Hilt graph | JVM + emulator, every push / PR |
 | **Smoke** | End-to-end UI flows on an emulator: create tournament → 4 players → pair → results → standings; bot game; clock | Emulator, every PR |
+| **End to end** | Whole user journeys on an emulator: game → library → analysis, tournament from creation to final standings, manual, settings, backup and restore | Emulator, every PR |
 | **Container** | Every build and test runs inside one Docker image (JDK, Android SDK, NDK, emulator) so local runs and CI are identical | Local + CI |
 
 ### 7.2 CI/CD (GitHub Actions)
@@ -374,7 +375,7 @@ Global settings screen + quick settings sheet on every board screen. Changes pre
 | bbpPairings | Apache-2.0 | FIDE Dutch system, 2025 rules. |
 | chesslib (bhlangonijr) | Apache-2.0 | Move generation, SAN, FEN, PGN. |
 | lichess-org/chess-openings | CC0 | Opening names, ECO. |
-| Lichess open database and evaluation database | CC0 | Opening tree, evaluations. |
+| Lichess open database (Elite subset) | CC0 | Opening tree. |
 | Piece sets | cburnett, merida (GPLv2+), chessnut (Apache-2.0), fantasy, spatial, celtic (MIT), rhosgfx (CC0), kiwen-suwi, firi (CC BY 4.0, attribution), mpchess (GPLv3+), pixel (AGPLv3+ — evaluate) | Non-commercial sets (staunty, california, maestro…) and non-free sets (alpha, leipzig) are **excluded**. |
 | Board textures | Made by us or CC0 | Lichess board images (AGPL) are not used. |
 | Fonts | SIL OFL | See DESIGN.md. |
@@ -397,7 +398,7 @@ Global settings screen + quick settings sheet on every board screen. Changes pre
 | Risk | Mitigation |
 |---|---|
 | bbpPairings has no documented Android NDK build | Build it as a standalone executable with the NDK toolchain in the Docker image early in M3; fallback: port the Dutch rules to Kotlin with bbpPairings as the test oracle. |
-| APK size (Stockfish net + openings DB) | Per-ABI splits via AAB; openings DB in an install-time asset pack; prune the tree threshold if needed. |
+| APK size (Stockfish net + openings DB) | Per-ABI splits via AAB; openings DB in the app assets; prune the tree threshold if needed. |
 | Opening tree quality from 2200+ online games differs from "master theory" | Tune the rating / time-control filter and threshold in the builder; show game counts so users judge popularity. |
 | Nearby Connections reliability across brands | Automatic reconnection and resync from the last received update; manual "send snapshot again". |
 | Tiebreak edge cases (unplayed rounds) | Implement C.07 literally; golden tests from the C.07 worked examples. |

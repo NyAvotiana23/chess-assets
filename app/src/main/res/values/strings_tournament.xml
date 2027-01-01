@@ -303,6 +303,7 @@
     <string name="t_err_results">Round %1$d has results. Clear them before undoing the pairing.</string>
     <string name="t_err_edit">This change is not possible on a finished board. Clear its result first.</string>
     <string name="t_err_next_started">The next match has already started. Its results must be corrected first.</string>
+    <string name="t_err_open_matches">The bracket still has matches without a winner. Enter their results first.</string>
     <string name="t_err_generic">This action is not possible. Check the players and rounds, then try again.</string>
     <string name="t_forfeit_next">%1$s forfeited. Withdraw from the next round?</string>
     <string name="t_awaiting_host">awaiting host</string>
@@ -312,4 +313,7 @@
         <item quantity="one">%1$d result to approve</item>
         <item quantity="other">%1$d results to approve</item>
     </plurals>
+    <string name="t_corrected">Result corrected</string>
+    <string name="t_undo">Undo</string>
+    <string name="t_sync_rejected_ko">The host rejected the result of game %1$d in a match of round %2$d. Check it and send it again.</string>
 </resources>

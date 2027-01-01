@@ -347,6 +347,7 @@ class TournamentService(
     private fun Draft.finish() {
         requireStatus(TournamentStatus.RUNNING)
         requireRoundsComplete()
+        if (state.knockoutMatches.any { it.winner == null }) refuse("The bracket still has open matches")
         emit { seq, at -> TournamentEvent.TournamentFinished(seq, at) }
     }
 }

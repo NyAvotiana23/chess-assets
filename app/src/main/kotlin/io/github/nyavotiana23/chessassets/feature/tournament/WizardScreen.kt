@@ -18,8 +18,6 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.ArrowDownward
-import androidx.compose.material.icons.rounded.ArrowUpward
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.DragHandle
 import androidx.compose.material.icons.rounded.Info
@@ -30,7 +28,6 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
@@ -53,6 +50,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.nyavotiana23.chessassets.R
 import io.github.nyavotiana23.chessassets.core.clock.TimeControl
@@ -69,6 +67,7 @@ import io.github.nyavotiana23.chessassets.core.tournament.suggestedSwissRounds
 import io.github.nyavotiana23.chessassets.ui.designsystem.ChessAssetsTheme
 import io.github.nyavotiana23.chessassets.ui.designsystem.ChessAssetsType
 import io.github.nyavotiana23.chessassets.ui.designsystem.InfoSheet
+import io.github.nyavotiana23.chessassets.ui.designsystem.InputField
 import io.github.nyavotiana23.chessassets.ui.designsystem.PrimaryButton
 import io.github.nyavotiana23.chessassets.ui.designsystem.SecondaryButton
 import io.github.nyavotiana23.chessassets.ui.designsystem.SectionHeader
@@ -139,7 +138,7 @@ fun WizardScreen(
                 progress = { (step.ordinal + 1f) / WizardStep.entries.size },
                 modifier = Modifier.fillMaxWidth().padding(vertical = Spacing.xxs),
             )
-            SectionHeader(stringResource(step.title))
+            SectionHeader(stringResource(step.title), inset = 0.dp)
             val change = { config: TournamentConfig -> onAction(WizardAction.Update(config)) }
             if (step == WizardStep.TIEBREAKS) {
                 TiebreakStep(state.config, change, Modifier.weight(1f))
@@ -187,18 +186,7 @@ private fun LockedNote(locked: Boolean) {
 
 @Composable
 private fun TextInput(value: String, label: Int, onChange: (String) -> Unit) {
-    var text by rememberSaveable { mutableStateOf(value) }
-    OutlinedTextField(
-        value = text,
-        onValueChange = {
-            text = it
-            onChange(it)
-        },
-        label = { Text(stringResource(label)) },
-        singleLine = true,
-        keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words),
-        modifier = Modifier.fillMaxWidth(),
-    )
+    InputField(value, onChange, stringResource(label), keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words))
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -207,7 +195,7 @@ private fun DateInput(value: String?, label: Int, onChange: (String?) -> Unit) {
     var open by rememberSaveable { mutableStateOf(false) }
     Row(verticalAlignment = Alignment.CenterVertically) {
         SecondaryButton(
-            "${stringResource(label)}${value?.let { ": $it" }.orEmpty()}",
+            if (value == null) stringResource(label) else stringResource(R.string.label_value, stringResource(label), value),
             { open = true },
             Modifier.weight(1f),
         )
@@ -313,12 +301,12 @@ private fun TimeStep(state: WizardUiState, onChange: (TournamentConfig) -> Unit)
     }
     RadioRow(config.timeControlId == null, stringResource(R.string.t_time_none), { choose(null, null) }, !state.locked)
     if (state.savedControls.isNotEmpty()) {
-        SectionHeader(stringResource(R.string.t_time_saved))
+        SectionHeader(stringResource(R.string.t_time_saved), inset = 0.dp)
         state.savedControls.forEach {
             RadioRow(config.timeControlId == it.id, it.control.name, { choose(it.id, it.control) }, !state.locked)
         }
     }
-    SectionHeader(stringResource(R.string.t_time_presets))
+    SectionHeader(stringResource(R.string.t_time_presets), inset = 0.dp)
     TimeControlPresets.all.forEach {
         RadioRow(config.timeControlId == it.id, it.name, { choose(it.id, it.control) }, !state.locked)
     }
@@ -387,19 +375,9 @@ private fun TiebreakStep(config: TournamentConfig, onChange: (TournamentConfig) 
                 ReorderableItem(reorder, key = code) {
                     Column {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            IconButton({}, Modifier.draggableHandle()) {
-                                Icon(Icons.Rounded.DragHandle, stringResource(R.string.t_drag))
-                            }
+                            DragHandle(index, tiebreaks.lastIndex, { set(tiebreaks.moved(index, it)) }, Modifier.draggableHandle())
                             Text("${index + 1}. $name", Modifier.weight(1f), style = ChessAssetsType.body)
                             IconButton({ info = code }) { Icon(Icons.Rounded.Info, stringResource(R.string.t_info, name)) }
-                        }
-                        Row(Modifier.fillMaxWidth(), Arrangement.End) {
-                            IconButton({ set(tiebreaks.moved(index, index - 1)) }, enabled = index > 0) {
-                                Icon(Icons.Rounded.ArrowUpward, stringResource(R.string.t_move_up))
-                            }
-                            IconButton({ set(tiebreaks.moved(index, index + 1)) }, enabled = index < tiebreaks.lastIndex) {
-                                Icon(Icons.Rounded.ArrowDownward, stringResource(R.string.t_move_down))
-                            }
                             IconButton({ set(tiebreaks - code) }) {
                                 Icon(Icons.Rounded.Close, stringResource(R.string.t_remove))
                             }
@@ -451,7 +429,8 @@ private fun OptionsStep(state: WizardUiState, onChange: (TournamentConfig) -> Un
     val config = state.config
     val enabled = !state.locked
     LockedNote(state.locked)
-    ExpectedPlayers(config, state.locked, onChange)
+    // A Swiss asks for it on the rounds step.
+    if (!config.system.isSwiss) ExpectedPlayers(config, state.locked, onChange)
     if (config.system.isSwiss) {
         ColorControl(R.string.t_top_color, config.topSeedColor, enabled) { onChange(config.copy(topSeedColor = it)) }
     }
@@ -505,7 +484,7 @@ private fun KnockoutOptions(settings: KnockoutSettings, expected: Int?, enabled:
 private fun Stages(stages: List<TiebreakStage>, enabled: Boolean, onChange: (List<TiebreakStage>) -> Unit) {
     val resources = LocalResources.current
     var editing by rememberSaveable { mutableStateOf<Int?>(null) }
-    SectionHeader(stringResource(R.string.t_stages))
+    SectionHeader(stringResource(R.string.t_stages), inset = 0.dp)
     stages.forEachIndexed { index, stage ->
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
@@ -572,19 +551,19 @@ private fun StageDialog(stage: TiebreakStage, onChange: (TiebreakStage) -> Unit,
 @Composable
 private fun SummaryStep(config: TournamentConfig) {
     val resources = LocalResources.current
+
+    fun labelled(label: Int, value: String) = resources.getString(R.string.label_value, resources.getString(label), value)
     val lines = buildList {
         add(config.name)
         config.location?.let { add(it) }
         config.arbiter?.let { add(it) }
         listOfNotNull(config.startDate, config.endDate).takeIf { it.isNotEmpty() }?.let { add(it.joinToString(" – ")) }
         add(resources.getString(config.system.title))
-        if (config.system.isSwiss) add("${resources.getString(R.string.t_rounds_count)}: ${config.rounds}")
-        add(
-            "${resources.getString(R.string.t_step_time)}: ${config.timeControlName ?: resources.getString(R.string.t_time_none)}",
-        )
+        if (config.system.isSwiss) add(labelled(R.string.t_rounds_count, "${config.rounds}"))
+        add(labelled(R.string.t_step_time, config.timeControlName ?: resources.getString(R.string.t_time_none)))
         val s = config.scoring
-        add("${s.win.display()} / ${s.draw.display()} / ${s.loss.display()}")
-        if (config.tiebreaks.isNotEmpty()) add(config.tiebreaks.joinToString(" · ") { it.code })
+        add(labelled(R.string.t_step_scoring, "${s.win.display()} / ${s.draw.display()} / ${s.loss.display()}"))
+        if (config.tiebreaks.isNotEmpty()) add(labelled(R.string.t_step_tiebreaks, config.tiebreaks.joinToString(" · ") { it.code }))
     }
     lines.forEach { Text(it, style = ChessAssetsType.body) }
 }

@@ -4,6 +4,7 @@ import android.app.Activity
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ColorScheme
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
 import androidx.compose.material3.darkColorScheme
@@ -77,7 +78,8 @@ fun ChessAssetsTheme(mode: ThemeMode = ThemeMode.DARK, content: @Composable () -
             }
         }
     }
-    CompositionLocalProvider(LocalChessAssetsColors provides colors) {
+    // Full-screen parts such as the clock have no Material surface to set the content colour; its default is black.
+    CompositionLocalProvider(LocalChessAssetsColors provides colors, LocalContentColor provides colors.text) {
         MaterialTheme(
             colorScheme = (if (dark) darkColorScheme() else lightColorScheme()).from(colors),
             typography = ChessAssetsTypography,

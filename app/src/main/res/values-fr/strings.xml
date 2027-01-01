@@ -9,12 +9,10 @@
     <string name="action_more">Plus</string>
     <string name="action_increase">Augmenter</string>
     <string name="action_decrease">Diminuer</string>
-    <string name="info_about">À propos : %1$s</string>
-    <string name="coming_soon">Pas encore disponible</string>
     <string name="home_clock">Pendule</string>
     <string name="home_clock_hint">Cadences</string>
     <string name="home_tournament">Tournoi</string>
-    <string name="home_tournament_hint">Appariements et classement</string>
+    <string name="home_tournament_hint">Rondes et classement</string>
     <string name="home_play">Jouer</string>
     <string name="home_play_hint">Deux joueurs</string>
     <string name="home_bot">Ordinateur</string>
@@ -30,5 +28,7 @@
     <string name="home_editor">Éditeur</string>
     <string name="home_editor_hint">Placer une position</string>
     <string name="home_settings">Réglages</string>
-    <string name="home_continue">Reprendre</string>
+    <string name="label_value">%1$s : %2$s</string>
+    <string name="home_continue">Reprendre : %1$s</string>
+    <string name="home_title">Accueil</string>
 </resources>

@@ -42,6 +42,7 @@ import androidx.compose.ui.unit.dp
 import io.github.nyavotiana23.chessassets.R
 import io.github.nyavotiana23.chessassets.core.chess.BookMove
 import io.github.nyavotiana23.chessassets.core.chess.Move
+import io.github.nyavotiana23.chessassets.feature.settings.QuickSettingsButton
 import io.github.nyavotiana23.chessassets.ui.LocalAppSettings
 import io.github.nyavotiana23.chessassets.ui.board.BoardAppearance
 import io.github.nyavotiana23.chessassets.ui.board.ChessBoard
@@ -62,11 +63,11 @@ private val BLACK_WINS = Color(0xFF2B2B2B)
 private const val BOARD_SHARE = 0.55f
 
 /** Where the explorer leads (PRD F5.7). */
-data class ExplorerLinks(val analyse: () -> Unit = {}, val bot: () -> Unit = {}, val play: () -> Unit = {})
+data class ExplorerLinks(val analyse: () -> Unit = {}, val bot: () -> Unit = {}, val play: () -> Unit = {}, val settings: () -> Unit = {})
 
 @Composable
 fun ExplorerScreen(state: ExplorerUiState, onAction: (ExplorerAction) -> Unit, links: ExplorerLinks, onBack: () -> Unit) {
-    ScreenScaffold(stringResource(R.string.home_openings), onBack) {
+    ScreenScaffold(stringResource(R.string.home_openings), onBack, actions = { QuickSettingsButton(links.settings) }) {
         BoxWithConstraints(Modifier.fillMaxSize()) {
             val appearance = BoardAppearance.from(LocalAppSettings.current)
             val board: @Composable (Modifier) -> Unit = { modifier ->
@@ -162,7 +163,16 @@ private fun Continuation(row: ContinuationRow, onClick: () -> Unit) {
     ) {
         Text(row.san, Modifier.width(72.dp), style = ChessAssetsType.monoMove)
         if (row.stats.games > 0) {
-            Text(row.stats.games.toString(), style = ChessAssetsType.bodyS)
+            Column(Modifier.width(72.dp)) {
+                Text(stringResource(R.string.openings_games, row.stats.games), style = ChessAssetsType.bodyS)
+                if (row.stats.averageRating > 0) {
+                    Text(
+                        stringResource(R.string.openings_rating, row.stats.averageRating),
+                        color = ChessAssetsTheme.colors.textMuted,
+                        style = ChessAssetsType.label,
+                    )
+                }
+            }
             ResultBar(row.stats, Modifier.weight(1f))
         } else {
             val lines = pluralStringResource(R.plurals.openings_lines, row.lines, row.lines)
@@ -178,6 +188,9 @@ private fun Continuation(row: ContinuationRow, onClick: () -> Unit) {
     }
 }
 
+/** The percentage of a narrower part of the bar does not fit in it; the description still has it. */
+private const val MIN_LABELLED_SHARE = 12
+
 /** White wins, draws, Black wins, in percent. */
 @Composable
 private fun ResultBar(stats: BookMove, modifier: Modifier) {
@@ -187,7 +200,9 @@ private fun ResultBar(stats: BookMove, modifier: Modifier) {
         listOf(stats.white to WHITE_WINS, stats.draws to DRAWS, stats.black to BLACK_WINS).forEachIndexed { i, (count, color) ->
             if (count > 0) {
                 Box(Modifier.weight(count.toFloat()).fillMaxHeight().background(color), Alignment.Center) {
-                    Text("${shares[i]}", color = if (i == 0) Color.Black else Color.White, style = ChessAssetsType.label)
+                    if (shares[i] >= MIN_LABELLED_SHARE) {
+                        Text("${shares[i]}", color = if (i == 0) Color.Black else Color.White, style = ChessAssetsType.label, maxLines = 1)
+                    }
                 }
             }
         }
@@ -198,7 +213,7 @@ private fun ResultBar(stats: BookMove, modifier: Modifier) {
 @Composable
 private fun Actions(state: ExplorerUiState, onAction: (ExplorerAction) -> Unit, links: ExplorerLinks) {
     Column(Modifier.padding(Spacing.m), Arrangement.spacedBy(Spacing.xs)) {
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.xs), verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
             SecondaryButton(
                 stringResource(if (state.saved) R.string.openings_unsave else R.string.openings_save),
                 { onAction(ExplorerAction.ToggleSaved) },

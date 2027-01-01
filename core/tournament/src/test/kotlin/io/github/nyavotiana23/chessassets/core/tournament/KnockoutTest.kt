@@ -74,6 +74,7 @@ class KnockoutTest {
         table.ok(TournamentCommand.RecordKnockoutGame("R2M0", 0, GameResult.WHITE_WINS))
 
         assertIs<DomainError.InvalidCommand>(table.error(TournamentCommand.RecordKnockoutGame("R1M0", 0, GameResult.WHITE_WINS)))
+        assertIs<DomainError.InvalidCommand>(table.error(TournamentCommand.Finish))
         table.ok(TournamentCommand.RecordKnockoutGame(THIRD_PLACE_ID, 0, GameResult.WHITE_WINS))
         table.ok(TournamentCommand.Finish)
 

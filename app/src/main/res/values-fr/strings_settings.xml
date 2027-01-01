@@ -88,4 +88,12 @@
     <string name="settings_notices">Mentions tierces et crédits des pièces</string>
     <string name="settings_license">Licence GPL-3.0</string>
     <string name="settings_font_license">Licence de la police Inter</string>
+    <string name="settings_quick">Réglages rapides</string>
+    <string name="settings_all">Tous les réglages</string>
+    <string name="settings_color_user_arrow">Mes flèches</string>
+    <string name="settings_review">Revue de partie</string>
+    <string name="settings_review_hint">Perte de chances de gain à partir de laquelle un coup est marqué.</string>
+    <string name="settings_inaccuracy">\?! Imprécision</string>
+    <string name="settings_mistake">\? Erreur</string>
+    <string name="settings_blunder">\?\? Gaffe</string>
 </resources>

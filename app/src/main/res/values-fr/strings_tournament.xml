@@ -303,6 +303,7 @@
     <string name="t_err_results">La ronde %1$d a des résultats. Effacez-les avant d’annuler l’appariement.</string>
     <string name="t_err_edit">Modification impossible sur une table terminée. Effacez d’abord son résultat.</string>
     <string name="t_err_next_started">Le match suivant a déjà commencé. Corrigez d’abord ses résultats.</string>
+    <string name="t_err_open_matches">Le tableau a encore des matchs sans vainqueur. Saisissez d’abord leurs résultats.</string>
     <string name="t_err_generic">Action impossible. Vérifiez les joueurs et les rondes, puis réessayez.</string>
     <string name="t_forfeit_next">Forfait de %1$s. Déclarer l’abandon à partir de la ronde suivante ?</string>
     <string name="t_awaiting_host">en attente de l’hôte</string>
@@ -312,4 +313,7 @@
         <item quantity="one">%1$d résultat à valider</item>
         <item quantity="other">%1$d résultats à valider</item>
     </plurals>
+    <string name="t_corrected">Résultat corrigé</string>
+    <string name="t_undo">Annuler</string>
+    <string name="t_sync_rejected_ko">L’hôte a refusé le résultat de la partie %1$d d’un match du tour %2$d. Vérifiez-le et renvoyez-le.</string>
 </resources>

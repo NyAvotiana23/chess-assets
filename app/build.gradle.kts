@@ -23,9 +23,12 @@ android {
         applicationId = "io.github.nyavotiana23.chessassets"
         minSdk = 26
         targetSdk = 36
-        versionCode = 1
-        versionName = "0.1.0"
-        testInstrumentationRunner = "io.github.nyavotiana23.chessassets.HiltTestRunner"
+        // The release workflow passes the tag, for example -PreleaseVersion=1.2.3.
+        versionName = providers.gradleProperty("releaseVersion").getOrElse("0.1.0")
+        versionCode = versionName!!.split('.').map(String::toInt).let { (major, minor, patch) -> major * 10_000 + minor * 100 + patch }
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        // Each instrumented test starts with an app without data; screenshots of failures are kept with the reports.
+        testInstrumentationRunnerArguments += mapOf("clearPackageData" to "true", "useTestStorageService" to "true")
     }
 
     signingConfigs {
@@ -80,6 +83,7 @@ android {
     }
 
     testOptions {
+        execution = "ANDROIDX_TEST_ORCHESTRATOR"
         unitTests {
             isIncludeAndroidResources = true
             all { it.useJUnitPlatform() }
@@ -112,9 +116,6 @@ dependencies {
     implementation(libs.compose.foundation)
     implementation(libs.compose.animation)
     implementation(libs.compose.material3)
-    implementation(libs.compose.material3.windowSizeClass)
-    implementation(libs.compose.material3.adaptive)
-    implementation(libs.compose.material3.navigationSuite)
     implementation(libs.compose.material.icons.extended)
     debugImplementation(libs.compose.ui.tooling)
     debugImplementation(libs.compose.ui.test.manifest)
@@ -127,7 +128,6 @@ dependencies {
     implementation(libs.lifecycle.viewmodel.compose)
     implementation(libs.lifecycle.viewmodel.ktx)
     implementation(libs.lifecycle.runtime.compose)
-    implementation(libs.lifecycle.process)
     implementation(libs.camera.camera2)
     implementation(libs.camera.lifecycle)
     implementation(libs.camera.view)
@@ -144,16 +144,12 @@ dependencies {
     testImplementation(libs.bundles.android.unit.test)
     testImplementation(composeBom)
     testImplementation(libs.compose.ui.test.junit4)
-    testImplementation(libs.navigation.testing)
-    testImplementation(libs.hilt.android.testing)
-    kspTest(libs.hilt.compiler)
     testRuntimeOnly(libs.bundles.jvm.test.runtime)
     testRuntimeOnly(libs.junit.vintage.engine)
 
     androidTestImplementation(composeBom)
     androidTestImplementation(libs.compose.ui.test.junit4)
     androidTestImplementation(libs.bundles.android.instrumented.test)
-    androidTestImplementation(libs.navigation.testing)
-    androidTestImplementation(libs.hilt.android.testing)
-    kspAndroidTest(libs.hilt.compiler)
+    androidTestUtil(libs.androidx.test.orchestrator)
+    androidTestUtil(libs.androidx.test.services)
 }

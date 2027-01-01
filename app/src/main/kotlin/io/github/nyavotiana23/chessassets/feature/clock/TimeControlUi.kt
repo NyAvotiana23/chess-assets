@@ -1,5 +1,6 @@
 package io.github.nyavotiana23.chessassets.feature.clock
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -18,7 +19,6 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -30,6 +30,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import io.github.nyavotiana23.chessassets.R
 import io.github.nyavotiana23.chessassets.core.clock.SavedTimeControl
 import io.github.nyavotiana23.chessassets.core.clock.TimeControl
@@ -37,7 +38,9 @@ import io.github.nyavotiana23.chessassets.core.clock.TimeControlCategory
 import io.github.nyavotiana23.chessassets.core.clock.TimeControlPresets
 import io.github.nyavotiana23.chessassets.ui.designsystem.ChessAssetsTheme
 import io.github.nyavotiana23.chessassets.ui.designsystem.ChessAssetsType
+import io.github.nyavotiana23.chessassets.ui.designsystem.InputField
 import io.github.nyavotiana23.chessassets.ui.designsystem.PrimaryButton
+import io.github.nyavotiana23.chessassets.ui.designsystem.ScreenScaffold
 import io.github.nyavotiana23.chessassets.ui.designsystem.SecondaryButton
 import io.github.nyavotiana23.chessassets.ui.designsystem.SectionHeader
 import io.github.nyavotiana23.chessassets.ui.designsystem.Spacing
@@ -66,6 +69,35 @@ fun PresetChips(selected: TimeControl?, onSelect: (TimeControl) -> Unit) {
                 )
             }
         }
+    }
+}
+
+/** The clock of a game: none, a saved or preset time control, or a custom one built on another screen ([onCustom]). */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun GameClockPicker(selected: TimeControl?, saved: List<SavedTimeControl>, onSelect: (TimeControl?) -> Unit, onCustom: () -> Unit) {
+    SectionHeader(stringResource(R.string.play_clock))
+    FlowRow(Modifier.padding(horizontal = Spacing.m), Arrangement.spacedBy(Spacing.xs)) {
+        FilterChip(selected == null, { onSelect(null) }, { Text(stringResource(R.string.play_no_clock)) })
+        saved.forEach { entry ->
+            FilterChip(selected == entry.control, { onSelect(entry.control) }, { Text(entry.control.name) })
+        }
+        FilterChip(false, onCustom, { Text(stringResource(R.string.clock_custom)) })
+    }
+    PresetChips(selected, onSelect)
+    // A chip shows any other choice.
+    val hasChip = saved.any { it.control == selected } || TimeControlPresets.all.any { it.control == selected }
+    if (selected != null && !hasChip) {
+        Text(stringResource(R.string.play_selected_clock, selected.name), Modifier.padding(Spacing.m), style = ChessAssetsType.titleM)
+    }
+}
+
+/** The builder as a screen of its own; [onUse] receives the finished time control. */
+@Composable
+fun TimeControlBuilderScreen(builder: BuilderState, onChange: (BuilderState) -> Unit, onClose: () -> Unit, onUse: (TimeControl) -> Unit) {
+    BackHandler(onBack = onClose)
+    ScreenScaffold(stringResource(R.string.clock_custom), onClose) {
+        TimeControlBuilder(builder, onChange, { onUse(builder.toControl()) }, onSave = null)
     }
 }
 
@@ -137,21 +169,15 @@ fun TimeControlBuilder(
     modifier: Modifier = Modifier,
 ) {
     Column(modifier.verticalScroll(rememberScrollState()).padding(Spacing.m), Arrangement.spacedBy(Spacing.s)) {
-        OutlinedTextField(
-            value = state.name,
-            onValueChange = { onChange(state.copy(name = it.take(MAX_NAME))) },
-            label = { Text(stringResource(R.string.clock_name)) },
-            singleLine = true,
-            modifier = Modifier.fillMaxWidth(),
-        )
+        InputField(state.name, { onChange(state.copy(name = it.take(MAX_NAME))) }, stringResource(R.string.clock_name))
         Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) {
             Text(stringResource(R.string.clock_asymmetric), Modifier.weight(1f))
             Switch(state.asymmetric, { on -> onChange(state.copy(asymmetric = on, black = if (on) state.white else state.black)) })
         }
-        if (state.asymmetric) SectionHeader(stringResource(R.string.clock_white))
+        if (state.asymmetric) SectionHeader(stringResource(R.string.clock_white), inset = 0.dp)
         Periods(state.white) { onChange(state.copy(white = it)) }
         if (state.asymmetric) {
-            SectionHeader(stringResource(R.string.clock_black))
+            SectionHeader(stringResource(R.string.clock_black), inset = 0.dp)
             Periods(state.black) { onChange(state.copy(black = it)) }
         }
         state.error?.let {

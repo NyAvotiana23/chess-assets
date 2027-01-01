@@ -12,10 +12,23 @@ data class NamedOpening(val line: Line, val key: Long)
 
 data class Edge(val key: Long, val uci: String)
 
-data class EdgeInfo(val san: String, var lines: Int)
+/** [lines] counts the named openings through a move, the other counters its games; [ratingSum] is over those games. */
+class EdgeInfo(val san: String) {
+    var lines = 0
+    var white = 0
+    var draws = 0
+    var black = 0
+    var ratingSum = 0L
+    val averageRating: Long get() = (white + draws + black).let { if (it == 0) 0 else ratingSum / it }
+}
 
-/** [positions] maps every position of every line to its name, null when the position is not named. */
-data class Book(val positions: Map<Long, Line?>, val moves: Map<Edge, EdgeInfo>, val openings: List<NamedOpening>)
+/** Centipawns or moves to mate, from White's point of view. */
+data class Eval(val cp: Int?, val mate: Int?, val depth: Int)
+
+/** [line] names the position, or is null. */
+class PositionInfo(val fen: String, var line: Line? = null, @Volatile var eval: Eval? = null)
+
+class Book(val positions: MutableMap<Long, PositionInfo>, val moves: MutableMap<Edge, EdgeInfo>, val openings: List<NamedOpening>)
 
 private val MOVE_NUMBER = Regex("\\d+\\.+")
 
@@ -29,7 +42,7 @@ fun parseTsv(text: String): List<Line> = text.lineSequence().drop(1).filter { it
 }.toList()
 
 fun buildBook(lines: List<Line>): Book {
-    val positions = LinkedHashMap<Long, Line?>()
+    val positions = LinkedHashMap<Long, PositionInfo>()
     val moves = LinkedHashMap<Edge, EdgeInfo>()
     val openings = mutableListOf<NamedOpening>()
     // Shortest first: when two names reach the same position, the more basic line keeps it.
@@ -39,16 +52,16 @@ fun buildBook(lines: List<Line>): Book {
         require(played.size == sans.size) { "cannot replay ${line.name}: ${line.pgn}" }
         val board = Board()
         var key = positionKey(board.fen)
-        positions.putIfAbsent(key, null)
+        var position = positions.getOrPut(key) { PositionInfo(board.fen) }
         val seen = mutableSetOf<Edge>()
         played.forEachIndexed { index, move ->
             val edge = Edge(key, move.toString())
-            if (seen.add(edge)) moves.getOrPut(edge) { EdgeInfo(sans[index], 0) }.lines++
+            if (seen.add(edge)) moves.getOrPut(edge) { EdgeInfo(sans[index]) }.lines++
             require(board.doMove(move, true)) { "illegal move ${sans[index]} in ${line.name}" }
             key = positionKey(board.fen)
-            positions.putIfAbsent(key, null)
+            position = positions.getOrPut(key) { PositionInfo(board.fen) }
         }
-        if (positions[key] == null) positions[key] = line
+        if (position.line == null) position.line = line
         openings += NamedOpening(line, key)
     }
     return Book(positions, moves, openings)

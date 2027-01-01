@@ -8,7 +8,8 @@ Visual and interaction design for the Android app. Product scope: [PRD.md](PRD.m
 
 **"Tournament hall."** The app should feel like the calm, focused room of a serious chess event: dark wood tables, brass clock buttons, paper score sheets. It is a tool, not a game lobby.
 
-- **Calm surfaces, one warm accent.** Graphite backgrounds, warm off-white text, a single brass accent for the primary action and the active clock side. No gradients, no glow, no glassmorphism.
+- **Calm surfaces, one warm accent.** Graphite backgrounds, warm off-white text, a single brass accent for the primary action and the active clock side. No decorative gradients, no glow, no glassmorphism.
+- **Real photos at the doors, never at the table.** Photos show the features on the home hub, set-up screens and empty states. Screens with a board, a clock or a table have none.
 - **The board is the hero.** Everything else gets out of its way: thin panels, quiet chrome, generous size for the board.
 - **Numbers are first-class.** Clocks, scores, ratings and evaluations use tabular figures and are aligned so columns read like a score sheet.
 - **Big, honest touch targets.** Arbiters tap results standing up, players hit the clock in time trouble. Targets are generous and spaced.
@@ -84,6 +85,13 @@ Text sizes follow system font scaling. Layouts are tested at 200 % scale.
 ### 2.5 Iconography
 
 Material Symbols Rounded, weight 400, 24 dp. Feature icons on the home hub are simple outlined chess pieces / objects drawn in the same stroke weight. No emoji, no illustration mascots.
+
+### 2.6 Photography
+
+- Real chess scenes with warm wood and dark backgrounds. No abstract stock, no AI images.
+- WebP in `drawable-nodpi`, at most 1200 px wide and about 75 KB. `tools/assets/prepare_photos.py` crops and grades them.
+- Photos are decorative: no content description, same look in both themes. Text on a photo always sits on the scrim of `PhotoTile`.
+- Sources and credits are in `THIRD_PARTY_NOTICES.md`.
 
 ## 3. Board system
 
@@ -171,23 +179,25 @@ Layouts below are for compact (phone portrait). Medium / expanded layouts are in
 ```
 ┌──────────────────────────────┐
 │ Chess Assets            ⚙    │
-│                              │
-│ ┌──────────┐ ┌──────────┐    │
-│ │ Clock    │ │Tournament│    │  2-column grid of feature tiles
-│ └──────────┘ └──────────┘    │  (icon + name + one-line hint)
-│ ┌──────────┐ ┌──────────┐    │
-│ │ Play     │ │ Bot      │    │
-│ └──────────┘ └──────────┘    │
-│ ┌──────────┐ ┌──────────┐    │
-│ │ Analysis │ │ Openings │    │
-│ └──────────┘ └──────────┘    │
-│ ┌──────────┐ ┌──────────┐    │
-│ │ Manual   │ │ Games    │    │
-│ └──────────┘ └──────────┘    │
-│                              │
-│ Continue: Club Open R4  ›    │  "Continue" row: last active tournament / game
+│ ┌──────────────────────────┐ │
+│ │ (photo)                  │ │  Four photo tiles: name + one-line hint
+│ │ Clock                    │ │  on a dark scrim (AA on any photo)
+│ └──────────────────────────┘ │
+│ ┌────────────┐ ┌───────────┐ │
+│ │ Tournament │ │ (photo)   │ │
+│ └────────────┘ │           │ │
+│ ┌────────────┐ │           │ │
+│ │ Play       │ │ Bot       │ │
+│ └────────────┘ └───────────┘ │
+│ Continue: Club Open R4  ›    │  Last active tournament / game
+│ ┌──────────────────────────┐ │
+│ │ ◦ Analysis               │ │  The other tools as one list:
+│ │ ◦ Openings …             │ │  icon + name + hint
+│ └──────────────────────────┘ │
 └──────────────────────────────┘
 ```
+
+Expanded: the clock photo is on the left, the three others on the right. Tiles grow with the font size.
 
 ### 5.2 Clock
 

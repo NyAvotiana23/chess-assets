@@ -37,6 +37,42 @@ class BookTest {
     }
 
     @Test
+    fun gamesFillTheTree(@TempDir dir: File) {
+        fun game(event: String, elo: Int, result: String, moves: String) =
+            "[Event \"$event\"]\n[Result \"$result\"]\n[WhiteElo \"$elo\"]\n[BlackElo \"2300\"]\n\n$moves $result\n\n"
+        val pgn = File(dir, "games.pgn")
+        pgn.writeText(
+            game("Rated Rapid game", 2500, "1-0", "1. e4 { [%clk 0:10:00] } 1... c5?! 2. Nf3\nd6") +
+                game("Rated Classical game", 2300, "1/2-1/2", "1. e4 c5 2. d4") +
+                // Too fast, and too weak.
+                game("Rated Blitz game", 2500, "0-1", "1. e4 c5 2. Nf3") +
+                game("Rated Rapid game", 2100, "0-1", "1. e4 c5 2. Nf3"),
+        )
+        val book = buildBook(parseTsv(TSV))
+        assertEquals(2, addGames(book, listOf(pgn), minGames = 2))
+        val start = positionKey("rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1")
+        val e4 = book.moves.getValue(Edge(start, "e2e4"))
+        assertEquals(listOf(1, 1, 0), listOf(e4.white, e4.draws, e4.black))
+        assertEquals(2350, e4.averageRating)
+        // Reached by one game only: known from the names, not from the games.
+        val sicilian = positionKey("rnbqkbnr/pp1ppppp/8/2p5/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2")
+        assertEquals(0, book.moves.getValue(Edge(sicilian, "g1f3")).white)
+        assertEquals(null, book.moves[Edge(sicilian, "d2d4")])
+    }
+
+    @Test
+    fun evaluationsAreFromWhitesPointOfView() {
+        val output = sequenceOf(
+            "info depth 17 score cp 30 nodes 1",
+            "info depth 18 score cp 42 nodes 1",
+            "info depth 18 score cp 90 lowerbound nodes 1",
+            "bestmove e7e5",
+        )
+        assertEquals(Eval(-42, null, 18), readEval(output, blackToMove = true))
+        assertEquals(Eval(null, 3, 9), readEval(sequenceOf("info depth 9 score mate 3", "bestmove a1a8"), blackToMove = false))
+    }
+
+    @Test
     fun keyIgnoresClocksAndAnEnPassantSquareNobodyCanUse() {
         val after = "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq"
         assertEquals(positionKey("$after e3 0 1"), positionKey("$after - 7 9"))

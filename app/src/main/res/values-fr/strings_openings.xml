@@ -28,4 +28,5 @@
         <item quantity="many">%1$d lignes</item>
         <item quantity="other">%1$d lignes</item>
     </plurals>
+    <string name="openings_rating">Moy. %1$d</string>
 </resources>

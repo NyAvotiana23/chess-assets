@@ -5,12 +5,10 @@ import io.github.nyavotiana23.chessassets.core.chess.GameOutcome
 import io.github.nyavotiana23.chessassets.core.chess.GameTree
 import io.github.nyavotiana23.chessassets.core.chess.NodeId
 import io.github.nyavotiana23.chessassets.core.chess.Position
-import io.github.nyavotiana23.chessassets.core.chess.WinReason
 import io.github.nyavotiana23.chessassets.core.clock.ClockState
 import io.github.nyavotiana23.chessassets.core.clock.SavedTimeControl
 import io.github.nyavotiana23.chessassets.core.clock.TimeControl
 import io.github.nyavotiana23.chessassets.core.model.AppSettings
-import io.github.nyavotiana23.chessassets.core.model.GameResult
 import io.github.nyavotiana23.chessassets.core.model.OrientationMode
 import io.github.nyavotiana23.chessassets.core.model.Side
 import io.github.nyavotiana23.chessassets.feature.clock.BuilderState
@@ -18,24 +16,6 @@ import io.github.nyavotiana23.chessassets.ui.board.BoardIntent
 import io.github.nyavotiana23.chessassets.ui.board.BoardUiState
 import io.github.nyavotiana23.chessassets.ui.board.FeedbackEvent
 import kotlinx.serialization.Serializable
-
-/** How a game ended; [winner] null is a draw. */
-@Serializable
-data class Ending(val winner: Side? = null, val win: WinReason? = null, val draw: DrawReason? = null) {
-    val result: GameResult
-        get() = when (winner) {
-            Side.WHITE -> GameResult.WHITE_WINS
-            Side.BLACK -> GameResult.BLACK_WINS
-            null -> GameResult.DRAW
-        }
-
-    companion object {
-        fun of(outcome: GameOutcome): Ending = when (outcome) {
-            is GameOutcome.Win -> Ending(winner = outcome.winner, win = outcome.reason)
-            is GameOutcome.Draw -> Ending(draw = outcome.reason)
-        }
-    }
-}
 
 /** A question one player has to answer; [by] is who asked. */
 sealed interface PlayDialog {
@@ -70,7 +50,7 @@ data class PlayUiState(
     /** The player sitting at the bottom edge of the screen. */
     val bottom: Side = Side.WHITE,
     val clock: ClockState? = null,
-    val ending: Ending? = null,
+    val ending: GameOutcome? = null,
     val claim: DrawReason? = null,
     val dialog: PlayDialog? = null,
     /** A move waits for confirmation. */
@@ -140,5 +120,5 @@ data class PlaySave(
     val clock: ClockState? = null,
     /** The clock before each ply, to take moves back. */
     val clockHistory: List<ClockState> = emptyList(),
-    val ending: Ending? = null,
+    val ending: GameOutcome? = null,
 )

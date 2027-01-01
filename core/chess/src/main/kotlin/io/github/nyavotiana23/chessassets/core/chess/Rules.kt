@@ -5,17 +5,30 @@ import com.github.bhlangonijr.chesslib.Piece as LibPiece
 import com.github.bhlangonijr.chesslib.Side as LibSide
 import com.github.bhlangonijr.chesslib.Square as LibSquare
 import com.github.bhlangonijr.chesslib.move.Move as LibMove
+import io.github.nyavotiana23.chessassets.core.model.GameResult
 import io.github.nyavotiana23.chessassets.core.model.Side
 import kotlin.math.abs
+import kotlinx.serialization.Serializable
 
+@Serializable
 enum class DrawReason { STALEMATE, INSUFFICIENT_MATERIAL, THREEFOLD, FIVEFOLD, FIFTY_MOVES, SEVENTY_FIVE_MOVES, AGREEMENT }
 
+@Serializable
 enum class WinReason { CHECKMATE, RESIGNATION, TIMEOUT, FORFEIT }
 
+@Serializable
 sealed interface GameOutcome {
-    data class Win(val winner: Side, val reason: WinReason) : GameOutcome
+    val result: GameResult
 
-    data class Draw(val reason: DrawReason) : GameOutcome
+    @Serializable
+    data class Win(val winner: Side, val reason: WinReason) : GameOutcome {
+        override val result: GameResult get() = if (winner == Side.WHITE) GameResult.WHITE_WINS else GameResult.BLACK_WINS
+    }
+
+    @Serializable
+    data class Draw(val reason: DrawReason) : GameOutcome {
+        override val result: GameResult get() = GameResult.DRAW
+    }
 }
 
 sealed interface FenResult {
@@ -155,6 +168,19 @@ object Rules {
             repetitions(history) >= 5 -> GameOutcome.Draw(DrawReason.FIVEFOLD)
             current.halfmoveClock >= 150 -> GameOutcome.Draw(DrawReason.SEVENTY_FIVE_MOVES)
             else -> null
+        }
+    }
+
+    /** The flag of [flagged] fell: a loss, or a draw when the other side has nothing to mate with (FIDE 6.9). */
+    fun timeout(position: Position, flagged: Side): GameOutcome {
+        val pieces = position.pieces().values.filter { it.type != PieceType.KING }
+        val (own, other) = pieces.partition { it.side == flagged }
+        // ponytail: covers the bare king and the lone minor against a bare king; rarer dead material counts as a win.
+        val minor = other.singleOrNull()?.type.let { it == PieceType.BISHOP || it == PieceType.KNIGHT }
+        return if (other.isEmpty() || (minor && own.isEmpty())) {
+            GameOutcome.Draw(DrawReason.INSUFFICIENT_MATERIAL)
+        } else {
+            GameOutcome.Win(flagged.opposite, WinReason.TIMEOUT)
         }
     }
 

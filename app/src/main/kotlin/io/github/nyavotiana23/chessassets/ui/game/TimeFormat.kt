@@ -1,4 +1,4 @@
-package io.github.nyavotiana23.chessassets.feature.clock
+package io.github.nyavotiana23.chessassets.ui.game
 
 import java.util.Locale
 import kotlin.time.Duration

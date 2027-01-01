@@ -14,20 +14,24 @@ sealed interface BoardTheme {
     val light: Color
     val dark: Color
 
-    data class Colors(override val id: String, @StringRes override val nameRes: Int, override val light: Color, override val dark: Color) :
-        BoardTheme
+    data class Colors(
+        override val id: String,
+        @param:StringRes override val nameRes: Int,
+        override val light: Color,
+        override val dark: Color,
+    ) : BoardTheme
 
     data class Texture(
         override val id: String,
-        @StringRes override val nameRes: Int,
+        @param:StringRes override val nameRes: Int,
         override val light: Color,
         override val dark: Color,
-        @DrawableRes val lightRes: Int,
-        @DrawableRes val darkRes: Int,
+        @param:DrawableRes val lightRes: Int,
+        @param:DrawableRes val darkRes: Int,
     ) : BoardTheme
 }
 
-/** The board themes of DESIGN ง3.1. */
+/** The board themes of DESIGN ยง3.1. */
 object BoardThemes {
     val all: List<BoardTheme> = listOf(
         BoardTheme.Colors("brown", R.string.board_theme_brown, Color(0xFFF0D9B5), Color(0xFFB58863)),

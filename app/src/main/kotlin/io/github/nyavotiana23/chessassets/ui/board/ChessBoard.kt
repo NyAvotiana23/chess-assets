@@ -36,11 +36,14 @@ import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.imageResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.unit.dp
 import io.github.nyavotiana23.chessassets.R
 import io.github.nyavotiana23.chessassets.core.chess.Move
 import io.github.nyavotiana23.chessassets.core.chess.Piece
@@ -239,6 +242,7 @@ fun ChessBoard(state: BoardUiState, appearance: BoardAppearance, onIntent: (Boar
                 modifier = Modifier.fillMaxSize().graphicsLayer { rotationZ = rotation.value }.then(input),
             )
             SquareSemantics(state, geometry, ::tap)
+            MoveAnnouncement(state, transition.fading.values.firstOrNull())
             promotion?.takeIf { it.first == state.position }?.second?.let { pending ->
                 val piece = state.position.pieceAt(pending.from) ?: return@let
                 PromotionPicker(geometry, pending.to, piece.side, painters, state.rotatedSide == piece.side) { type ->
@@ -309,6 +313,24 @@ private fun shownOrientation(wanted: Side, moveMillis: Int, rotation: Animatable
         }
     }
     return orientation
+}
+
+/** Says the last move in words to a screen reader (DESIGN §9): "white knight, g1 to f3, check". */
+@Composable
+private fun MoveAnnouncement(state: BoardUiState, captured: Piece?) {
+    val move = state.lastMove ?: return
+    val piece = state.position.pieceAt(move.to) ?: return
+    val words = listOfNotNull(
+        stringResource(R.string.board_move, pieceName(piece), move.from.name, move.to.name),
+        captured?.let { stringResource(R.string.board_move_takes, pieceName(it)) },
+        state.checkSquare?.let { stringResource(R.string.board_move_check) },
+    ).joinToString(", ")
+    Box(
+        Modifier.size(1.dp).semantics {
+            liveRegion = LiveRegionMode.Polite
+            contentDescription = words
+        },
+    )
 }
 
 /** One node per square for TalkBack: "e4, white pawn". */

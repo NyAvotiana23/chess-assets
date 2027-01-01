@@ -17,7 +17,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.ListItem
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -25,6 +24,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import io.github.nyavotiana23.chessassets.R
 import io.github.nyavotiana23.chessassets.ui.designsystem.EmptyState
+import io.github.nyavotiana23.chessassets.ui.designsystem.InputField
 import io.github.nyavotiana23.chessassets.ui.designsystem.PrimaryButton
 import io.github.nyavotiana23.chessassets.ui.designsystem.ScreenScaffold
 import io.github.nyavotiana23.chessassets.ui.designsystem.SectionHeader
@@ -37,13 +37,12 @@ data class ExplorerTarget(val pgn: String? = null, val fen: String? = null, val 
 @Composable
 fun OpeningsScreen(state: OpeningsUiState, onAction: (OpeningsAction) -> Unit, onOpen: (ExplorerTarget) -> Unit, onBack: () -> Unit) {
     ScreenScaffold(stringResource(R.string.home_openings), onBack) {
-        OutlinedTextField(
-            value = state.query,
-            onValueChange = { onAction(OpeningsAction.Query(it)) },
-            label = { Text(stringResource(R.string.openings_search)) },
+        InputField(
+            state.query,
+            { onAction(OpeningsAction.Query(it)) },
+            stringResource(R.string.openings_search),
+            Modifier.padding(horizontal = Spacing.m),
             leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
-            singleLine = true,
-            modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.m),
         )
         Row(Modifier.padding(horizontal = Spacing.m), Arrangement.spacedBy(Spacing.xs)) {
             for (letter in 'A'..'E') {

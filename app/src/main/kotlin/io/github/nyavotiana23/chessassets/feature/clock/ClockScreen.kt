@@ -2,7 +2,6 @@ package io.github.nyavotiana23.chessassets.feature.clock
 
 import android.app.Activity
 import androidx.activity.compose.BackHandler
-import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -40,7 +39,6 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
@@ -55,9 +53,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
-import androidx.hilt.navigation.compose.hiltViewModel
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.compose.LifecycleEventEffect
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.nyavotiana23.chessassets.R
 import io.github.nyavotiana23.chessassets.core.clock.ClockState
@@ -71,10 +67,14 @@ import io.github.nyavotiana23.chessassets.ui.designsystem.Sizes
 import io.github.nyavotiana23.chessassets.ui.designsystem.Spacing
 import io.github.nyavotiana23.chessassets.ui.designsystem.StepperField
 import io.github.nyavotiana23.chessassets.ui.designsystem.TextButton
+import io.github.nyavotiana23.chessassets.ui.game.ClockEffects
+import io.github.nyavotiana23.chessassets.ui.game.formatClock
+import kotlin.math.ceil
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
+import kotlin.time.DurationUnit
 
 @Composable
 fun ClockScreenRoute(onClose: () -> Unit, viewModel: ClockViewModel = hiltViewModel()) {
@@ -94,22 +94,12 @@ fun ClockScreenRoute(onClose: () -> Unit, viewModel: ClockViewModel = hiltViewMo
         }
     }
     val running = state.clock?.running == true
-    LaunchedEffect(running) {
-        while (running) {
-            withFrameNanos { }
-            viewModel.onAction(ClockAction.Tick)
-        }
-    }
-    val activity = LocalActivity.current
-    // A rotation recreates the activity: the clock keeps running then (PRD F1.15).
-    LifecycleEventEffect(Lifecycle.Event.ON_STOP) {
-        if (activity?.isChangingConfigurations != true) viewModel.onAction(ClockAction.Background)
-    }
-    val view = LocalView.current
-    DisposableEffect(view, running) {
-        view.keepScreenOn = running
-        onDispose { view.keepScreenOn = false }
-    }
+    ClockEffects(
+        running,
+        keepScreenOn = running,
+        onTick = { viewModel.onAction(ClockAction.Tick) },
+        onBackground = { viewModel.onAction(ClockAction.Background) },
+    )
     Box(Modifier.fillMaxSize()) {
         ClockScreen(state, viewModel::onAction, onClose)
         SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter))
@@ -304,7 +294,8 @@ private fun ClockDialogs(state: ClockUiState, clock: ClockState, onAction: (Cloc
 /** The arbiter's correction of one side (PRD F1.7). */
 @Composable
 private fun EditDialog(side: Side, clock: ClockState, onAction: (ClockAction) -> Unit) {
-    val total = remember(side) { clock[side].remaining.inWholeSeconds.toInt() }
+    // Rounded up, like the time shown on the clock.
+    val total = remember(side) { ceil(clock[side].remaining.toDouble(DurationUnit.SECONDS)).toInt() }
     var h by remember(side) { mutableIntStateOf(total / 3600) }
     var m by remember(side) { mutableIntStateOf(total / 60 % 60) }
     var s by remember(side) { mutableIntStateOf(total % 60) }

@@ -47,6 +47,7 @@ import io.github.nyavotiana23.chessassets.ui.designsystem.ChessAssetsTheme
 import io.github.nyavotiana23.chessassets.ui.designsystem.ChessAssetsType
 import io.github.nyavotiana23.chessassets.ui.designsystem.DestructiveButton
 import io.github.nyavotiana23.chessassets.ui.designsystem.EmptyState
+import io.github.nyavotiana23.chessassets.ui.designsystem.InputField
 import io.github.nyavotiana23.chessassets.ui.designsystem.ScreenScaffold
 import io.github.nyavotiana23.chessassets.ui.designsystem.Spacing
 import io.github.nyavotiana23.chessassets.ui.designsystem.TextButton
@@ -64,6 +65,7 @@ fun LibraryScreen(
     onBack: () -> Unit,
     onOpen: (gameId: String) -> Unit,
     onAnalysis: () -> Unit,
+    onSend: (pgn: String) -> Unit,
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -92,7 +94,12 @@ fun LibraryScreen(
 
     ScreenScaffold(stringResource(R.string.home_library), onBack) {
         if (!state.loading && state.total == 0) {
-            EmptyState(stringResource(R.string.library_empty), actionLabel = stringResource(R.string.library_import), onAction = onAnalysis)
+            EmptyState(
+                stringResource(R.string.library_empty),
+                photo = R.drawable.photo_library,
+                actionLabel = stringResource(R.string.library_import),
+                onAction = onAnalysis,
+            )
         } else if (!state.loading) {
             Filters(state, onAction)
             TextButton(
@@ -116,6 +123,7 @@ fun LibraryScreen(
                             create.launch(fileName(row.game))
                         },
                         onShare = { context.shareText(row.game.pgn) },
+                        onSend = { onSend(row.game.pgn) },
                         onDelete = { deleting = row.game.id },
                     )
                     HorizontalDivider()
@@ -174,12 +182,11 @@ private fun Filters(state: LibraryUiState, onAction: (LibraryAction) -> Unit) {
     val filter = state.filter
 
     fun set(change: LibraryFilter) = onAction(LibraryAction.Filter(change))
-    OutlinedTextField(
+    InputField(
         filter.query,
         { set(filter.copy(query = it)) },
-        Modifier.fillMaxWidth().padding(horizontal = Spacing.m),
-        label = { Text(stringResource(R.string.library_search)) },
-        singleLine = true,
+        stringResource(R.string.library_search),
+        Modifier.padding(horizontal = Spacing.m),
     )
     Row(
         Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = Spacing.m),
@@ -227,6 +234,7 @@ private fun GameRow(
     onRename: () -> Unit,
     onExport: () -> Unit,
     onShare: () -> Unit,
+    onSend: () -> Unit,
     onDelete: () -> Unit,
 ) {
     val game = row.game
@@ -255,6 +263,7 @@ private fun GameRow(
                 item(R.string.library_rename, onRename)
                 item(R.string.library_export, onExport)
                 item(R.string.library_share, onShare)
+                item(R.string.sync_send_to_phone, onSend)
                 item(R.string.action_delete, onDelete)
             }
         }

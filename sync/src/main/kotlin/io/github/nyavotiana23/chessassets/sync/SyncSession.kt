@@ -4,6 +4,7 @@ import android.os.Build
 import io.github.nyavotiana23.chessassets.core.chess.GameRepository
 import io.github.nyavotiana23.chessassets.core.model.GameResult
 import io.github.nyavotiana23.chessassets.core.model.TournamentId
+import io.github.nyavotiana23.chessassets.core.tournament.GameSlot
 import io.github.nyavotiana23.chessassets.core.tournament.TournamentRepository
 import io.github.nyavotiana23.chessassets.core.tournament.TournamentService
 import io.github.nyavotiana23.chessassets.core.tournament.replay
@@ -97,8 +98,7 @@ class SyncSession internal constructor(
     }
 
     /** Sends a result to the host for approval. False unless connected as a deputy. */
-    suspend fun proposeResult(round: Int, board: Int, result: GameResult): Boolean =
-        (endpoint.value as? SyncGuest)?.propose(round, board, result) ?: false
+    suspend fun proposeResult(game: GameSlot, result: GameResult): Boolean = (endpoint.value as? SyncGuest)?.propose(game, result) ?: false
 
     @Synchronized
     private fun start(next: SyncEndpoint?) {

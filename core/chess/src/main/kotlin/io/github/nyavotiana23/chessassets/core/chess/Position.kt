@@ -74,10 +74,13 @@ class Position private constructor(
             if (!fields[2].matches(Regex("-|K?Q?k?q?"))) return null
             val rights = CastlingRights('K' in fields[2], 'Q' in fields[2], 'k' in fields[2], 'q' in fields[2])
             val enPassant = if (fields[3] == "-") null else Square.parse(fields[3]) ?: return null
-            val half = fields.getOrNull(4)?.let { it.toIntOrNull() ?: return null } ?: 0
-            val full = fields.getOrNull(5)?.let { it.toIntOrNull() ?: return null } ?: 1
+            val half = fields.getOrNull(4)?.let { counter(it) ?: return null } ?: 0
+            val full = fields.getOrNull(5)?.let { counter(it) ?: return null } ?: 1
             return of(pieces, side, rights, enPassant, half, full)
         }
+
+        /** The draw rules compute with these numbers, so the limit is far beyond any real game but safe. */
+        private fun counter(text: String): Int? = text.toIntOrNull()?.takeIf { it in 0..9999 }
 
         private fun parsePlacement(text: String): Map<Square, Piece>? {
             val ranks = text.split('/')

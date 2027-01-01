@@ -6,6 +6,7 @@ import io.github.nyavotiana23.chessassets.core.model.Player
 import io.github.nyavotiana23.chessassets.core.model.PlayerId
 import io.github.nyavotiana23.chessassets.core.model.TournamentId
 import io.github.nyavotiana23.chessassets.core.tournament.DutchPairingEngine
+import io.github.nyavotiana23.chessassets.core.tournament.GameSlot
 import io.github.nyavotiana23.chessassets.core.tournament.PairingSystemId
 import io.github.nyavotiana23.chessassets.core.tournament.TournamentCommand
 import io.github.nyavotiana23.chessassets.core.tournament.TournamentConfig
@@ -135,18 +136,18 @@ class SyncProtocolTest {
         host.session.host(id, "Open")
         val viewer = Device(this, "viewer")
         join(host, viewer, GuestRole.VIEWER)
-        assertFalse(viewer.session.proposeResult(1, 1, GameResult.DRAW))
+        assertFalse(viewer.session.proposeResult(GameSlot(1, 1), GameResult.DRAW))
         val deputy = Device(this, "deputy")
         join(host, deputy, GuestRole.DEPUTY)
 
-        assertTrue(deputy.session.proposeResult(1, 1, GameResult.WHITE_WINS))
+        assertTrue(deputy.session.proposeResult(GameSlot(1, 1), GameResult.WHITE_WINS))
         advanceUntilIdle()
         host.session.decide(host.state.proposals.single(), false)
         advanceUntilIdle()
         assertEquals(false, deputy.state.lastDecision?.accepted)
         assertEquals(listOf(null, null), host.results(id))
 
-        deputy.session.proposeResult(1, 1, GameResult.WHITE_WINS)
+        deputy.session.proposeResult(GameSlot(1, 1), GameResult.WHITE_WINS)
         advanceUntilIdle()
         host.session.decide(host.state.proposals.single(), true)
         advanceUntilIdle()
@@ -154,10 +155,31 @@ class SyncProtocolTest {
         assertEquals(listOf(GameResult.WHITE_WINS, null), deputy.results(id))
 
         host.session.setAutoAccept(host.state.guests.single { it.role == GuestRole.DEPUTY }.peer, true)
-        deputy.session.proposeResult(1, 2, GameResult.DRAW)
+        deputy.session.proposeResult(GameSlot(1, 2), GameResult.DRAW)
         advanceUntilIdle()
         assertEquals(emptyList(), host.state.proposals)
         assertEquals(listOf(GameResult.WHITE_WINS, GameResult.DRAW), viewer.results(id))
+        assertEquals(emptySet(), deputy.state.awaiting)
+    }
+
+    @Test
+    fun aDeputySendsKnockoutGames() = syncTest {
+        val host = Device(this, "host")
+        val id = host.service.create(TournamentConfig(name = "Cup", system = PairingSystemId.KNOCKOUT))
+        repeat(2) {
+            host.service.execute(id, TournamentCommand.AddPlayer(Player(PlayerId("p$it"), "Player$it", "A", Gender.OTHER)))
+        }
+        host.service.execute(id, TournamentCommand.Start)
+        host.session.host(id, "Cup")
+        val deputy = Device(this, "deputy")
+        join(host, deputy, GuestRole.DEPUTY)
+
+        suspend fun final() = replay(id, deputy.log(id)).knockoutMatches.single()
+        deputy.session.proposeResult(GameSlot(1, 0, final().id), GameResult.WHITE_WINS)
+        advanceUntilIdle()
+        host.session.decide(host.state.proposals.single(), true)
+        advanceUntilIdle()
+        assertEquals(GameResult.WHITE_WINS, final().games.single().result)
         assertEquals(emptySet(), deputy.state.awaiting)
     }
 

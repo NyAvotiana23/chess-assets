@@ -44,7 +44,7 @@ sealed interface SettingsAction {
 }
 
 sealed interface SettingsEffect {
-    data class Message(@StringRes val text: Int) : SettingsEffect
+    data class Message(@param:StringRes val text: Int) : SettingsEffect
 
     /** The imported settings may carry another language. */
     data class ApplyLanguage(val language: AppLanguage) : SettingsEffect

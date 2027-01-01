@@ -77,11 +77,10 @@ chess-assets/
 │   └── tournament/           Pure Kotlin: events, reducer, commands, pairing systems, tiebreaks, TRF, standings
 ├── engine/                   Android lib: Stockfish binaries + UCI client (implements ChessEngine)
 ├── pairing-native/           Android lib: bbpPairings binaries + adapter (implements DutchPairingEngine)
-├── data/                     Android lib: Room, DataStore, openings DB reader, backup zip
+├── data/                     Android lib: Room, DataStore, bundled openings.db and its reader, backup zip
 ├── sync/                     Android lib: sync protocol + Nearby Connections transport
-├── openings-pack/            Install-time asset pack containing openings.db
 ├── tools/
-│   └── opening-builder/      JVM CLI (not shipped): builds openings.db from Lichess CC0 dumps
+│   └── opening-builder/      JVM CLI (not shipped): builds openings.db from Lichess games
 ├── native/                   Git submodules: Stockfish (tag sf_19), bbpPairings (pinned commit)
 ├── docker/                   CI Dockerfile
 └── .github/workflows/        ci.yml, release.yml
@@ -269,14 +268,14 @@ interface Tiebreak {
 
 ### 6.5 Openings
 
-- Read-only SQLite file `openings.db` shipped in the `openings-pack` install-time asset pack, copied once to app storage and opened read-only.
+- Read-only SQLite file `openings.db` shipped in the assets of `:data`, copied to app storage when its build stamp (`openings.db.build`) changes, and opened read-only.
 - Schema:
 
 ```sql
 CREATE TABLE position (
   key INTEGER PRIMARY KEY,      -- PositionKey (64-bit)
   eco TEXT, name TEXT,          -- only for named positions (lichess chess-openings)
-  cp INTEGER, mate INTEGER, depth INTEGER   -- from Lichess eval DB, nullable
+  cp INTEGER, mate INTEGER, depth INTEGER   -- from Stockfish, White's point of view, nullable
 );
 CREATE TABLE move (
   key INTEGER NOT NULL, uci TEXT NOT NULL,
@@ -292,13 +291,13 @@ CREATE TABLE meta (k TEXT PRIMARY KEY, v TEXT);                      -- build da
 
 **Builder** (`tools/opening-builder`, JVM CLI, run manually, not in CI):
 
-1. Stream Lichess monthly `.pgn.zst` dumps (zstd-jni), keep rated Rapid + Classical games, both players ≥ 2200, no abandoned games.
-2. Replay the first 40 plies with `:core:chess`, count W/D/B per (key, move) in a sharded hash map, prune entries below the threshold every N games to bound memory.
-3. Keep moves with ≥ 30 games (configurable); drop positions left without moves unless named.
-4. Join names from `lichess-org/chess-openings` (EPD → key) and evaluations from the Lichess evaluation dump (FEN → key, deepest PV).
-5. Write `openings.db`, `VACUUM`, record metadata. Target ≤ 50 MB.
+1. Read the names and lines of `lichess-org/chess-openings` (`--names`, or the latest commit).
+2. Read PGN files (`--games`): keep rated Rapid + Classical games, both players ≥ 2200, and replay their first 40 plies with `:core:chess`.
+3. Keep the positions reached in ≥ 30 games, and count W/D/B and the average rating of each move. Named lines stay even without games.
+4. Evaluate every position with a UCI engine (`--engine`), one single-threaded process per core, at depth 15.
+5. Write `openings.db` and record its metadata. Target ≤ 50 MB.
 
-The built file is attached to a GitHub Release (`openings-db-vN`) with a SHA-256; a Gradle task downloads and verifies it into `openings-pack` at build time.
+The games come from the [Lichess Elite Database](https://database.nikonoel.fr/), a monthly subset of the Lichess open database with its strongest players: 2021-07 to 2021-11 and 2025-02 to 2025-11. The full Lichess dumps hold 20 to 30 GB a month for the same few percent of useful games, and the Lichess evaluation database is a 22 GB download. The built file is committed in `data/src/main/assets`.
 
 ### 6.6 Engine (`:engine`)
 
@@ -396,49 +395,50 @@ class RoundsViewModel @Inject constructor(
 | **Unit** | `core/*/src/test`, `app/src/test` | JUnit 5, Turbine, kotlin-test | Rules and PGN/FEN (perft on standard positions, PGN round-trip), clock modes with a fake `TimeSource` (each mode, multi-period, hourglass, drift), Berger tables vs FIDE tables, knockout bracket placement and tiebreak stages, tiebreaks vs C.07 worked examples, reducer and command validation, TRF round-trip, standings with shared ranks, game-review classification, ViewModels with fake services |
 | **Integration** | `*/src/test` (JVM) and `*/src/androidTest` | JUnit, Robolectric, AndroidX Test, Hilt testing | Room DAOs and migrations (in-memory), backup round-trip, real Stockfish binary (mate-in-2 returns the mating move; MultiPV returns N lines; `stop` during search), real bbpPairings on reference TRF files (golden pairings), sync protocol host ↔ 2 guests over `FakeTransport` (join, deltas, reconnect resync, proposal, handover), Hilt graph builds |
 | **Smoke** | `app/src/androidTest/smoke` | Compose UI test on emulator | Create Swiss tournament → add 4 players → pair R1 → enter results → standings correct; play a bot game until the bot replies; start, press and pause the clock; open an opening and jump to analysis |
-| **Container** | `docker/Dockerfile` | Docker | Every command above runs inside the same image locally and in CI |
+| **End to end** | `app/src/androidTest/e2e` | Compose UI test on emulator, Test Orchestrator | Whole user journeys: a local game to checkmate, library and analysis; an unfinished game after a restart; edited position, underpromotion and draw; the bot and the analysis find a mate (real Stockfish); PGN import, review, search, rename, delete; round robin from creation to final standings; a manual exercise; settings and language kept; backup, delete, restore |
+| **Container** | `docker/Dockerfile` | Docker | The unit, integration and native builds run in one reproducible image; smoke tests need an emulator outside it |
 
 Test data: `testdata/trf/` (reference tournaments), `testdata/pgn/`, `testdata/fen/`.
 
-Rules: core modules aim for ≥ 90 % line coverage (Kover report); no test touches the network; flaky tests are fixed or deleted, never retried blindly.
+Rules: `:core:chess`, `:core:clock` and `:core:tournament` keep ≥ 90 % line coverage (`./gradlew koverVerify`); no test touches the network; flaky tests are fixed or deleted, never retried blindly. Device tests extend `AppTest`: each one starts with an app without data, waits for what the user sees and never for a delay, and leaves a screenshot in `app/build/outputs/connected_android_test_additional_output/` when it fails.
 
 ## 11. Build, container and CI/CD
 
 ### 11.1 Native builds
 
-`scripts/build-native.sh <abi>` builds Stockfish (`make build ARCH=armv8 COMP=ndk` or the NDK clang toolchain for x86_64) and bbpPairings with the NDK, and copies the outputs into `engine/src/main/jniLibs/<abi>/` and `pairing-native/src/main/jniLibs/<abi>/`. Outputs are cached in CI by submodule commit hash. Host builds (Linux x86_64) are produced for JVM integration tests.
+`scripts/build-native-stockfish.sh` and `scripts/build-native-bbp.sh` build Stockfish and bbpPairings with the NDK for one target (`arm64-v8a`, `x86_64` or `host`) and copy the outputs into `engine/src/main/jniLibs/<abi>/` and `pairing-native/src/main/jniLibs/<abi>/`. Outputs are cached in CI by submodule commit hash. Host builds (Linux x86_64) are produced for JVM integration tests.
 
 ### 11.2 Docker image (`docker/Dockerfile`)
 
 - Base: `eclipse-temurin:21-jdk` (Ubuntu).
-- Android command-line tools, platform, build-tools, NDK (pinned), CMake, emulator + `system-images;android-34;google_apis;x86_64` (Google APIs image so Nearby / Play services are present).
+- Android command-line tools, platform, build-tools, NDK (pinned). No emulator: smoke tests need KVM, so CI runs them on the runner.
 - `make`, `clang`, `zstd` for native host builds.
-- Published to `ghcr.io/nyavotiana23/chess-assets-ci:<tag>`; rebuilt when the Dockerfile changes.
+- Published to `ghcr.io/nyavotiana23/chess-assets-ci` by `ci-image.yml` when the Dockerfile changes on `main`.
 - Local use:
 
 ```bash
-docker run --rm -it --device /dev/kvm -v "$PWD":/work -w /work \
+docker run --rm -it -v "$PWD":/work -w /work \
   ghcr.io/nyavotiana23/chess-assets-ci:latest ./gradlew check
 ```
 
 ### 11.3 GitHub Actions
 
-`ci.yml` — on push and pull request, jobs run in the container:
+`ci.yml` — on push to `main` and on pull requests. The native binaries come from two composite actions (`build-stockfish`, `build-bbppairings`), cached by submodule commit.
 
-1. `lint`: `./gradlew ktlintCheck detekt lint`
-2. `native`: `scripts/build-native.sh` for arm64-v8a, x86_64 and host (cached)
-3. `test`: `./gradlew test` (unit + JVM integration, uses host binaries)
-4. `smoke` (pull requests and `main`): emulator with KVM on `ubuntu-latest`, `./gradlew connectedCheck`
+1. `lint`: `./gradlew ktlintCheck detekt lintDebug`
+2. `test`: `./gradlew test koverVerify` (unit + JVM integration, uses host binaries)
+3. `build`: `./gradlew assembleDebug`
+4. `smoke`: smoke and end-to-end tests on an emulator with KVM (API 35, Google APIs, so Play services are present), `./gradlew :app:connectedDebugAndroidTest`; reports, logs and screenshots are uploaded when it fails
 
 `release.yml` — on tag `v*`:
 
 1. Decode `SIGNING_KEYSTORE_BASE64` to a temp file; Gradle `signingConfigs.release` reads `SIGNING_STORE_PASSWORD`, `SIGNING_KEY_ALIAS`, `SIGNING_KEY_PASSWORD` from the environment (local builds fall back to debug signing).
-2. `./gradlew bundleRelease assembleRelease` (per-ABI APK splits).
+2. `./gradlew bundleRelease`, then `assembleRelease` (per-ABI APK splits). The tag gives the version name and code.
 3. Create a GitHub Release with the AAB, APKs, SHA-256 sums, `LICENSE`, `THIRD_PARTY_NOTICES.md` and the exact Stockfish / bbpPairings source references (GPL compliance).
 
 Secrets live only in GitHub repository secrets. The keystore is stored outside the repository; it is the **upload key** for Google Play App Signing. `.gitignore` excludes `*.jks`, `*.keystore`, `keystore.properties`, `local.properties`.
 
-Branch protection on `main` (required checks: lint, test, smoke) is enabled once the workflows exist (milestone M1).
+Branch protection on `main` (required checks: lint, test, build, smoke) is a repository setting.
 
 ## 12. Licensing compliance
 

@@ -35,6 +35,11 @@ class SyncViewModel @Inject constructor(
     /** The tournament to share, or null to join or send games. */
     val tournamentId: TournamentId? = savedState.get<String>("tournamentId")?.let(::TournamentId)
 
+    private val pgn: String? = savedState["pgn"]
+
+    /** The screen was opened to share something, not to join. */
+    val sharing: Boolean get() = tournamentId != null || pgn != null
+
     val state = session.state
 
     /** The tournament of the session, for the names behind a proposal. */
@@ -55,7 +60,9 @@ class SyncViewModel @Inject constructor(
         get() = savedState["opened"] ?: false
         set(value) = savedState.set("opened", value)
 
-    fun share() {
+    /** [gamesName] names the session when games are sent. */
+    fun share(gamesName: String) {
+        pgn?.let { session.shareGames(it, gamesName) }
         val id = tournamentId ?: return
         viewModelScope.launch {
             val tournament = tournaments.observe(id).first() ?: return@launch

@@ -8,12 +8,28 @@ Chess Assets is licensed under GPL-3.0-or-later (see `LICENSE`). It includes or 
 | bbpPairings | Apache-2.0 | https://github.com/BieremaBoyzProgramming/bbpPairings |
 | chesslib | Apache-2.0 | https://github.com/bhlangonijr/chesslib |
 | lichess-org/chess-openings | CC0-1.0 | https://github.com/lichess-org/chess-openings |
-| Lichess open database and evaluation database | CC0-1.0 | https://database.lichess.org |
+| Lichess open database (Lichess Elite Database subset) | CC0-1.0 | https://database.lichess.org, https://database.nikonoel.fr |
 | Inter and Inter Display fonts 4.1 | SIL OFL 1.1 | https://github.com/rsms/inter |
 | AndroidX, Jetpack Compose, Dagger Hilt, Kotlin libraries | Apache-2.0 | |
 | ZXing core | Apache-2.0 | https://github.com/zxing/zxing |
 | Reorderable | Apache-2.0 | https://github.com/Calvin-LL/Reorderable |
 | Google Play services (Nearby) | Google terms of service | proprietary |
+
+## Photos
+
+From [Pexels](https://www.pexels.com), cropped, graded and converted to WebP (`tools/assets/prepare_photos.py`).
+They are under the [Pexels License](https://www.pexels.com/license/), not under the GPL: free to use and modify,
+but not to sell or redistribute unaltered as stand-alone photos.
+
+| File | Photographer | Source |
+|---|---|---|
+| photo_clock | Tima Miroshnichenko | https://www.pexels.com/photo/6598717/ |
+| photo_tournament | Ruslan Alekso | https://www.pexels.com/photo/28397728/ |
+| photo_play | Vlada Karpovich | https://www.pexels.com/photo/6114958/ |
+| photo_library | Vlada Karpovich | https://www.pexels.com/photo/6114957/ |
+| photo_bot | Pavel Danilyuk | https://www.pexels.com/photo/8438864/ |
+| photo_bot_wide | Pavel Danilyuk | https://www.pexels.com/photo/8438943/ |
+| photo_manual | Tima Miroshnichenko | https://www.pexels.com/photo/10626010/ |
 
 ## Piece sets
 

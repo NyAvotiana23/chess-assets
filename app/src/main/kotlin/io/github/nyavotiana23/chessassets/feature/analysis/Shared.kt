@@ -17,17 +17,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.min
-import io.github.nyavotiana23.chessassets.core.chess.EngineOptions
-import io.github.nyavotiana23.chessassets.core.model.EngineSettings
 import io.github.nyavotiana23.chessassets.ui.designsystem.Spacing
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
 /** Helpers shared by the analysis, bot, editor and library screens. */
-
-fun EngineSettings.engineOptions(): EngineOptions =
-    EngineOptions(threads ?: (Runtime.getRuntime().availableProcessors() - 1).coerceAtLeast(1), hashMb)
 
 /** The PGN date tag, "2026.12.30". */
 fun pgnDate(millis: Long): String = SimpleDateFormat("yyyy.MM.dd", Locale.ROOT).format(Date(millis))

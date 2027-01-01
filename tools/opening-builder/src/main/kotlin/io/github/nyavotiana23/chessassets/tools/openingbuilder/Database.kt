@@ -23,12 +23,14 @@ fun writeDatabase(file: File, book: Book, meta: Map<String, String>): String {
         connection.createStatement().use { statement -> SCHEMA.forEach(statement::execute) }
         connection.autoCommit = false
         connection.insert(
-            "INSERT INTO position (key, eco, name) VALUES (?, ?, ?)",
-            book.positions.entries.map { listOf(it.key, it.value?.eco, it.value?.name) },
+            "INSERT INTO position VALUES (?, ?, ?, ?, ?, ?)",
+            book.positions.map { (key, it) -> listOf(key, it.line?.eco, it.line?.name, it.eval?.cp, it.eval?.mate, it.eval?.depth) },
         )
         connection.insert(
-            "INSERT INTO move VALUES (?, ?, ?, ?, 0, 0, 0, 0)",
-            book.moves.entries.map { listOf(it.key.key, it.key.uci, it.value.san, it.value.lines) },
+            "INSERT INTO move VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+            book.moves.map { (edge, it) ->
+                listOf(edge.key, edge.uci, it.san, it.lines, it.white, it.draws, it.black, it.averageRating)
+            },
         )
         connection.insert(
             "INSERT INTO opening VALUES (?, ?, ?, ?)",

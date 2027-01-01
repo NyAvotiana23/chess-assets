@@ -2,7 +2,6 @@ package io.github.nyavotiana23.chessassets.sync
 
 import io.github.nyavotiana23.chessassets.core.chess.GameRepository
 import io.github.nyavotiana23.chessassets.core.tournament.CommandResult
-import io.github.nyavotiana23.chessassets.core.tournament.TournamentCommand
 import io.github.nyavotiana23.chessassets.core.tournament.TournamentRepository
 import io.github.nyavotiana23.chessassets.core.tournament.TournamentService
 import java.security.MessageDigest
@@ -109,8 +108,8 @@ internal class SyncHost(
         when (message) {
             is SyncMessage.ResyncRequest -> if (peer.role != null) sendEvents(from, peer, message.afterSeq)
             is SyncMessage.ResultProposal -> if (peer.role == GuestRole.DEPUTY && id != null) {
-                val proposal = Proposal(name, message.round, message.board, message.result)
-                proposals.removeAll { it.from == name && it.round == message.round && it.board == message.board }
+                val proposal = Proposal(name, message.game, message.result)
+                proposals.removeAll { it.from == name && it.game == message.game }
                 if (name in autoAccept) apply(proposal, true) else proposals += proposal
             }
             is SyncMessage.GameTransfer -> if (peer.role != null) games.importReceived(message.pgn, clock())
@@ -165,9 +164,8 @@ internal class SyncHost(
 
     private suspend fun apply(proposal: Proposal, accept: Boolean) {
         val tournament = id ?: return
-        val command = TournamentCommand.RecordResult(proposal.round, proposal.board, proposal.result)
-        val accepted = accept && service.execute(tournament, command) is CommandResult.Success
-        val decision = SyncMessage.ProposalDecision(proposal.round, proposal.board, accepted)
+        val accepted = accept && service.execute(tournament, proposal.game.record(proposal.result)) is CommandResult.Success
+        val decision = SyncMessage.ProposalDecision(proposal.game, accepted)
         peers.filter { it.value.name == proposal.from }.keys.forEach { send(it, decision) }
     }
 

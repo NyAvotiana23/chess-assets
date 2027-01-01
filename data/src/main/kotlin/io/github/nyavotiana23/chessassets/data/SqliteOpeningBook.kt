@@ -24,18 +24,18 @@ private const val BUILD_ASSET = "openings.db.build"
 private const val SEARCH_LIMIT = 50
 
 /**
- * Reads the bundled `openings.db`, built by `tools/opening-builder`. The database has no game statistics:
- * [BookMove.white], [BookMove.draws] and [BookMove.black] are 0, and [lineCounts] says how many named
- * openings go through each move.
+ * Reads the bundled `openings.db`, built by `tools/opening-builder`. The rare named lines have no game statistics:
+ * [BookMove.white], [BookMove.draws] and [BookMove.black] are 0 there, and [lineCounts] says how many named
+ * openings go through the move.
  */
 @Singleton
 class SqliteOpeningBook @Inject constructor(
-    @ApplicationContext private val context: Context,
+    @param:ApplicationContext private val context: Context,
     private val dispatchers: DispatcherProvider,
 ) : OpeningBook {
     private val db: SQLiteDatabase by lazy { open() }
 
-    /** Most named openings first. */
+    /** Most played first, then most named openings. */
     override suspend fun moves(key: Long): List<BookMove> = query(
         "SELECT uci, white, draws, black, avg_rating FROM move WHERE key = ? ORDER BY white + draws + black DESC, lines DESC, uci",
         listOf(key.toString()),

@@ -28,7 +28,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 /** The eight steps of PRD F2.A. */
-enum class WizardStep(@StringRes val title: Int) {
+enum class WizardStep(@param:StringRes val title: Int) {
     GENERAL(R.string.t_step_general),
     SYSTEM(R.string.t_step_system),
     ROUNDS(R.string.t_step_rounds),

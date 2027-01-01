@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="window_background">#F5F3EE</color>
+    <!-- Shown before the settings are read, so it follows the default theme of the app, not the one of the system. -->
+    <color name="window_background">#131416</color>
     <color name="icon_background">#131416</color>
 </resources>

@@ -4,6 +4,7 @@ import io.github.nyavotiana23.chessassets.core.model.GameResult
 import io.github.nyavotiana23.chessassets.core.model.Player
 import io.github.nyavotiana23.chessassets.core.model.PlayerId
 import io.github.nyavotiana23.chessassets.core.model.Score
+import kotlinx.serialization.Serializable
 
 /** What the user asks for. [TournamentService] validates it and turns it into events. */
 sealed interface TournamentCommand {
@@ -80,4 +81,14 @@ sealed interface CommandResult {
     data class Success(val state: TournamentState, val suggestWithdrawal: List<PlayerId> = emptyList()) : CommandResult
 
     data class Failure(val error: DomainError) : CommandResult
+}
+
+/** Where a result belongs: the [board] of a [round], or in a knockout the game of index [board] in the match [matchId]. */
+@Serializable
+data class GameSlot(val round: Int, val board: Int, val matchId: String? = null) {
+    fun record(result: GameResult): TournamentCommand = if (matchId == null) {
+        TournamentCommand.RecordResult(round, board, result)
+    } else {
+        TournamentCommand.RecordKnockoutGame(matchId, board, result)
+    }
 }

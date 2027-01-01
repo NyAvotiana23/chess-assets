@@ -36,6 +36,7 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import io.github.nyavotiana23.chessassets.R
 import io.github.nyavotiana23.chessassets.core.model.Side
+import io.github.nyavotiana23.chessassets.feature.settings.QuickSettingsButton
 import io.github.nyavotiana23.chessassets.ui.LocalAppSettings
 import io.github.nyavotiana23.chessassets.ui.board.BoardAppearance
 import io.github.nyavotiana23.chessassets.ui.board.BoardIntent
@@ -51,12 +52,12 @@ import io.github.nyavotiana23.chessassets.ui.designsystem.TextButton
 private val BOARD_WIDTH = 480.dp
 
 /** Where a diagram of the manual can be opened (PRD F4.6). */
-data class BoardLinks(val analyse: (fen: String) -> Unit = {}, val edit: (fen: String) -> Unit = {})
+data class BoardLinks(val analyse: (fen: String) -> Unit = {}, val edit: (fen: String) -> Unit = {}, val settings: () -> Unit = {})
 
 @Composable
 fun LessonScreen(state: LessonUiState, onAction: (LessonAction) -> Unit, links: BoardLinks, onBack: () -> Unit) {
     val lesson = state.lesson
-    ScreenScaffold(lesson?.title.orEmpty(), onBack) {
+    ScreenScaffold(lesson?.title.orEmpty(), onBack, actions = { QuickSettingsButton(links.settings) }) {
         if (lesson == null) return@ScreenScaffold
         LazyColumn(
             Modifier.fillMaxSize(),
@@ -131,7 +132,7 @@ private fun Exercise(block: Block.Exercise, state: ExerciseState, links: BoardLi
                 style = ChessAssetsType.titleM,
             )
         }
-        FlowRow(Modifier.padding16(), Arrangement.spacedBy(Spacing.xs)) {
+        FlowRow(Modifier.padding16(), Arrangement.spacedBy(Spacing.xs), Arrangement.spacedBy(Spacing.xs)) {
             if (state.status != ExerciseStatus.IDLE) {
                 PrimaryButton(stringResource(R.string.manual_try_again), { onAction(LessonAction.Retry(block.id)) })
             }

@@ -13,6 +13,7 @@ import io.github.nyavotiana23.chessassets.core.model.TournamentId
 import io.github.nyavotiana23.chessassets.core.tournament.CommandResult
 import io.github.nyavotiana23.chessassets.core.tournament.Csv
 import io.github.nyavotiana23.chessassets.core.tournament.DomainError
+import io.github.nyavotiana23.chessassets.core.tournament.GameSlot
 import io.github.nyavotiana23.chessassets.core.tournament.PairingWarning
 import io.github.nyavotiana23.chessassets.core.tournament.PlayerCategory
 import io.github.nyavotiana23.chessassets.core.tournament.Standing
@@ -47,7 +48,7 @@ sealed interface Prompt {
     data class Warnings(val warnings: List<PairingWarning>, val retry: TournamentCommand) : Prompt
 
     /** PRD F2.16. */
-    data class Correction(val round: Int, val command: TournamentCommand) : Prompt
+    data class Correction(val round: Int, val command: TournamentCommand, val undo: TournamentCommand) : Prompt
 
     /** PRD F2.21. */
     data class Withdraw(val players: List<PlayerId>, val fromRound: Int) : Prompt
@@ -72,14 +73,14 @@ data class DetailUiState(
     /** A deputy sends results to the host instead of recording them (PRD F3.4). */
     val canEnterResults: Boolean get() = !readOnly || sync.isDeputy
 
-    fun awaitingHost(round: Int, board: Int): Boolean = readOnly && (round to board) in sync.awaiting
+    fun awaitingHost(game: GameSlot): Boolean = readOnly && game in sync.awaiting
 }
 
 sealed interface DetailAction {
     data class Execute(val command: TournamentCommand) : DetailAction
 
-    /** Like [Execute] on a result, but warns first when later rounds are paired. */
-    data class RecordResult(val round: Int, val board: Int, val result: GameResult?) : DetailAction
+    /** Like [Execute] on a result, but warns first when later rounds are paired. A null [result] clears the board. */
+    data class RecordResult(val game: GameSlot, val result: GameResult?) : DetailAction
 
     /** [missedPoints] is set for a late entry. */
     data class SavePlayer(val player: Player, val isNew: Boolean, val missedPoints: Score? = null) : DetailAction
@@ -108,6 +109,9 @@ sealed interface DetailEffect {
     data class ImportFailed(val reason: String) : DetailEffect
 
     data object ProposalNotSent : DetailEffect
+
+    /** A result that was already entered has changed; [undo] puts the old one back (DESIGN §4). */
+    data class Corrected(val undo: TournamentCommand) : DetailEffect
 }
 
 private data class Selection(
@@ -126,7 +130,7 @@ class DetailViewModel(
     dispatchers: DispatcherProvider,
     savedState: SavedStateHandle,
     private val sync: StateFlow<SyncState>,
-    private val propose: suspend (round: Int, board: Int, result: GameResult) -> Boolean,
+    private val propose: suspend (game: GameSlot, result: GameResult) -> Boolean,
 ) : ViewModel() {
     @Inject
     constructor(
@@ -185,17 +189,23 @@ class DetailViewModel(
             val result = action.result
             if (result == null || !sync.value.isDeputy) return
             viewModelScope.launch {
-                if (!propose(action.round, action.board, result)) effectChannel.send(DetailEffect.ProposalNotSent)
+                if (!propose(action.game, result)) effectChannel.send(DetailEffect.ProposalNotSent)
             }
             return
         }
         val tournament = state.value.tournament ?: return
-        val command = TournamentCommand.RecordResult(action.round, action.board, action.result)
-        val old = tournament.rounds.getOrNull(action.round - 1)?.boards?.find { it.number == action.board }?.result
-        if (old != null && old != action.result && laterRoundsUseResult(tournament, action.round)) {
-            selection.update { it.copy(prompt = Prompt.Correction(action.round, command)) }
+        val (round, board, matchId) = action.game
+        val old = if (matchId == null) {
+            tournament.rounds.getOrNull(round - 1)?.boards?.find { it.number == board }?.result
         } else {
-            run(command)
+            tournament.knockoutMatches.find { it.id == matchId }?.games?.getOrNull(board)?.result
+        }
+        val command = action.result?.let(action.game::record) ?: TournamentCommand.RecordResult(round, board, null)
+        val undo = old?.takeIf { it != action.result }?.let(action.game::record)
+        if (undo != null && matchId == null && laterRoundsUseResult(tournament, round)) {
+            selection.update { it.copy(prompt = Prompt.Correction(round, command, undo)) }
+        } else {
+            run(command, undo)
         }
     }
 
@@ -214,12 +224,13 @@ class DetailViewModel(
         when (prompt) {
             is Prompt.Duplicate -> run(prompt.retry)
             is Prompt.Warnings -> run(prompt.retry)
-            is Prompt.Correction -> run(prompt.command)
+            is Prompt.Correction -> run(prompt.command, prompt.undo)
             is Prompt.Withdraw -> prompt.players.forEach { run(TournamentCommand.Withdraw(it, prompt.fromRound)) }
         }
     }
 
-    private fun run(command: TournamentCommand) {
+    /** [undo] is offered once the command has succeeded. */
+    private fun run(command: TournamentCommand, undo: TournamentCommand? = null) {
         val pairing = command == TournamentCommand.PairNextRound || command == TournamentCommand.Start
         // Pairing takes a moment: a second tap must not pair twice.
         if (pairing && selection.value.busy) return
@@ -228,7 +239,10 @@ class DetailViewModel(
             val result = service.execute(id, command)
             if (pairing) selection.update { it.copy(busy = false) }
             when (result) {
-                is CommandResult.Success -> onSuccess(command, result)
+                is CommandResult.Success -> {
+                    onSuccess(command, result)
+                    undo?.let { effectChannel.send(DetailEffect.Corrected(it)) }
+                }
                 is CommandResult.Failure -> onFailure(command, result.error)
             }
         }

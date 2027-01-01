@@ -61,4 +61,6 @@
         <item quantity="many">%d parties ajoutées à votre bibliothèque.</item>
         <item quantity="other">%d parties ajoutées à votre bibliothèque.</item>
     </plurals>
+    <string name="sync_send_to_phone">Envoyer à un autre téléphone</string>
+    <string name="sync_proposal_ko">Tour %1$d, partie %2$d : %3$s, envoyé par %4$s</string>
 </resources>

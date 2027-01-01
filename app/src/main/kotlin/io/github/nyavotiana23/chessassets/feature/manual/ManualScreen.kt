@@ -2,7 +2,6 @@ package io.github.nyavotiana23.chessassets.feature.manual
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -14,14 +13,16 @@ import androidx.compose.material.icons.rounded.RadioButtonUnchecked
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
 import io.github.nyavotiana23.chessassets.R
 import io.github.nyavotiana23.chessassets.ui.designsystem.EmptyState
+import io.github.nyavotiana23.chessassets.ui.designsystem.InputField
+import io.github.nyavotiana23.chessassets.ui.designsystem.PhotoBanner
 import io.github.nyavotiana23.chessassets.ui.designsystem.ScreenScaffold
 import io.github.nyavotiana23.chessassets.ui.designsystem.SectionHeader
 import io.github.nyavotiana23.chessassets.ui.designsystem.Sizes
@@ -30,18 +31,21 @@ import io.github.nyavotiana23.chessassets.ui.designsystem.Spacing
 @Composable
 fun ManualScreen(state: ManualUiState, onAction: (ManualAction) -> Unit, onOpen: (String) -> Unit, onBack: () -> Unit) {
     ScreenScaffold(stringResource(R.string.home_manual), onBack) {
-        OutlinedTextField(
-            value = state.query,
-            onValueChange = { onAction(ManualAction.Query(it)) },
-            label = { Text(stringResource(R.string.manual_search)) },
+        InputField(
+            state.query,
+            { onAction(ManualAction.Query(it)) },
+            stringResource(R.string.manual_search),
+            Modifier.padding(horizontal = Spacing.m),
             leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
-            singleLine = true,
-            modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.m),
         )
         if (!state.loading && state.chapters.isEmpty()) {
             EmptyState(stringResource(R.string.manual_no_result))
         }
         LazyColumn(Modifier.fillMaxSize()) {
+            // A search shows only its results.
+            if (state.query.isBlank()) {
+                item(key = "photo") { PhotoBanner(R.drawable.photo_manual, BannerHeight, Modifier.padding(top = Spacing.m)) }
+            }
             state.chapters.forEach { chapter ->
                 item(key = chapter.id) { SectionHeader(chapter.title, Modifier.padding(top = Spacing.s)) }
                 items(chapter.lessons, key = { it.id }) { lesson -> LessonRow(lesson) { onOpen(lesson.id) } }
@@ -49,6 +53,8 @@ fun ManualScreen(state: ManualUiState, onAction: (ManualAction) -> Unit, onOpen:
         }
     }
 }
+
+private val BannerHeight = 168.dp
 
 @Composable
 private fun LessonRow(lesson: LessonItem, onClick: () -> Unit) {

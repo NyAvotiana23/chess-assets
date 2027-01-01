@@ -15,14 +15,9 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.ArrowDownward
-import androidx.compose.material.icons.rounded.ArrowUpward
 import androidx.compose.material.icons.rounded.DragHandle
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -36,6 +31,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import io.github.nyavotiana23.chessassets.R
 import io.github.nyavotiana23.chessassets.core.model.PlayerId
 import io.github.nyavotiana23.chessassets.core.tournament.StandingsCalculator
@@ -128,7 +124,8 @@ private fun PlayerList(
             ReorderableItem(reorder, key = id.value) {
                 Column {
                     Row(
-                        Modifier.fillMaxWidth().clickable { onOpen(id) }.heightIn(min = Sizes.touchTarget).padding(start = Spacing.m),
+                        Modifier.fillMaxWidth().clickable { onOpen(id) }.heightIn(min = Sizes.touchTarget)
+                            .padding(start = Spacing.m, end = if (reorderable) 0.dp else Spacing.m),
                         Arrangement.spacedBy(Spacing.s),
                         Alignment.CenterVertically,
                     ) {
@@ -145,20 +142,9 @@ private fun PlayerList(
                         }
                         Text(player.rating?.toString() ?: stringResource(R.string.t_unrated), style = ChessAssetsType.body)
                         if (reorderable) {
-                            IconButton({}, Modifier.draggableHandle(onDragStopped = { save(order) })) {
-                                Icon(Icons.Rounded.DragHandle, stringResource(R.string.t_drag))
-                            }
-                        }
-                    }
-                    if (reorderable) {
-                        // Buttons for those who cannot drag.
-                        Row(Modifier.fillMaxWidth(), Arrangement.End) {
-                            IconButton({ move(index, index - 1) }, enabled = index > 0) {
-                                Icon(Icons.Rounded.ArrowUpward, stringResource(R.string.t_move_up))
-                            }
-                            IconButton({ move(index, index + 1) }, enabled = index < order.lastIndex) {
-                                Icon(Icons.Rounded.ArrowDownward, stringResource(R.string.t_move_down))
-                            }
+                            DragHandle(index, order.lastIndex, {
+                                move(index, it)
+                            }, Modifier.draggableHandle(onDragStopped = { save(order) }))
                         }
                     }
                     HorizontalDivider()

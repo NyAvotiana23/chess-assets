@@ -24,7 +24,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -36,7 +35,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -53,6 +51,7 @@ import io.github.nyavotiana23.chessassets.core.tournament.TournamentSummary
 import io.github.nyavotiana23.chessassets.ui.designsystem.ChessAssetsTheme
 import io.github.nyavotiana23.chessassets.ui.designsystem.ChessAssetsType
 import io.github.nyavotiana23.chessassets.ui.designsystem.EmptyState
+import io.github.nyavotiana23.chessassets.ui.designsystem.InputField
 import io.github.nyavotiana23.chessassets.ui.designsystem.SegmentedControl
 import io.github.nyavotiana23.chessassets.ui.designsystem.Spacing
 import kotlin.coroutines.CoroutineContext
@@ -110,7 +109,8 @@ fun TournamentListScreen(
         floatingActionButton = {
             ExtendedFloatingActionButton(
                 onClick = onNew,
-                icon = { Icon(Icons.Rounded.Add, contentDescription = null) },
+                // Material hides the text from screen readers and expects the icon to carry the name.
+                icon = { Icon(Icons.Rounded.Add, stringResource(R.string.t_new)) },
                 text = { Text(stringResource(R.string.t_new)) },
             )
         },
@@ -131,16 +131,11 @@ fun TournamentListScreen(
                 },
                 onSelect = { onAction(ListAction.SelectTab(it)) },
             )
-            var query by rememberSaveable { mutableStateOf("") }
-            OutlinedTextField(
-                value = query,
-                onValueChange = {
-                    query = it
-                    onAction(ListAction.Search(it))
-                },
-                label = { Text(stringResource(R.string.t_search)) },
-                singleLine = true,
-                modifier = Modifier.fillMaxWidth().padding(vertical = Spacing.xs),
+            InputField(
+                state.query,
+                { onAction(ListAction.Search(it)) },
+                stringResource(R.string.t_search),
+                Modifier.padding(vertical = Spacing.xs),
             )
             if (!state.loading && state.items.isEmpty()) {
                 EmptyState(
@@ -151,6 +146,7 @@ fun TournamentListScreen(
                             ListTab.ARCHIVED -> R.string.t_empty_archived
                         },
                     ),
+                    photo = R.drawable.photo_tournament.takeIf { state.tab == ListTab.ACTIVE && state.query.isBlank() },
                 )
             }
             LazyColumn(

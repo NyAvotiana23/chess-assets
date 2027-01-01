@@ -3,6 +3,7 @@ package io.github.nyavotiana23.chessassets.feature.settings
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -13,6 +14,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -28,6 +30,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import io.github.nyavotiana23.chessassets.R
 import io.github.nyavotiana23.chessassets.core.chess.Move
@@ -85,23 +89,22 @@ private enum class Highlight(val label: Int, val get: (HighlightColors) -> Long,
     LEGAL(R.string.settings_color_legal, { it.legalMove }, { h, c -> h.copy(legalMove = c) }),
     PREMOVE(R.string.settings_color_premove, { it.premove }, { h, c -> h.copy(premove = c) }),
     ARROW(R.string.settings_color_arrow, { it.engineArrow }, { h, c -> h.copy(engineArrow = c) }),
+    USER_ARROW(R.string.settings_color_user_arrow, { it.userArrow }, { h, c -> h.copy(userArrow = c) }),
 }
 
 private enum class CustomSquare { LIGHT, DARK }
 
+private fun ((SettingsAction) -> Unit).board(change: (BoardSettings) -> BoardSettings) =
+    this(SettingsAction.Update { it.copy(board = change(it.board)) })
+
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun BoardOptions(settings: AppSettings, onAction: (SettingsAction) -> Unit) {
-    val board = settings.board
-    fun change(transform: (BoardSettings) -> BoardSettings) = onAction(SettingsAction.Update { it.copy(board = transform(it.board)) })
-    var square by rememberSaveable { mutableStateOf<CustomSquare?>(null) }
-    var highlight by rememberSaveable { mutableStateOf<Highlight?>(null) }
-
+fun BoardThemeChoice(board: BoardSettings, onAction: (SettingsAction) -> Unit) {
     SectionHeader(stringResource(R.string.settings_board_theme))
     FlowRow(Modifier.padding(horizontal = Spacing.m), Arrangement.spacedBy(Spacing.xs), Arrangement.spacedBy(Spacing.xs)) {
         BoardThemes.all.forEach { theme ->
             Swatch(stringResource(theme.nameRes), theme.light, theme.dark, board.themeId == theme.id) {
-                change { it.copy(themeId = theme.id) }
+                onAction.board { it.copy(themeId = theme.id) }
             }
         }
         Swatch(
@@ -109,8 +112,61 @@ fun BoardOptions(settings: AppSettings, onAction: (SettingsAction) -> Unit) {
             Color(board.customLightSquare),
             Color(board.customDarkSquare),
             board.themeId == BoardSettings.CUSTOM_THEME_ID,
-        ) { change { it.copy(themeId = BoardSettings.CUSTOM_THEME_ID) } }
+        ) { onAction.board { it.copy(themeId = BoardSettings.CUSTOM_THEME_ID) } }
     }
+}
+
+@Composable
+fun CoordinatesChoice(board: BoardSettings, onAction: (SettingsAction) -> Unit) {
+    SectionHeader(stringResource(R.string.settings_coordinates))
+    Choice(CoordinatesMode.entries, board.coordinates, {
+        when (it) {
+            CoordinatesMode.OFF -> R.string.settings_off
+            CoordinatesMode.INSIDE -> R.string.settings_inside
+            CoordinatesMode.OUTSIDE -> R.string.settings_outside
+        }
+    }) { mode -> onAction.board { it.copy(coordinates = mode) } }
+}
+
+@Composable
+fun LegalMovesToggle(board: BoardSettings, onAction: (SettingsAction) -> Unit) =
+    Toggle(R.string.settings_legal_moves, board.showLegalMoves) { on -> onAction.board { it.copy(showLegalMoves = on) } }
+
+/** The piece sets side by side, by their knights; the settings screen shows them in full. */
+@Composable
+fun PieceSetStrip(board: BoardSettings, onAction: (SettingsAction) -> Unit) {
+    val theme = BoardThemes.resolve(board)
+    SectionHeader(stringResource(R.string.settings_piece_set))
+    Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = Spacing.m), Arrangement.spacedBy(Spacing.xs)) {
+        PieceSets.all.forEach { set ->
+            val selected = board.pieceSetId == set.id
+            Row(
+                Modifier
+                    .selectable(selected, role = Role.RadioButton) { onAction.board { it.copy(pieceSetId = set.id) } }
+                    .semantics { contentDescription = set.id }
+                    .border(2.dp, if (selected) MaterialTheme.colorScheme.primary else Color.Transparent)
+                    .padding(2.dp),
+            ) {
+                for ((side, square) in listOf(Side.WHITE to theme.dark, Side.BLACK to theme.light)) {
+                    Image(
+                        painterResource(set.drawable(Piece(side, PieceType.KNIGHT))),
+                        contentDescription = null,
+                        modifier = Modifier.background(square).size(Sizes.touchTarget),
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun BoardOptions(settings: AppSettings, onAction: (SettingsAction) -> Unit) {
+    val board = settings.board
+    fun change(transform: (BoardSettings) -> BoardSettings) = onAction.board(transform)
+    var square by rememberSaveable { mutableStateOf<CustomSquare?>(null) }
+    var highlight by rememberSaveable { mutableStateOf<Highlight?>(null) }
+
+    BoardThemeChoice(board, onAction)
     if (board.themeId == BoardSettings.CUSTOM_THEME_ID) {
         ColorRow(stringResource(R.string.settings_light_squares), board.customLightSquare) { square = CustomSquare.LIGHT }
         ColorRow(stringResource(R.string.settings_dark_squares), board.customDarkSquare) { square = CustomSquare.DARK }
@@ -148,15 +204,8 @@ fun BoardOptions(settings: AppSettings, onAction: (SettingsAction) -> Unit) {
         }
     }
 
-    SectionHeader(stringResource(R.string.settings_coordinates))
-    Choice(CoordinatesMode.entries, board.coordinates, {
-        when (it) {
-            CoordinatesMode.OFF -> R.string.settings_off
-            CoordinatesMode.INSIDE -> R.string.settings_inside
-            CoordinatesMode.OUTSIDE -> R.string.settings_outside
-        }
-    }) { mode -> change { it.copy(coordinates = mode) } }
-    Toggle(R.string.settings_legal_moves, board.showLegalMoves) { on -> change { it.copy(showLegalMoves = on) } }
+    CoordinatesChoice(board, onAction)
+    LegalMovesToggle(board, onAction)
     Toggle(R.string.settings_engine_arrows, board.showEngineArrows) { on -> change { it.copy(showEngineArrows = on) } }
 
     SectionHeader(stringResource(R.string.settings_highlights))

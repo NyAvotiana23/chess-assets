@@ -13,6 +13,13 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 
+/** The largest hash table offered: an eighth of the memory of the device. The engine is a process of its own, outside the app heap. */
+fun maxHashMb(context: Context): Int {
+    val info = ActivityManager.MemoryInfo()
+    context.getSystemService(ActivityManager::class.java).getMemoryInfo(info)
+    return (info.totalMem / (8 * 1024 * 1024)).toInt().coerceAtLeast(16)
+}
+
 /** Stockfish over UCI (ARCHITECTURE §6.6). The binary is packaged as a native library so that it can be executed. */
 @Singleton
 class StockfishEngine private constructor(engine: ChessEngine) : ChessEngine by engine {
@@ -27,8 +34,7 @@ class StockfishEngine private constructor(engine: ChessEngine) : ChessEngine by 
                 scope = CoroutineScope(SupervisorJob() + Dispatchers.IO),
             )
             context.registerComponentCallbacks(TrimCallbacks(process))
-            val memory = context.getSystemService(ActivityManager::class.java).memoryClass
-            return UciEngine(process, Runtime.getRuntime().availableProcessors(), (memory / 4).coerceAtLeast(1))
+            return UciEngine(process, Runtime.getRuntime().availableProcessors(), maxHashMb(context))
         }
     }
 

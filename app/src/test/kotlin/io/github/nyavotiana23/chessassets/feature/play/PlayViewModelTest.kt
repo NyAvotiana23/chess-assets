@@ -2,6 +2,7 @@ package io.github.nyavotiana23.chessassets.feature.play
 
 import androidx.lifecycle.SavedStateHandle
 import io.github.nyavotiana23.chessassets.core.chess.DrawReason
+import io.github.nyavotiana23.chessassets.core.chess.GameOutcome
 import io.github.nyavotiana23.chessassets.core.chess.Move
 import io.github.nyavotiana23.chessassets.core.chess.WinReason
 import io.github.nyavotiana23.chessassets.core.clock.Period
@@ -53,7 +54,7 @@ class PlayViewModelTest {
         vm.onAction(PlayAction.Start("Ana", "Bo"))
         vm.play("f2f3", "e7e5", "g2g4", "d8h4")
 
-        assertEquals(Ending(winner = Side.BLACK, win = WinReason.CHECKMATE), vm.state.value.ending)
+        assertEquals(GameOutcome.Win(Side.BLACK, WinReason.CHECKMATE), vm.state.value.ending)
         val saved = games.games.value.values.single()
         assertEquals(GameResult.BLACK_WINS, saved.result)
         assertEquals("Ana", saved.white)
@@ -100,7 +101,7 @@ class PlayViewModelTest {
         vm.play("e2e4")
         time.advance(2.minutes)
         vm.onAction(PlayAction.Tick)
-        assertEquals(Ending(winner = Side.WHITE, win = WinReason.TIMEOUT), vm.state.value.ending)
+        assertEquals(GameOutcome.Win(Side.WHITE, WinReason.TIMEOUT), vm.state.value.ending)
 
         val restored = viewModel(handle).state.value
         assertEquals(vm.state.value.ending, restored.ending)

@@ -25,7 +25,7 @@ import io.github.nyavotiana23.chessassets.core.chess.ReviewProgress
 import io.github.nyavotiana23.chessassets.core.chess.Rules
 import io.github.nyavotiana23.chessassets.core.chess.SavedGame
 import io.github.nyavotiana23.chessassets.core.chess.SearchLimit
-import io.github.nyavotiana23.chessassets.core.chess.ValidationError
+import io.github.nyavotiana23.chessassets.core.chess.Square
 import io.github.nyavotiana23.chessassets.core.model.AppSettings
 import io.github.nyavotiana23.chessassets.core.model.DispatcherProvider
 import io.github.nyavotiana23.chessassets.core.model.GameId
@@ -77,8 +77,8 @@ data class AnalysisUiState(
     val engine: EngineView? = null,
     val preview: Preview? = null,
     val flipped: Boolean = false,
-    /** User arrows of the shown position; from == to is a circle. */
-    val arrows: List<Pair<String, String>> = emptyList(),
+    /** User arrows of the shown position with their colour, 0 until [ARROW_COLORS]; from == to is a circle. */
+    val arrows: Map<Pair<Square, Square>, Int> = emptyMap(),
     val review: GameReview? = null,
     /** The main line [review] belongs to; the review is hidden once the line changes. */
     val reviewLine: List<NodeId> = emptyList(),
@@ -87,6 +87,9 @@ data class AnalysisUiState(
     /** Games of a multi-game PGN waiting for a choice. */
     val chooser: List<PgnGame> = emptyList(),
 )
+
+/** DESIGN §3.3. */
+const val ARROW_COLORS = 4
 
 sealed interface AnalysisAction {
     data class Board(val intent: BoardIntent) : AnalysisAction
@@ -169,6 +172,7 @@ class AnalysisViewModel @Inject constructor(
             appSettings = settings.settings.first()
             mutableState.update { it.copy(multiPv = appSettings.engine.multiPv.coerceIn(1, 5)) }
             open()
+            settings.settings.collect { appSettings = it }
         }
     }
 
@@ -198,7 +202,11 @@ class AnalysisViewModel @Inject constructor(
                 val game = Pgn.parseAll(entry.pgn).firstOrNull() ?: return
                 load(game, gameId, entry.reviewJson?.let(::decodeReview))
             }
-            pgn != null -> loadPgn(pgn)
+            // A line from the opening explorer: its last position is the one to analyse (PRD F5.7).
+            pgn != null -> {
+                loadPgn(pgn)
+                move { board.toEnd() }
+            }
             fen != null -> loadFen(fen)
         }
     }
@@ -264,8 +272,10 @@ class AnalysisViewModel @Inject constructor(
     private fun onBoard(intent: BoardIntent) {
         if (current.preview != null) return
         if (intent is BoardIntent.DrawArrow) {
-            val arrow = intent.from.name to intent.to.name
-            mutableState.update { it.copy(arrows = if (arrow in it.arrows) it.arrows - arrow else it.arrows + arrow) }
+            // Drawing the same arrow again gives it the next colour, and removes it after the last one.
+            val arrow = intent.from to intent.to
+            val color = current.arrows[arrow]?.plus(1) ?: 0
+            mutableState.update { it.copy(arrows = if (color == ARROW_COLORS) it.arrows - arrow else it.arrows + (arrow to color)) }
             return
         }
         val before = board.currentId
@@ -279,7 +289,7 @@ class AnalysisViewModel @Inject constructor(
     }
 
     private fun positionChanged() {
-        mutableState.update { it.copy(preview = null, arrows = emptyList(), engine = null) }
+        mutableState.update { it.copy(preview = null, arrows = emptyMap(), engine = null) }
         persist()
         restartEngine()
     }
@@ -313,7 +323,6 @@ class AnalysisViewModel @Inject constructor(
         val request = AnalysisRequest(board.tree.root.position.fen, board.uciMoves, current.multiPv, current.limit.limit)
         engineJob = viewModelScope.launch {
             try {
-                engine.configure(appSettings.engine.engineOptions())
                 engine.analyse(request).collect { info ->
                     mutableState.update { it.copy(engine = view(info, position)) }
                 }
@@ -379,7 +388,6 @@ class AnalysisViewModel @Inject constructor(
         mutableState.update { it.copy(reviewing = 0 to line.size, engine = null, preview = null) }
         reviewJob = viewModelScope.launch {
             try {
-                engine.configure(appSettings.engine.engineOptions())
                 reviews.review(game, appSettings.engine.reviewTimePerMoveMs, appSettings.review).collect { progress ->
                     when (progress) {
                         is ReviewProgress.Running -> mutableState.update { it.copy(reviewing = progress.done to progress.total) }

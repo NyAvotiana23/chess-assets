@@ -22,8 +22,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
+import androidx.compose.material.icons.automirrored.rounded.LastPage
 import androidx.compose.material.icons.rounded.FirstPage
-import androidx.compose.material.icons.rounded.LastPage
 import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material.icons.rounded.SwapVert
 import androidx.compose.material3.AlertDialog
@@ -57,8 +57,8 @@ import io.github.nyavotiana23.chessassets.core.chess.Move
 import io.github.nyavotiana23.chessassets.core.chess.MoveClassification
 import io.github.nyavotiana23.chessassets.core.chess.NodeId
 import io.github.nyavotiana23.chessassets.core.chess.Rules
-import io.github.nyavotiana23.chessassets.core.chess.Square
 import io.github.nyavotiana23.chessassets.core.model.Side
+import io.github.nyavotiana23.chessassets.feature.settings.QuickSettingsButton
 import io.github.nyavotiana23.chessassets.ui.LocalAppSettings
 import io.github.nyavotiana23.chessassets.ui.board.BoardAppearance
 import io.github.nyavotiana23.chessassets.ui.board.BoardArrow
@@ -101,6 +101,8 @@ fun AnalysisScreen(
     onEdit: (fen: String) -> Unit,
     onPlayBot: (fen: String) -> Unit,
     onPlayLocal: (fen: String) -> Unit,
+    onSettings: () -> Unit,
+    onSend: (pgn: String) -> Unit,
 ) {
     var input by rememberSaveable { mutableStateOf<TextInput?>(null) }
     val context = LocalContext.current
@@ -132,7 +134,7 @@ fun AnalysisScreen(
         to(board.position.fen)
     }
 
-    ScreenScaffold(stringResource(R.string.analysis_title), onBack) {
+    ScreenScaffold(stringResource(R.string.analysis_title), onBack, actions = { QuickSettingsButton(onSettings) }) {
         BoardLayout(
             Modifier.weight(1f),
             board = { modifier -> EvalBoard(state, board, onAction, modifier) },
@@ -158,6 +160,7 @@ fun AnalysisScreen(
                     onInput = { input = it },
                     onOpenFile = { openFile.launch(arrayOf("application/x-chess-pgn", "application/vnd.chess-pgn", "text/*", "*/*")) },
                     onShare = { context.shareText(exportPgn()) },
+                    onSend = { onSend(exportPgn()) },
                     onEdit = { leave(onEdit) },
                     onPlayBot = { leave(onPlayBot) },
                     onPlayLocal = { leave(onPlayLocal) },
@@ -218,6 +221,9 @@ private fun EvalBoard(state: AnalysisUiState, board: BoardController, onAction: 
     }
 }
 
+/** Red, blue and purple, after the colour of the settings. */
+private val MORE_ARROW_COLORS = longArrayOf(0xCCE0604F, 0xCC7FA7C9, 0xCC9B7FC9)
+
 /** The best move of each line (thinner and lighter for the next ones) and the user's arrows. */
 @Composable
 private fun arrows(state: AnalysisUiState, board: BoardController): List<BoardArrow> {
@@ -232,8 +238,8 @@ private fun arrows(state: AnalysisUiState, board: BoardController): List<BoardAr
             BoardArrow(move.from, move.to, color, if (index == 0) 1f else 0.6f)
         }
     }
-    return engine + state.arrows.mapNotNull { (from, to) ->
-        BoardArrow(Square.parse(from) ?: return@mapNotNull null, Square.parse(to) ?: return@mapNotNull null, colors.userArrow)
+    return engine + state.arrows.map { (arrow, color) ->
+        BoardArrow(arrow.first, arrow.second, if (color == 0) colors.userArrow else MORE_ARROW_COLORS[color - 1])
     }
 }
 
@@ -277,7 +283,7 @@ private fun EngineControls(state: AnalysisUiState, onAction: (AnalysisAction) ->
                 )
             },
             onSelect = { onAction(AnalysisAction.Limit(it)) },
-            modifier = Modifier.padding(horizontal = Spacing.m),
+            modifier = Modifier.padding(horizontal = Spacing.m, vertical = Spacing.xs),
         )
     }
 }
@@ -327,7 +333,7 @@ private fun Navigation(onAction: (AnalysisAction) -> Unit) {
         IconButton({ onAction(AnalysisAction.Forward) }) {
             Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, stringResource(R.string.analysis_next))
         }
-        IconButton({ onAction(AnalysisAction.End) }) { Icon(Icons.Rounded.LastPage, stringResource(R.string.analysis_last)) }
+        IconButton({ onAction(AnalysisAction.End) }) { Icon(Icons.AutoMirrored.Rounded.LastPage, stringResource(R.string.analysis_last)) }
         IconButton({ onAction(AnalysisAction.Flip) }) { Icon(Icons.Rounded.SwapVert, stringResource(R.string.analysis_flip)) }
     }
 }
@@ -337,7 +343,7 @@ private fun Navigation(onAction: (AnalysisAction) -> Unit) {
 private fun Variations(board: BoardController, onAction: (AnalysisAction) -> Unit) {
     if (board.node.parent == null) return
     val sideLine = board.tree.pathTo(board.currentId).zipWithNext().any { (parent, child) -> parent.children.first() != child.id }
-    FlowRow(Modifier.padding(horizontal = Spacing.m), Arrangement.spacedBy(Spacing.xs)) {
+    FlowRow(Modifier.padding(horizontal = Spacing.m), Arrangement.spacedBy(Spacing.xs), Arrangement.spacedBy(Spacing.xs)) {
         if (sideLine) TextButton(stringResource(R.string.analysis_promote), { onAction(AnalysisAction.Promote) })
         TextButton(stringResource(R.string.analysis_delete_from_here), { onAction(AnalysisAction.Delete) })
     }
@@ -419,13 +425,14 @@ private fun Actions(
     onInput: (TextInput) -> Unit,
     onOpenFile: () -> Unit,
     onShare: () -> Unit,
+    onSend: () -> Unit,
     onEdit: () -> Unit,
     onPlayBot: () -> Unit,
     onPlayLocal: () -> Unit,
 ) {
     val hasMoves = board.tree.root.children.isNotEmpty()
     var menu by remember { mutableStateOf(false) }
-    FlowRow(Modifier.fillMaxWidth().padding(Spacing.m), Arrangement.spacedBy(Spacing.xs)) {
+    FlowRow(Modifier.fillMaxWidth().padding(Spacing.m), Arrangement.spacedBy(Spacing.xs), Arrangement.spacedBy(Spacing.xs)) {
         SecondaryButton(
             stringResource(R.string.analysis_review),
             { onAction(AnalysisAction.Review) },
@@ -447,6 +454,7 @@ private fun Actions(
                 item(R.string.analysis_edit_position, onEdit)
                 item(R.string.analysis_save) { onAction(AnalysisAction.SaveToLibrary) }
                 item(R.string.analysis_share, onShare)
+                item(R.string.sync_send_to_phone, onSend)
             }
         }
     }

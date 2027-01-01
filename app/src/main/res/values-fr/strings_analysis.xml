@@ -13,9 +13,9 @@
     <string name="analysis_previous">Coup précédent</string>
     <string name="analysis_next">Coup suivant</string>
     <string name="analysis_last">Dernier coup</string>
-    <string name="analysis_flip">Retourner l\'échiquier</string>
+    <string name="analysis_flip">Retourner l’échiquier</string>
     <string name="analysis_promote">Promouvoir la variante</string>
-    <string name="analysis_delete_from_here">Supprimer à partir d\'ici</string>
+    <string name="analysis_delete_from_here">Supprimer à partir d’ici</string>
     <string name="analysis_review">Bilan de la partie</string>
     <string name="analysis_reviewing">Analyse du coup %1$d sur %2$d</string>
     <string name="analysis_best_move">Meilleur coup</string>
@@ -26,7 +26,7 @@
     <string name="analysis_white">Blancs</string>
     <string name="analysis_black">Noirs</string>
     <string name="analysis_counts">%1$s : ★ %2$d, ?! %3$d, ? %4$d, ?? %5$d</string>
-    <string name="analysis_play_bot">Jouer contre le bot d\'ici</string>
+    <string name="analysis_play_bot">Jouer contre le bot d’ici</string>
     <string name="analysis_play_local">Continuer à deux</string>
     <string name="analysis_paste_pgn">Coller un PGN</string>
     <string name="analysis_open_file">Ouvrir un fichier PGN</string>
@@ -37,9 +37,9 @@
     <string name="analysis_from_clipboard">Coller depuis le presse-papiers</string>
     <string name="analysis_choose_game">Choisir une partie</string>
     <string name="analysis_invalid_pgn">Aucune partie lisible dans ce texte</string>
-    <string name="analysis_invalid_fen">Ce FEN n\'est pas valide</string>
-    <string name="analysis_illegal_fen">Cette position n\'est pas légale</string>
-    <string name="analysis_engine_error">Le moteur s\'est arrêté de façon inattendue</string>
+    <string name="analysis_invalid_fen">Ce FEN n’est pas valide</string>
+    <string name="analysis_illegal_fen">Cette position n’est pas légale</string>
+    <string name="analysis_engine_error">Le moteur s’est arrêté de façon inattendue</string>
     <string name="analysis_saved">Enregistré dans la bibliothèque</string>
     <string name="analysis_file_error">Impossible de lire le fichier</string>
 </resources>

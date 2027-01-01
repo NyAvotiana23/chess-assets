@@ -1,6 +1,5 @@
 package io.github.nyavotiana23.chessassets.feature.settings
 
-import android.app.ActivityManager
 import android.content.Intent
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -26,7 +25,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.material3.ScrollableTabRow
+import androidx.compose.material3.PrimaryScrollableTabRow
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -53,7 +52,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import androidx.core.os.LocaleListCompat
-import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.nyavotiana23.chessassets.BuildConfig
 import io.github.nyavotiana23.chessassets.R
@@ -66,8 +65,11 @@ import io.github.nyavotiana23.chessassets.core.model.GameplaySettings
 import io.github.nyavotiana23.chessassets.core.model.ImportMode
 import io.github.nyavotiana23.chessassets.core.model.MoveInput
 import io.github.nyavotiana23.chessassets.core.model.OrientationMode
+import io.github.nyavotiana23.chessassets.core.model.ReviewThresholds
 import io.github.nyavotiana23.chessassets.core.model.SoundSettings
 import io.github.nyavotiana23.chessassets.core.model.ThemeMode
+import io.github.nyavotiana23.chessassets.defaultEngineThreads
+import io.github.nyavotiana23.chessassets.engine.maxHashMb
 import io.github.nyavotiana23.chessassets.ui.designsystem.ChessAssetsTheme
 import io.github.nyavotiana23.chessassets.ui.designsystem.ChessAssetsType
 import io.github.nyavotiana23.chessassets.ui.designsystem.PrimaryButton
@@ -125,7 +127,7 @@ fun SettingsScreen(state: SettingsUiState, onAction: (SettingsAction) -> Unit, o
         return
     }
     ScreenScaffold(stringResource(R.string.home_settings), onBack) {
-        ScrollableTabRow(section.ordinal, edgePadding = 0.dp) {
+        PrimaryScrollableTabRow(section.ordinal, edgePadding = 0.dp) {
             Section.entries.forEach { entry ->
                 Tab(entry == section, { section = entry }, text = { Text(stringResource(entry.title)) })
             }
@@ -139,7 +141,10 @@ fun SettingsScreen(state: SettingsUiState, onAction: (SettingsAction) -> Unit, o
                         Section.BOARD -> BoardOptions(state.settings, onAction)
                         Section.GAMEPLAY -> Gameplay(state.settings, onAction)
                         Section.SOUND -> Sound(state.settings, onAction)
-                        Section.ENGINE -> Engine(state.settings.engine, onAction)
+                        Section.ENGINE -> {
+                            Engine(state.settings.engine, onAction)
+                            ReviewOptions(state.settings.review, onAction)
+                        }
                         Section.APP -> AppOptions(state.settings, onAction)
                         Section.DATA -> Data(state, onAction)
                         Section.ABOUT -> About { license = it }
@@ -263,17 +268,22 @@ private fun Sound(settings: AppSettings, onAction: (SettingsAction) -> Unit) {
     Toggle(R.string.settings_sound_press, clock.pressSound) { on -> clockChange { it.copy(pressSound = on) } }
     Toggle(R.string.settings_sound_low_time, clock.lowTimeSound) { on -> clockChange { it.copy(lowTimeSound = on) } }
     Toggle(R.string.settings_sound_flag, clock.flagSound) { on -> clockChange { it.copy(flagSound = on) } }
+    VolumeSlider(sound, onAction)
+    Toggle(R.string.settings_vibration, sound.vibration) { on -> change { it.copy(vibration = on) } }
+    Toggle(R.string.settings_clock_vibration, clock.vibration) { on -> clockChange { it.copy(vibration = on) } }
+}
+
+@Composable
+fun VolumeSlider(sound: SoundSettings, onAction: (SettingsAction) -> Unit) {
     val label = stringResource(R.string.settings_volume)
     var volume by remember(sound.volume) { mutableFloatStateOf(sound.volume) }
     Text(label, Modifier.padding(horizontal = Spacing.m))
     Slider(
         value = volume,
         onValueChange = { volume = it },
-        onValueChangeFinished = { change { it.copy(volume = volume) } },
+        onValueChangeFinished = { onAction(SettingsAction.Update { it.copy(sound = it.sound.copy(volume = volume)) }) },
         modifier = Modifier.padding(horizontal = Spacing.m).semantics { contentDescription = label },
     )
-    Toggle(R.string.settings_vibration, sound.vibration) { on -> change { it.copy(vibration = on) } }
-    Toggle(R.string.settings_clock_vibration, clock.vibration) { on -> clockChange { it.copy(vibration = on) } }
 }
 
 private val HASH_SIZES = listOf(16, 32, 64, 128, 256, 512, 1024)
@@ -284,18 +294,12 @@ private fun Engine(engine: EngineSettings, onAction: (SettingsAction) -> Unit) {
     fun change(transform: (EngineSettings) -> EngineSettings) = onAction(SettingsAction.Update { it.copy(engine = transform(it.engine)) })
     val context = LocalContext.current
     val cores = remember { Runtime.getRuntime().availableProcessors() }
-    // The hash table may use at most an eighth of the memory of the device.
-    val maxHash = remember {
-        val info = ActivityManager.MemoryInfo()
-        context.getSystemService(ActivityManager::class.java).getMemoryInfo(info)
-        (info.totalMem / (8 * 1024 * 1024)).toInt()
-    }
-    val automatic = (cores - 1).coerceAtLeast(1)
-    Stepper(R.string.settings_threads, engine.threads ?: automatic, 1..cores) { n -> change { it.copy(threads = n) } }
+    val maxHash = remember { maxHashMb(context) }
+    Stepper(R.string.settings_threads, engine.threads ?: defaultEngineThreads(), 1..cores) { n -> change { it.copy(threads = n) } }
     if (engine.threads != null) ActionRow(R.string.settings_threads_auto) { change { it.copy(threads = null) } }
     SectionHeader(stringResource(R.string.settings_hash))
     FlowRow(Modifier.padding(horizontal = Spacing.m), Arrangement.spacedBy(Spacing.xs)) {
-        HASH_SIZES.filter { it <= maxHash.coerceAtLeast(HASH_SIZES.first()) }.forEach { size ->
+        HASH_SIZES.filter { it <= maxHash }.forEach { size ->
             FilterChip(engine.hashMb == size, { change { it.copy(hashMb = size) } }, { Text("$size MB") })
         }
     }
@@ -306,6 +310,23 @@ private fun Engine(engine: EngineSettings, onAction: (SettingsAction) -> Unit) {
     Stepper(R.string.settings_review_time, (engine.reviewTimePerMoveMs / 500).toInt(), 1..60, format = { "${it / 2.0} s" }) { n ->
         change { it.copy(reviewTimePerMoveMs = n * 500L) }
     }
+}
+
+/** The drops in winning chances that mark a move (PRD F6.4), kept in order: inaccuracy < mistake < blunder. */
+@Composable
+private fun ReviewOptions(review: ReviewThresholds, onAction: (SettingsAction) -> Unit) {
+    fun change(transform: (ReviewThresholds) -> ReviewThresholds) =
+        onAction(SettingsAction.Update { it.copy(review = transform(it.review)) })
+    val percent = { value: Int -> "$value %" }
+    SectionHeader(stringResource(R.string.settings_review))
+    Text(stringResource(R.string.settings_review_hint), Modifier.padding(horizontal = Spacing.m), ChessAssetsTheme.colors.textMuted)
+    Stepper(R.string.settings_inaccuracy, review.inaccuracy, 1 until review.mistake, format = percent) { n ->
+        change { it.copy(inaccuracy = n) }
+    }
+    Stepper(R.string.settings_mistake, review.mistake, review.inaccuracy + 1 until review.blunder, format = percent) { n ->
+        change { it.copy(mistake = n) }
+    }
+    Stepper(R.string.settings_blunder, review.blunder, review.mistake + 1..50, format = percent) { n -> change { it.copy(blunder = n) } }
 }
 
 @Composable

@@ -9,20 +9,27 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Remove
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -39,6 +46,45 @@ import androidx.compose.ui.text.style.TextAlign
 import io.github.nyavotiana23.chessassets.R
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+
+/**
+ * A one-line text field for a [value] kept in a view model. It shows its own text: a value that comes back through
+ * a flow is late, and writing it into the field would reorder the letters of fast typing.
+ */
+@Composable
+fun InputField(
+    value: String,
+    onValueChange: (String) -> Unit,
+    label: String,
+    modifier: Modifier = Modifier,
+    leadingIcon: @Composable (() -> Unit)? = null,
+    keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
+) {
+    var text by rememberSaveable { mutableStateOf(value) }
+    val sent = remember { mutableListOf<String>() }
+    LaunchedEffect(value) {
+        val echo = sent.indexOf(value)
+        if (echo >= 0) {
+            sent.subList(0, echo + 1).clear()
+        } else {
+            sent.clear()
+            text = value
+        }
+    }
+    OutlinedTextField(
+        value = text,
+        onValueChange = {
+            if (it != text) sent += it
+            text = it
+            onValueChange(it)
+        },
+        label = { Text(label) },
+        leadingIcon = leadingIcon,
+        singleLine = true,
+        keyboardOptions = keyboardOptions,
+        modifier = modifier.fillMaxWidth(),
+    )
+}
 
 /** A short exclusive choice. */
 @Composable

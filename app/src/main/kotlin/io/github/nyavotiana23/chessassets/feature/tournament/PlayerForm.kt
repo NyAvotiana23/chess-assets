@@ -88,6 +88,8 @@ fun PlayerForm(
         if (savedPlayers == seen) return@LaunchedEffect
         seen = savedPlayers
         if (closeAfterSave || !isNew) {
+            // The list shows the player; the message would only cover its buttons.
+            snackbar.currentSnackbarData?.dismiss()
             onClose()
         } else {
             lastName = ""
@@ -183,7 +185,11 @@ fun PlayerForm(
                         error = R.string.t_err_number.takeIf { yearError },
                     )
                     SecondaryButton(
-                        "${stringResource(R.string.t_title_field)}: ${title?.name ?: stringResource(R.string.t_none)}",
+                        stringResource(
+                            R.string.label_value,
+                            stringResource(R.string.t_title_field),
+                            title?.name ?: stringResource(R.string.t_none),
+                        ),
                         { choosingTitle = true },
                     )
                 }

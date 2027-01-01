@@ -11,6 +11,7 @@ import io.github.nyavotiana23.chessassets.feature.local.FakeTime
 import io.github.nyavotiana23.chessassets.feature.local.FakeTimeControls
 import io.github.nyavotiana23.chessassets.feature.local.unusedTournamentService
 import io.github.nyavotiana23.chessassets.ui.board.FeedbackEvent
+import io.github.nyavotiana23.chessassets.ui.game.formatClock
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNull

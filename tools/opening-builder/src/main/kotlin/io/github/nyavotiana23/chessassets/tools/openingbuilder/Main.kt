@@ -5,27 +5,42 @@ import java.net.URI
 import java.time.Instant
 
 private const val REPOSITORY = "lichess-org/chess-openings"
+private const val SOURCES = "https://github.com/$REPOSITORY and https://database.lichess.org through https://database.nikonoel.fr (CC0)"
 private const val DEFAULT_OUTPUT = "data/src/main/assets/openings.db"
 private val FILES = listOf("a.tsv", "b.tsv", "c.tsv", "d.tsv", "e.tsv")
 
 /**
- * Builds `openings.db` from the CC0 opening names of [REPOSITORY] (ARCHITECTURE §6.5).
+ * Builds `openings.db` (ARCHITECTURE §6.5) from the CC0 opening names of [REPOSITORY], and optionally:
+ * - `--games <dir>`: PGN files (or zips of them) of Lichess games, for the tree and its statistics;
+ * - `--engine <command>`: a UCI engine, to evaluate every position;
+ * - `--names <dir>`: local `a.tsv`..`e.tsv` instead of the latest commit;
+ * - `--output <file>`.
  *
- * Usage: `./gradlew :tools:opening-builder:run --args="[output.db] [dir with a.tsv..e.tsv]"`.
- * Without a directory the files are downloaded from the latest commit of the repository.
+ * Usage: `./gradlew :tools:opening-builder:run --args="--games dumps --engine native/out/host/stockfish"`.
  */
 fun main(args: Array<String>) {
-    val output = File(args.getOrNull(0) ?: DEFAULT_OUTPUT)
-    val directory = args.getOrNull(1)?.let(::File)
-    val commit = if (directory == null) latestCommit() else "local"
-    val lines = FILES.flatMap { name ->
-        parseTsv(directory?.resolve(name)?.readText() ?: download("https://raw.githubusercontent.com/$REPOSITORY/$commit/$name"))
-    }
+    val options = args.toList().chunked(2).associate { (name, value) -> name to value }
+    val unknown = options.keys - setOf("--output", "--names", "--games", "--engine")
+    require(unknown.isEmpty()) { "unknown option $unknown" }
+    val output = File(options["--output"] ?: DEFAULT_OUTPUT)
+    val names = options["--names"]?.let(::File)
+    val commit = if (names == null) latestCommit() else "local"
+    val book = buildBook(
+        FILES.flatMap { name ->
+            parseTsv(names?.resolve(name)?.readText() ?: download("https://raw.githubusercontent.com/$REPOSITORY/$commit/$name"))
+        },
+    )
+    val games = options["--games"]?.let { directory ->
+        val files = File(directory).walk().filter { it.extension in setOf("pgn", "zip") }.sorted().toList()
+        require(files.isNotEmpty()) { "no PGN in $directory" }
+        addGames(book, files)
+    } ?: 0
+    options["--engine"]?.let { evaluate(book, it.split(' ')) }
     val build = Instant.now().toString()
-    val meta = mapOf("source" to "https://github.com/$REPOSITORY (CC0)", "commit" to commit, "build" to build)
-    val stats = writeDatabase(output, buildBook(lines), meta)
+    val meta = mapOf("source" to SOURCES, "commit" to commit, "games" to "$games", "build" to build)
+    val stats = writeDatabase(output, book, meta)
     File("${output.path}.build").writeText("$build\n")
-    println("${output.path}: ${output.length()} bytes, $stats, commit $commit")
+    println("${output.path}: ${output.length()} bytes, $stats, $games games, commit $commit")
 }
 
 private fun latestCommit(): String {

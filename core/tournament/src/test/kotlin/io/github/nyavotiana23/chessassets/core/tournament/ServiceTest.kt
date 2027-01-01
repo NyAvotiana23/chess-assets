@@ -131,6 +131,20 @@ class ServiceTest {
 
         assertEquals(listOf(2, 1, 1), table.state.rounds.map { it.boards.size })
         assertEquals(DomainError.NoMoreRounds, table.error(TournamentCommand.PairNextRound))
+
+        table.ok(TournamentCommand.UnpairLastRound)
+        table.ok(TournamentCommand.Start)
+        assertEquals(listOf(2, 2, 2), table.state.rounds.map { it.boards.size })
+        table.ok(TournamentCommand.Withdraw(PlayerId("p4"), 1))
+    }
+
+    @Test
+    fun removedPlayerLosesTheRequestedBye() = runTest {
+        val table = swiss()
+        table.ok(TournamentCommand.RequestBye(PlayerId("p9"), 1))
+        table.ok(TournamentCommand.RemovePlayer(PlayerId("p9")))
+        table.ok(TournamentCommand.PairNextRound)
+        assertTrue(table.state.rounds.single().byes.isEmpty())
     }
 
     @Test

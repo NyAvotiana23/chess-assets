@@ -13,7 +13,9 @@ class BoardTest {
 
     @Test
     fun rejectsMalformedFen() {
-        listOf("", "8/8/8 w - -", "9/8/8/8/8/8/8/8 w - - 0 1", "8/8/8/8/8/8/8/8 x - - 0 1").forEach {
+        val malformed = listOf("", "8/8/8 w - -", "9/8/8/8/8/8/8/8 w - - 0 1", "8/8/8/8/8/8/8/8 x - - 0 1")
+        val counters = listOf("8/8/8/8/8/8/8/8 w - - -5 1", "8/8/8/8/8/8/8/8 w - - 2147483647 1", "8/8/8/8/8/8/8/8 w - - 0 -1")
+        (malformed + counters).forEach {
             assertNull(Position.parse(it))
         }
     }

@@ -4,13 +4,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.platform.LocalConfiguration
-import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
 import io.github.nyavotiana23.chessassets.feature.analysis.navigateToAnalysis
 import io.github.nyavotiana23.chessassets.feature.editor.navigateToEditor
+import io.github.nyavotiana23.chessassets.feature.settings.navigateToSettings
 import io.github.nyavotiana23.chessassets.ui.LocalAppSettings
 import io.github.nyavotiana23.chessassets.ui.board.rememberBoardFeedback
 import kotlinx.serialization.Serializable
@@ -51,7 +52,11 @@ fun NavGraphBuilder.manualGraph(navController: NavController) {
         LessonScreen(
             state,
             viewModel::onAction,
-            BoardLinks(analyse = { navController.navigateToAnalysis(fen = it) }, edit = { navController.navigateToEditor(it) }),
+            BoardLinks(
+                analyse = { navController.navigateToAnalysis(fen = it) },
+                edit = { navController.navigateToEditor(it) },
+                settings = { navController.navigateToSettings() },
+            ),
             onBack = { navController.popBackStack() },
         )
     }

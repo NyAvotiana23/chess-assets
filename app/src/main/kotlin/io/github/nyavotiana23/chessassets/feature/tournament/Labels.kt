@@ -122,6 +122,7 @@ fun Resources.errorMessage(error: DomainError): String = when (error) {
     is DomainError.InvalidCommand -> getString(
         when {
             "next match" in error.reason -> R.string.t_err_next_started
+            "open matches" in error.reason -> R.string.t_err_open_matches
             "finished board" in error.reason -> R.string.t_err_edit
             else -> R.string.t_err_generic
         },

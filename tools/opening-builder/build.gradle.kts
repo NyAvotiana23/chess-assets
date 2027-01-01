@@ -17,6 +17,8 @@ kotlin {
 
 application {
     mainClass.set("io.github.nyavotiana23.chessassets.tools.openingbuilder.MainKt")
+    // Every replayed game is held in memory until the tree is pruned.
+    applicationDefaultJvmArgs = listOf("-Xmx4g")
 }
 
 dependencies {

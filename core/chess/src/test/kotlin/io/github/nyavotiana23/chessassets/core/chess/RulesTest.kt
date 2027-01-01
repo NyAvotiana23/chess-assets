@@ -76,6 +76,18 @@ class RulesTest {
         val stalemate = position("7k/5Q2/6K1/8/8/8/8/8 b - - 0 1")
         assertTrue(Rules.isStalemate(stalemate))
         assertEquals(GameOutcome.Draw(DrawReason.STALEMATE), Rules.outcome(listOf(stalemate)))
+    }
+
+    @Test
+    fun timeoutNeedsMatingMaterial() {
+        fun flagged(fen: String) = Rules.timeout(requireNotNull(Position.parse(fen)), flagged = Side.WHITE)
+        val loss = GameOutcome.Win(Side.BLACK, WinReason.TIMEOUT)
+        val draw = GameOutcome.Draw(DrawReason.INSUFFICIENT_MATERIAL)
+        assertEquals(draw, flagged("4k3/8/8/8/8/8/8/Q3K3 w - -"))
+        assertEquals(draw, flagged("4k1n1/8/8/8/8/8/8/4K3 w - -"))
+        // A helpmate is possible with a white pawn on the board.
+        assertEquals(loss, flagged("4k1n1/8/8/8/8/8/P7/4K3 w - -"))
+        assertEquals(loss, flagged("4k3/p7/8/8/8/8/8/4K3 w - -"))
         listOf("4k3/8/8/8/8/8/8/4K3 w - - 0 1", "4k3/8/8/8/8/8/8/4KN2 w - - 0 1", "2b1k3/8/8/8/8/8/8/4KB2 w - - 0 1")
             .forEach { assertTrue(Rules.isInsufficientMaterial(position(it)), it) }
         listOf("4kn2/8/8/8/8/8/8/4KN2 w - - 0 1", "4k3/8/8/8/8/8/P7/4K3 w - - 0 1")

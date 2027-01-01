@@ -59,4 +59,6 @@
         <item quantity="one">%d game added to your library.</item>
         <item quantity="other">%d games added to your library.</item>
     </plurals>
+    <string name="sync_send_to_phone">Send to another phone</string>
+    <string name="sync_proposal_ko">Round %1$d, game %2$d: %3$s, from %4$s</string>
 </resources>

@@ -41,6 +41,7 @@ import io.github.nyavotiana23.chessassets.R
 import io.github.nyavotiana23.chessassets.core.model.GameResult
 import io.github.nyavotiana23.chessassets.core.model.PlayerId
 import io.github.nyavotiana23.chessassets.core.model.Score
+import io.github.nyavotiana23.chessassets.core.tournament.GameSlot
 import io.github.nyavotiana23.chessassets.core.tournament.KnockoutMatch
 import io.github.nyavotiana23.chessassets.core.tournament.TiebreakStage
 import io.github.nyavotiana23.chessassets.core.tournament.TournamentCommand
@@ -123,7 +124,7 @@ fun BracketTab(state: DetailUiState, onAction: (DetailAction) -> Unit, onClock: 
         }
     }
     matches.find { it.id == open }?.let { match ->
-        MatchSheet(tournament, state.readOnly, match, onAction, onClock, onDismiss = { open = null })
+        MatchSheet(state, tournament, match, onAction, onClock, onDismiss = { open = null })
     }
     FinishDialog(confirmFinish, onAction) { confirmFinish = false }
 }
@@ -191,8 +192,8 @@ private fun MatchCard(state: TournamentState, match: KnockoutMatch, onClick: () 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun MatchSheet(
+    ui: DetailUiState,
     state: TournamentState,
-    readOnly: Boolean,
     match: KnockoutMatch,
     onAction: (DetailAction) -> Unit,
     onClock: OpenClock,
@@ -202,8 +203,7 @@ private fun MatchSheet(
     val resources = LocalResources.current
     var correcting by rememberSaveable { mutableStateOf<Int?>(null) }
     val next = knockoutNextGame(match, settings, state.initialColor)
-    // The deputy protocol carries rounds and boards only, so knockout stays with the host.
-    val running = state.status != TournamentStatus.DRAFT && !readOnly
+    val running = state.status != TournamentStatus.DRAFT && ui.canEnterResults
 
     fun name(id: PlayerId?) = id?.let { state.players[it]?.fullName }.orEmpty()
 
@@ -214,7 +214,7 @@ private fun MatchSheet(
     }
 
     fun record(index: Int, result: GameResult) {
-        onAction(DetailAction.Execute(TournamentCommand.RecordKnockoutGame(match.id, index, result)))
+        onAction(DetailAction.RecordResult(GameSlot(match.round, index, match.id), result))
         correcting = null
     }
 
@@ -228,7 +228,7 @@ private fun MatchSheet(
                 TextButton(
                     "${resources.getString(R.string.t_ko_game, game.index + 1)} · ${stageName(game.stage)} · " +
                         "${name(game.white)} ${game.result?.notation.orEmpty()} ${name(game.black)}",
-                    { if (!readOnly) correcting = game.index },
+                    { if (ui.canEnterResults) correcting = game.index },
                     Modifier.fillMaxWidth(),
                 )
                 if (correcting == game.index) ResultPicker({ record(game.index, it) })
@@ -246,13 +246,19 @@ private fun MatchSheet(
                     stringResource(R.string.t_ko_next, next.index + 1, stageName(next.stage), clockName),
                     style = ChessAssetsType.body,
                 )
-                Text("${stringResource(R.string.t_white)}: ${name(next.white)} · ${stringResource(R.string.t_black)}: ${name(next.black)}")
+                val white = stringResource(R.string.label_value, stringResource(R.string.t_white), name(next.white))
+                val black = stringResource(R.string.label_value, stringResource(R.string.t_black), name(next.black))
+                Text("$white · $black")
                 if (stage is TiebreakStage.Armageddon) Text(resources.stageLabel(stage), style = ChessAssetsType.bodyS)
+                if (ui.awaitingHost(GameSlot(match.round, next.index, match.id))) {
+                    Text(stringResource(R.string.t_awaiting_host), color = ChessAssetsTheme.colors.warning, style = ChessAssetsType.label)
+                }
                 ResultPicker({ record(next.index, it) })
                 SecondaryButton(stringResource(R.string.t_start_clock), {
                     onDismiss()
                     val json = if (regular) state.config.timeControlJson else timeControlJson(stage.timeControl())
-                    onClock(json, ClockPairing(state.id.value, null, next.index, match.id))
+                    // A guest has no right to write: the clock runs alone, and the result is sent from here.
+                    onClock(json, ClockPairing(state.id.value, null, next.index, match.id).takeUnless { ui.readOnly })
                 }, Modifier.fillMaxWidth())
             }
         }

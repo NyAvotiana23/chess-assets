@@ -12,14 +12,21 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.DragHandle
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.github.nyavotiana23.chessassets.R
@@ -71,6 +78,21 @@ fun DataTable(table: Table, modifier: Modifier = Modifier, frozen: Int = 2, onRo
                 HorizontalDivider()
             }
         }
+    }
+}
+
+/** Drags a row of a list; [modifier] is the draggableHandle. Screen readers and switches move the row by actions instead. */
+@Composable
+fun DragHandle(index: Int, lastIndex: Int, onMove: (to: Int) -> Unit, modifier: Modifier) {
+    val up = stringResource(R.string.t_move_up)
+    val down = stringResource(R.string.t_move_down)
+    fun move(label: String, to: Int) = CustomAccessibilityAction(label) {
+        onMove(to)
+        true
+    }.takeIf { to in 0..lastIndex }
+    val actions = listOfNotNull(move(up, index - 1), move(down, index + 1))
+    IconButton({}, modifier.semantics { customActions = actions }) {
+        Icon(Icons.Rounded.DragHandle, stringResource(R.string.t_drag))
     }
 }
 

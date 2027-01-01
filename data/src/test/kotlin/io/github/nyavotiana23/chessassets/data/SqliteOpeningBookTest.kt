@@ -4,6 +4,7 @@ import androidx.test.core.app.ApplicationProvider
 import io.github.nyavotiana23.chessassets.core.chess.Position
 import io.github.nyavotiana23.chessassets.core.chess.PositionKey
 import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlinx.coroutines.runBlocking
@@ -24,11 +25,13 @@ class SqliteOpeningBookTest {
     @Test
     fun movesFromTheStartPosition() = runBlocking {
         val moves = book.moves(START)
-        val lines = book.lineCounts(START)
         assertEquals(20, moves.size)
         assertEquals("e2e4", moves.first().uci)
-        assertEquals(0L, moves.first().games)
-        assertEquals(moves.map { lines.getValue(it.uci) }, moves.map { lines.getValue(it.uci) }.sortedDescending())
+        assertTrue(moves.first().games > 10_000)
+        assertTrue(moves.first().averageRating >= 2200)
+        assertEquals(moves.sortedByDescending { it.games }.map { it.uci }, moves.map { it.uci })
+        assertTrue(book.lineCounts(START).getValue("e2e4") > 1_000)
+        assertNotNull(book.position(START)?.eval)
         assertEquals(emptyList(), book.moves(1L))
         assertNull(book.position(1L))
     }

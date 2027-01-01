@@ -2,7 +2,7 @@ package io.github.nyavotiana23.chessassets.feature.openings
 
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -12,6 +12,7 @@ import androidx.navigation.compose.composable
 import io.github.nyavotiana23.chessassets.feature.analysis.navigateToAnalysis
 import io.github.nyavotiana23.chessassets.feature.bot.navigateToBot
 import io.github.nyavotiana23.chessassets.feature.play.navigateToPlay
+import io.github.nyavotiana23.chessassets.feature.settings.navigateToSettings
 import io.github.nyavotiana23.chessassets.ui.LocalAppSettings
 import io.github.nyavotiana23.chessassets.ui.board.rememberBoardFeedback
 import kotlinx.serialization.Serializable
@@ -55,6 +56,7 @@ fun NavGraphBuilder.openingsGraph(navController: NavController) {
             },
             bot = { navController.navigateToBot(state.board.position.fen) },
             play = { navController.navigateToPlay(state.board.position.fen) },
+            settings = { navController.navigateToSettings() },
         )
         ExplorerScreen(state, viewModel::onAction, links, onBack = { navController.popBackStack() })
     }

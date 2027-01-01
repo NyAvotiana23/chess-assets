@@ -2,6 +2,7 @@ package io.github.nyavotiana23.chessassets.sync
 
 import io.github.nyavotiana23.chessassets.core.model.GameResult
 import io.github.nyavotiana23.chessassets.core.model.TournamentId
+import io.github.nyavotiana23.chessassets.core.tournament.GameSlot
 import io.github.nyavotiana23.chessassets.core.tournament.TournamentEvent
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
@@ -39,11 +40,11 @@ sealed interface SyncMessage {
 
     @Serializable
     @SerialName("result_proposal")
-    data class ResultProposal(val round: Int, val board: Int, val result: GameResult) : SyncMessage
+    data class ResultProposal(val game: GameSlot, val result: GameResult) : SyncMessage
 
     @Serializable
     @SerialName("proposal_decision")
-    data class ProposalDecision(val round: Int, val board: Int, val accepted: Boolean) : SyncMessage
+    data class ProposalDecision(val game: GameSlot, val accepted: Boolean) : SyncMessage
 
     /** [promoted] makes the receiver the host; the others are told to scan the new QR code. */
     @Serializable

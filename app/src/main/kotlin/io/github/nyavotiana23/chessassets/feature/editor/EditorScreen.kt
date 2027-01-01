@@ -1,6 +1,7 @@
 package io.github.nyavotiana23.chessassets.feature.editor
 
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectDragGestures
@@ -58,16 +59,19 @@ import io.github.nyavotiana23.chessassets.core.model.Side
 import io.github.nyavotiana23.chessassets.feature.analysis.BoardLayout
 import io.github.nyavotiana23.chessassets.feature.analysis.clipboardText
 import io.github.nyavotiana23.chessassets.feature.analysis.copyText
+import io.github.nyavotiana23.chessassets.feature.settings.QuickSettingsButton
 import io.github.nyavotiana23.chessassets.ui.LocalAppSettings
 import io.github.nyavotiana23.chessassets.ui.board.BoardAppearance
 import io.github.nyavotiana23.chessassets.ui.board.BoardGeometry
 import io.github.nyavotiana23.chessassets.ui.board.BoardIntent
 import io.github.nyavotiana23.chessassets.ui.board.BoardInteraction
+import io.github.nyavotiana23.chessassets.ui.board.BoardThemes
 import io.github.nyavotiana23.chessassets.ui.board.BoardUiState
 import io.github.nyavotiana23.chessassets.ui.board.ChessBoard
 import io.github.nyavotiana23.chessassets.ui.board.PieceSets
 import io.github.nyavotiana23.chessassets.ui.board.pieceName
 import io.github.nyavotiana23.chessassets.ui.designsystem.ChessAssetsTheme
+import io.github.nyavotiana23.chessassets.ui.designsystem.InputField
 import io.github.nyavotiana23.chessassets.ui.designsystem.PrimaryButton
 import io.github.nyavotiana23.chessassets.ui.designsystem.ScreenScaffold
 import io.github.nyavotiana23.chessassets.ui.designsystem.SecondaryButton
@@ -90,6 +94,7 @@ fun EditorScreen(
     onAnalyse: (fen: String) -> Unit,
     onPlayBot: (fen: String) -> Unit,
     onPlayLocal: (fen: String) -> Unit,
+    onSettings: () -> Unit,
 ) {
     var carried by remember { mutableStateOf<Carried?>(null) }
     var boardBounds by remember { mutableStateOf(Rect.Zero) }
@@ -107,7 +112,7 @@ fun EditorScreen(
     }
 
     Box(Modifier.onGloballyPositioned { rootOrigin = it.positionInRoot() }) {
-        ScreenScaffold(stringResource(R.string.editor_title), onBack) {
+        ScreenScaffold(stringResource(R.string.editor_title), onBack, actions = { QuickSettingsButton(onSettings) }) {
             BoardLayout(
                 Modifier.weight(1f),
                 board = { modifier ->
@@ -194,13 +199,23 @@ private fun Errors(state: EditorUiState) {
 
 @Composable
 private fun Palette(side: Side, tool: EditorTool?, onAction: (EditorAction) -> Unit, onCarry: (Carried) -> Unit, onDrop: () -> Unit) {
-    val pieceSet = PieceSets.byId(LocalAppSettings.current.board.pieceSetId)
+    val board = LocalAppSettings.current.board
+    val pieceSet = PieceSets.byId(board.pieceSetId)
+    // Pieces need a square under them: black ones vanish on a dark background.
+    val square = BoardThemes.resolve(board).let { if (side == Side.WHITE) it.dark else it.light }
     Row(Modifier.fillMaxWidth(), Arrangement.Center) {
         PieceType.entries.forEach { type ->
             val piece = Piece(side, type)
             val name = pieceName(piece)
             PaletteItem(name, tool == EditorTool.Place(piece), { onAction(EditorAction.SelectTool(EditorTool.Place(piece))) }) {
-                Image(painterResource(pieceSet.drawable(piece)), null, Modifier.size(Sizes.touchTarget).draggable(piece, onCarry, onDrop))
+                Image(
+                    painterResource(pieceSet.drawable(piece)),
+                    null,
+                    Modifier
+                        .size(Sizes.touchTarget)
+                        .background(square, MaterialTheme.shapes.small)
+                        .draggable(piece, onCarry, onDrop),
+                )
             }
         }
         val eraser = stringResource(R.string.editor_eraser)
@@ -250,7 +265,7 @@ private fun Modifier.draggable(piece: Piece, onCarry: (Carried) -> Unit, onDrop:
 @Composable
 private fun Options(state: EditorUiState, onAction: (EditorAction) -> Unit) {
     Column(Modifier.padding(horizontal = Spacing.m), Arrangement.spacedBy(Spacing.xs)) {
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+        FlowRow(Modifier.padding(top = Spacing.xs), Arrangement.spacedBy(Spacing.xs), Arrangement.spacedBy(Spacing.xs)) {
             SecondaryButton(stringResource(R.string.editor_clear), { onAction(EditorAction.Clear) })
             SecondaryButton(stringResource(R.string.editor_initial), { onAction(EditorAction.Initial) })
             SecondaryButton(stringResource(R.string.editor_flip), { onAction(EditorAction.Flip) })
@@ -264,13 +279,7 @@ private fun Options(state: EditorUiState, onAction: (EditorAction) -> Unit) {
         val rights = state.castling
         CastlingRow(Side.WHITE, rights.whiteKingSide, rights.whiteQueenSide, onAction)
         CastlingRow(Side.BLACK, rights.blackKingSide, rights.blackQueenSide, onAction)
-        OutlinedTextField(
-            state.enPassant,
-            { onAction(EditorAction.EnPassant(it)) },
-            Modifier.fillMaxWidth(),
-            label = { Text(stringResource(R.string.editor_en_passant)) },
-            singleLine = true,
-        )
+        InputField(state.enPassant, { onAction(EditorAction.EnPassant(it)) }, stringResource(R.string.editor_en_passant))
     }
 }
 
@@ -330,7 +339,7 @@ private fun Actions(
 ) {
     var naming by rememberSaveable { mutableStateOf(false) }
     val fen = state.position.fen
-    FlowRow(Modifier.fillMaxWidth().padding(Spacing.m), Arrangement.spacedBy(Spacing.xs)) {
+    FlowRow(Modifier.fillMaxWidth().padding(Spacing.m), Arrangement.spacedBy(Spacing.xs), Arrangement.spacedBy(Spacing.xs)) {
         PrimaryButton(stringResource(R.string.editor_analyse), { onAnalyse(fen) }, enabled = state.valid)
         SecondaryButton(stringResource(R.string.editor_play_bot), { onPlayBot(fen) }, enabled = state.valid)
         SecondaryButton(stringResource(R.string.editor_play_local), { onPlayLocal(fen) }, enabled = state.valid)
